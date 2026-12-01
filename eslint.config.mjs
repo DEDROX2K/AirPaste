@@ -16,6 +16,20 @@ export default [
   },
   js.configs.recommended,
   {
+    // The static website's scripts run in the browser as plain scripts.
+    files: ["website/**/*.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: {
+        ...globals.browser,
+        Lenis: "readonly",
+      },
+    },
+    rules: {
+      "no-unused-vars": ["error", { args: "none" }],
+    },
+  },
+  {
     files: [
       "*.js",
       "main/**/*.js",

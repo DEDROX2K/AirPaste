@@ -126,6 +126,10 @@ export const desktop = {
       airpasteBridge.captureCanvasThumbnail?.(folderPath, canvasFilePath, rect, devicePixelRatio) ?? Promise.resolve({ thumbnailPath: "" }),
     saveCanvasThumbnail: (folderPath, canvasFilePath, dataUrl) =>
       airpasteBridge.saveCanvasThumbnail?.(folderPath, canvasFilePath, dataUrl) ?? Promise.resolve({ thumbnailPath: "" }),
+    captureTileShot: (folderPath, tileId, rect, meta) =>
+      airpasteBridge.captureTileShot?.(folderPath, tileId, rect, meta) ?? Promise.resolve({ saved: false }),
+    getTileShots: (folderPath, tileIds) =>
+      airpasteBridge.getTileShots?.(folderPath, tileIds) ?? Promise.resolve({}),
     captureWebclip: (folderPath, url) =>
       airpasteBridge.captureWebclip?.(folderPath, url) ?? Promise.resolve({ webclipPath: "" }),
     captureArticle: (folderPath, url) =>

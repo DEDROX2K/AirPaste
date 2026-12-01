@@ -113,6 +113,10 @@ export function CanvasFileScope({ filePath, name = "", fallback = null, children
     }
 
     next.currentEditor = { kind: "canvas", filePath, name };
+    // Loaded by now (see the guard above); the loading state belongs to the
+    // active tab, not this file.
+    next.isCanvasLoading = false;
+    next.loadingCanvasTiles = null;
     next.workspace = withActivePageMirror(history.present);
     next.canUndo = (history.past?.length ?? 0) > 0;
     next.canRedo = (history.future?.length ?? 0) > 0;

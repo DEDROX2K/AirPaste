@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { desktop } from "../../lib/desktop";
-import { collectSerendipityEntries, getSerendipityKind, pickSerendipityDeck } from "../../lib/serendipity";
+import { getSerendipityKind, isSerendipityCard, pickSerendipityDeck } from "../../lib/serendipity";
+import { normalizeWorkspace } from "../../lib/workspace";
 
 // Tiles for Home: the reel of random tiles along the top, and the peek of a
 // canvas's tiles when its row or card is hovered. Canvases are read from disk
@@ -15,7 +16,30 @@ function cacheKey(item) {
   return `${item.filePath}::${item.updatedAt ?? ""}`;
 }
 
-export function loadCanvasEntries(item) {
+// Every tile that sits on a page of its own (not inside a rack), any type,
+// as { key, card, canvasFilePath, canvasName, pageId, pageName, savedAt }.
+function collectTileEntries(doc, item) {
+  const workspace = normalizeWorkspace(doc.workspace);
+  const canvasName = item.name || doc.name || workspace.name || "Canvas";
+  const entries = [];
+  workspace.pages.forEach((page) => {
+    page.cards.forEach((card) => {
+      if (!card?.id || card.parentRackId) return;
+      entries.push({
+        key: `${item.filePath}::${card.id}`,
+        card,
+        canvasFilePath: item.filePath,
+        canvasName,
+        pageId: page.id,
+        pageName: workspace.pages.length > 1 ? page.name : "",
+        savedAt: card.createdAt || card.updatedAt || "",
+      });
+    });
+  });
+  return entries;
+}
+
+export function loadCanvasTileEntries(item) {
   if (!item?.filePath) {
     return Promise.resolve([]);
   }
@@ -24,7 +48,7 @@ export function loadCanvasEntries(item) {
 
   if (!cache.has(key)) {
     const pending = desktop.workspace.loadCanvas(item.filePath, { recordRecent: false })
-      .then((doc) => (doc ? collectSerendipityEntries([{ ...doc, filePath: item.filePath, name: item.name }]) : []))
+      .then((doc) => (doc?.workspace ? collectTileEntries(doc, item) : []))
       .catch(() => {
         cache.delete(key);
         return [];
@@ -33,6 +57,12 @@ export function loadCanvasEntries(item) {
   }
 
   return cache.get(key);
+}
+
+// Saves worth resurfacing (links, images, notes...), for the reel and peek.
+export async function loadCanvasEntries(item) {
+  const entries = await loadCanvasTileEntries(item);
+  return entries.filter((entry) => isSerendipityCard(entry.card));
 }
 
 // Pictures first (images and links with a preview read best at a glance),

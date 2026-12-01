@@ -1267,6 +1267,10 @@
 [data-card-color="amber"] { --ap-card-mark: #ffb020; }
 [data-card-color="mint"] { --ap-card-mark: #1fcb7a; }
 [data-card-color="sky"] { --ap-card-mark: #2e8bff; }
+[data-card-color="violet"] { --ap-card-mark: #8b5cf6; }
+[data-card-color="pink"] { --ap-card-mark: #ff5fb0; }
+[data-card-color="teal"] { --ap-card-mark: #14b8a6; }
+[data-card-color="graphite"] { --ap-card-mark: #4b5563; }
 
 [data-card-color] {
   --ap-card-tint: color-mix(in srgb, var(--ap-card-mark) 62%, var(--ap-surface-default, #fff));

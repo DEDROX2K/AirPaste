@@ -13,8 +13,9 @@ import {
 import { CardColorMenu } from "../ui/CardColorMenu";
 import { ContextMenuItem, ContextMenuSeparator } from "../ui/context-menu";
 import { Folder, FolderOpen, MoreHorizontal, Pencil, Star, Trash2, X } from "../ui/icons";
-import { loadCanvasEntries } from "../../systems/home/homeTiles";
-import { getSerendipityKind } from "../../lib/serendipity";
+import { loadCanvasTileEntries } from "../../systems/home/homeTiles";
+import { getSerendipityKind, isSerendipityCard } from "../../lib/serendipity";
+import { peekTileShot, useTileShotsReady } from "../../lib/tileShots";
 import HomeTileCard from "./HomeTileCard";
 import "./HomeFiles.css";
 
@@ -98,43 +99,48 @@ function canvasMeta(item) {
   return [pages > 0 ? plural(pages, "page") : null, plural(tiles, "tile")].filter(Boolean).join(", ");
 }
 
-// A canvas: its real tiles (up to MAX_FOLDER_TILES) tucked in the folder as
-// little cards, read from the canvas file the first time the folder scrolls
-// into view (loadCanvasEntries caches by path + last edit). A few peek out
-// over the front when closed; on hover the rest fill in and everything rises.
-const MAX_FOLDER_TILES = 20;
+// A canvas: its real tiles (up to MAX_FOLDER_TILES) tucked in the folder,
+// read from the canvas file the first time the folder scrolls into view
+// (loadCanvasTileEntries caches by path + last edit). They lie in a messy,
+// overlapping heap, each at its own angle; a few poke out over the front when
+// closed, and on hover the whole heap rises out a little larger.
+const MAX_FOLDER_TILES = 14;
 // The tiles' area inside the 404 x 262 folder drawing (.ap-kf__tiles), px.
 const TILE_AREA_W = 299;
 
 function layoutFolderTiles(count, seed) {
   if (count <= 0) return [];
   const r = seededRandom(seed);
-  const cols = count === 1 ? 1 : count <= 4 ? 2 : count <= 9 ? 3 : count <= 14 ? 4 : 5;
-  const rows = Math.ceil(count / cols);
-  const cellW = 100 / cols;
-  const widthPx = Math.min(count === 1 ? 150 : 128, (TILE_AREA_W / cols) * 0.94);
-  const rowStep = Math.min(26, 62 / Math.max(1, rows - 1 || 1));
-  // The top row (and a bit of the second) peeks out when closed.
-  const peeking = Math.min(count, cols + (rows > 2 ? Math.ceil(cols / 2) : cols));
-  return Array.from({ length: count }, (_, i) => {
-    const row = Math.floor(i / cols);
-    const col = i % cols;
-    const inRow = Math.min(cols, count - row * cols);
-    const offset = (cols - inRow) * cellW / 2;
-    const rot = r() * 6 - 3;
+  // Roughly bell-shaped, so the heap bunches in the middle.
+  const bell = () => (r() + r() + r()) / 3 - 0.5;
+  // The first few (drawn on top) poke out when closed.
+  const peeking = Math.min(count, count <= 3 ? count : 4);
+  const order = Array.from({ length: count }, (_, i) => i);
+  return order.map((i) => {
+    const widthPx = Math.round(Math.min(150, Math.max(88, (count <= 2 ? 140 : 118) + bell() * 44)));
+    const widthPct = (widthPx / TILE_AREA_W) * 100;
+    // Centre point: spread across the folder but crowding the middle.
+    const cx = 50 + bell() * (count <= 2 ? 30 : 76);
+    const left = Math.max(-4, Math.min(104 - widthPct, cx - widthPct / 2));
+    const top = 4 + Math.abs(bell()) * 44 + (i >= peeking ? 8 : 0);
+    const rot = bell() * 56;
     const shown = i < peeking;
     return {
       width: widthPx,
       style: {
-        "--x": `${(offset + col * cellW + (cellW - (widthPx / TILE_AREA_W) * 100) / 2 + (r() * 4 - 2)).toFixed(1)}%`,
-        "--y": `${(2 + row * rowStep + (r() * 4 - 2)).toFixed(1)}%`,
+        "--x": `${left.toFixed(1)}%`,
+        "--y": `${top.toFixed(1)}%`,
         "--r": `${rot.toFixed(1)}deg`,
-        "--r2": `${(rot * 1.5).toFixed(1)}deg`,
-        "--rise": `${(-(16 - Math.min(row, 3) * 3) - r() * 8).toFixed(1)}%`,
-        "--s0": shown ? 1 : 0.5,
+        "--r2": `${(rot * 1.2 + bell() * 14).toFixed(1)}deg`,
+        // Out of the folder: most of the tile clears the front on hover.
+        "--rise": `${(-(48 + r() * 46)).toFixed(1)}%`,
+        "--nx": `${(bell() * 14).toFixed(1)}%`,
+        "--s0": shown ? 1 : 0.6,
         "--o0": shown ? 1 : 0,
-        "--d": `${shown ? 0 : 40 + Math.round((i - peeking) * 24)}ms`,
-        zIndex: count - i,
+        "--d": `${shown ? Math.round(r() * 40) : 50 + Math.round((i - peeking) * 22)}ms`,
+        // Shuffled stacking: the heap overlaps in no particular order, but
+        // the peeking ones stay above the rest.
+        zIndex: shown ? 100 - i : Math.round(r() * 60),
       },
     };
   });
@@ -162,23 +168,40 @@ function useInView(ref) {
   return inView;
 }
 
+// A tile can go in the folder if it has a real screenshot, or failing that,
+// a drawn face with a picture (a link with no preview image would be an
+// empty card).
+function canShowInFolder(entry, folderPath) {
+  if (peekTileShot(folderPath, entry.card?.id)?.url) return true;
+  return isSerendipityCard(entry.card) && hasFolderFace(entry);
+}
+
 function TileContents({ item, folderPath }) {
   const areaRef = useRef(null);
   const inView = useInView(areaRef);
-  const [entries, setEntries] = useState(null);
+  const [allEntries, setAllEntries] = useState(null);
 
   useEffect(() => {
     if (!inView) return undefined;
     let cancelled = false;
-    loadCanvasEntries(item).then((list) => {
-      // Inside a folder a tile shows only its picture, so a link with no
-      // preview image would be an empty card: leave those out.
-      if (!cancelled) setEntries(list.filter(hasFolderFace).slice(0, MAX_FOLDER_TILES));
+    loadCanvasTileEntries(item).then((list) => {
+      if (!cancelled) setAllEntries(list);
     });
     return () => {
       cancelled = true;
     };
   }, [inView, item]);
+
+  const tileIds = useMemo(() => allEntries?.map((entry) => entry.card.id) ?? null, [allEntries]);
+  const shotsReady = useTileShotsReady(folderPath, tileIds);
+  const entries = useMemo(() => {
+    if (!allEntries || !shotsReady) return null;
+    // Screenshots first: they look like the real thing.
+    const usable = allEntries.filter((entry) => canShowInFolder(entry, folderPath));
+    const withShot = usable.filter((entry) => peekTileShot(folderPath, entry.card.id)?.url);
+    const drawn = usable.filter((entry) => !withShot.includes(entry));
+    return [...withShot, ...drawn].slice(0, MAX_FOLDER_TILES);
+  }, [allEntries, folderPath, shotsReady]);
 
   const placed = useMemo(
     () => layoutFolderTiles(entries?.length ?? 0, hashString(item.filePath || item.name || "canvas")),

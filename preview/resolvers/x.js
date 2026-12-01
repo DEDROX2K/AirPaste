@@ -569,6 +569,8 @@ async function downloadProfileImages(profile, fetchImage) {
     fetchImage(sizedAvatarUrl(profile.avatarUrl, "400x400")),
     profile.bannerUrl ? fetchImage(sizedBannerUrl(profile.bannerUrl)) : Promise.resolve(""),
   ]);
+  // The remote URLs are dropped on purpose: the downloaded assets replace them.
+  // eslint-disable-next-line no-unused-vars
   const { avatarUrl, bannerUrl, ...rest } = profile;
 
   return {

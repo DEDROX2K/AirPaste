@@ -83,6 +83,10 @@ contextBridge.exposeInMainWorld("airpaste", {
     ipcRenderer.invoke("airpaste:captureCanvasThumbnail", folderPath, canvasFilePath, rect, devicePixelRatio),
   saveCanvasThumbnail: (folderPath, canvasFilePath, dataUrl) =>
     ipcRenderer.invoke("airpaste:saveCanvasThumbnail", folderPath, canvasFilePath, dataUrl),
+  captureTileShot: (folderPath, tileId, rect, meta) =>
+    ipcRenderer.invoke("airpaste:captureTileShot", folderPath, tileId, rect, meta),
+  getTileShots: (folderPath, tileIds) =>
+    ipcRenderer.invoke("airpaste:getTileShots", folderPath, tileIds),
   captureWebclip: (folderPath, url) =>
     ipcRenderer.invoke("airpaste:captureWebclip", folderPath, url),
   captureArticle: (folderPath, url) =>

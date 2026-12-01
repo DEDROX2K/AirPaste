@@ -4,6 +4,7 @@ import { AppContext } from "./AppContext";
 import { useTabs } from "./useTabs";
 import { useToast } from "../hooks/useToast";
 import { maybeRemark, WORKSPACE_OPEN_QUIPS } from "../lib/eyeCommentary";
+import { recallCanvasLayout, rememberCanvasLayout } from "../lib/canvasLayoutCache";
 import {
   createWorkspacePage,
   removeWorkspacePage,
@@ -27,6 +28,7 @@ import {
   isBookmarkLinkCard,
   isSameJsonValue,
   normalizeWorkspace,
+  WORKSPACE_SCHEMA_VERSION,
   removeCard,
   reorderCards,
   replaceCards,
@@ -457,6 +459,24 @@ export function AppProvider({ children }) {
   // explicit conflict override is the highest-risk overwrite there is.
   const forceHistorySnapshotRef = useRef({});
   const canvasConflictsRef = useRef(canvasConflicts);
+  // In-flight loadCanvas calls by path, so opening a tab (which loads the
+  // file) and the active-tab hydrate don't each read a huge file twice.
+  const canvasLoadsRef = useRef({});
+
+  const loadCanvasDoc = useCallback((filePath) => {
+    const inFlight = canvasLoadsRef.current[filePath];
+    if (inFlight) return inFlight;
+    const load = desktop.workspace.loadCanvas(filePath)
+      .then((doc) => {
+        rememberCanvasLayout(doc.filePath, doc.workspace);
+        return doc;
+      })
+      .finally(() => {
+        delete canvasLoadsRef.current[filePath];
+      });
+    canvasLoadsRef.current[filePath] = load;
+    return load;
+  }, []);
 
   // Stable handle on every canvas-path-keyed save-tracking ref, for
   // migrateCanvasPathKeyedRefs/clearCanvasPathKeyedRefs to walk when a path
@@ -514,6 +534,11 @@ export function AppProvider({ children }) {
     }
 
     const canvas = workspacesRef.current[canvasPath];
+    // Never save a canvas this session hasn't loaded: there is nothing real
+    // to write, only the blank placeholder normalizeWorkspaceHistory makes.
+    if (!canvas?.present) {
+      return;
+    }
     const workspaceToSave = normalizeWorkspaceHistory(canvas).present;
     if (!workspaceToSave) {
       return;
@@ -561,6 +586,7 @@ export function AppProvider({ children }) {
         canvasDiskUpdatedAtRef.current[canvasPath] = saveResult.updatedAt;
       }
       clearCanvasConflict(canvasPath);
+      rememberCanvasLayout(canvasPath, workspaceToSave);
 
       const saveEnd = typeof performance !== "undefined" ? performance.now() : Date.now();
       const latestCanvas = workspacesRef.current[canvasPath];
@@ -687,13 +713,37 @@ export function AppProvider({ children }) {
     };
   }, [activeTab]);
 
+  // The active canvas tab before its file has loaded: what's remembered of
+  // its layout (canvasLayoutCache), so it opens on its own pages and
+  // viewport with a loading tile where each tile will appear.
+  const isCanvasLoading = currentEditor.kind === "canvas" && !workspacesByPath[currentEditor.filePath];
+  const loadingCanvas = useMemo(() => {
+    if (!isCanvasLoading) return null;
+    const layout = recallCanvasLayout(currentEditor.filePath);
+    const placeholder = layout
+      ? normalizeWorkspace({
+        version: WORKSPACE_SCHEMA_VERSION,
+        name: currentEditor.name,
+        activePageId: layout.activePageId,
+        pages: layout.pages.map((page) => ({
+          id: page.id,
+          name: page.name,
+          viewport: page.viewport ?? undefined,
+          cards: [],
+        })),
+      })
+      : createEmptyWorkspace();
+    const activePage = layout?.pages.find((page) => page.id === placeholder.activePageId) ?? layout?.pages[0];
+    return { workspace: placeholder, tiles: activePage?.tiles ?? [] };
+  }, [currentEditor.filePath, currentEditor.name, isCanvasLoading]);
+
   const workspace = useMemo(() => {
     if (currentEditor.kind !== "canvas") return createEmptyWorkspace();
     const present = workspacesByPath[currentEditor.filePath]?.present;
     // History entries are already normalized; only refresh the active-page
     // mirror so unchanged cards keep their identity (see withActivePageMirror).
-    return present ? withActivePageMirror(present) : createEmptyWorkspace();
-  }, [currentEditor, workspacesByPath]);
+    return present ? withActivePageMirror(present) : (loadingCanvas?.workspace ?? createEmptyWorkspace());
+  }, [currentEditor, loadingCanvas, workspacesByPath]);
 
   const workspaceHistory = useMemo(() => {
     if (currentEditor.kind !== "canvas") return createWorkspaceHistory(createEmptyWorkspace());
@@ -996,7 +1046,7 @@ export function AppProvider({ children }) {
 
   const openCanvasFile = useCallback(async (filePath) => {
     return trackLoading(async () => {
-      const doc = await desktop.workspace.loadCanvas(filePath);
+      const doc = await loadCanvasDoc(filePath);
       const sanitizedWorkspace = sanitizeWorkspaceForPreviewAvailability(doc.workspace, previewEnabled);
       setWorkspacesByPath((prev) => ({ ...prev, [doc.filePath]: createWorkspaceHistory(sanitizedWorkspace) }));
       delete workspaceDraftBaseRef.current[doc.filePath];
@@ -1010,7 +1060,7 @@ export function AppProvider({ children }) {
       await refreshHomeData(folderPath);
       return doc;
     }, "Opening canvas");
-  }, [clearCanvasConflict, folderPath, openTab, previewEnabled, refreshHomeData, trackLoading]);
+  }, [clearCanvasConflict, folderPath, loadCanvasDoc, openTab, previewEnabled, refreshHomeData, trackLoading]);
 
   const queueTestingTilesPreviewJobs = useCallback(async (cards, canvasFilePath) => {
     if (!folderPath || !Array.isArray(cards) || cards.length === 0) {
@@ -1065,12 +1115,21 @@ export function AppProvider({ children }) {
       applyHomeData(payload);
       return item;
     }
-    if (item.type === "canvas") return openCanvasFile(item.filePath);
+    if (item.type === "canvas") {
+      // Switch to the tab straight away, so its loading tiles show while
+      // the file is read, rather than waiting on Home for the whole file.
+      openTab({ type: "canvas", entityId: item.filePath, title: item.name || item.title || "Canvas", filePath: item.path });
+      if (workspacesRef.current[item.filePath]) {
+        await desktop.workspace.recordRecentItem(folderPath, item.filePath).catch(() => {});
+        return item;
+      }
+      return openCanvasFile(item.filePath);
+    }
     await desktop.workspace.openFile(item.filePath);
     await desktop.workspace.recordRecentItem(folderPath, item.filePath).catch(() => {});
     await refreshHomeData(folderPath);
     return item;
-  }, [applyHomeData, folderPath, openCanvasFile, refreshHomeData]);
+  }, [applyHomeData, folderPath, openCanvasFile, openTab, refreshHomeData]);
 
   // Home thumbnail: drawn offscreen from the canvas's own data
   // (lib/canvasThumbnailRender.js) and saved in the background, so leaving a
@@ -1172,7 +1231,7 @@ export function AppProvider({ children }) {
     async function hydrateActiveEditor() {
       try {
         if (activeTab.type === "canvas") {
-          const doc = await desktop.workspace.loadCanvas(activeTab.entityId);
+          const doc = await loadCanvasDoc(activeTab.entityId);
           if (cancelled) return;
           setWorkspacesByPath((prev) => {
             if (prev[doc.filePath]) return prev;
@@ -1195,7 +1254,7 @@ export function AppProvider({ children }) {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, folderPath, previewEnabled, workspacesByPath]);
+  }, [activeTab, folderPath, loadCanvasDoc, previewEnabled, workspacesByPath]);
 
   useEffect(() => {
     if (previewEnabled !== false) {
@@ -1610,6 +1669,13 @@ export function AppProvider({ children }) {
     const scopedPageId = options.targetPath ? null : pageScopeRef.current;
 
     setWorkspacesByPath((current) => {
+      // Not loaded from disk yet: the canvas on screen is only a blank
+      // placeholder. Editing it (even a pan) used to create an entry from
+      // that blank, the real file's load was then dropped as "already open",
+      // and autosave wrote the blank over the file. Ignore until loaded.
+      if (!current[activePath]) {
+        return current;
+      }
       const currentHistory = normalizeWorkspaceHistory(current[activePath]);
       const currentWorkspace = currentHistory.present;
       const candidateWorkspace = scopedPageId
@@ -1704,14 +1770,14 @@ export function AppProvider({ children }) {
   // split pane / floating view. No-op when it's already loaded.
   const ensureCanvasLoaded = useCallback(async (filePath) => {
     if (!filePath || workspacesRef.current[filePath]) return;
-    const doc = await desktop.workspace.loadCanvas(filePath);
+    const doc = await loadCanvasDoc(filePath);
     const sanitizedWorkspace = sanitizeWorkspaceForPreviewAvailability(doc.workspace, previewEnabled);
     setWorkspacesByPath((prev) => (
       prev[doc.filePath] ? prev : { ...prev, [doc.filePath]: createWorkspaceHistory(sanitizedWorkspace) }
     ));
     skipCanvasSaveRef.current[doc.filePath] = true;
     canvasDiskUpdatedAtRef.current[doc.filePath] = doc.updatedAt;
-  }, [previewEnabled]);
+  }, [loadCanvasDoc, previewEnabled]);
 
   // Canvases on screen besides the active tab (split pane, floating view),
   // so they autosave too.
@@ -2304,6 +2370,8 @@ export function AppProvider({ children }) {
     updateExistingCard,
     updateExistingCards,
     workspace,
+    isCanvasLoading,
+    loadingCanvasTiles: loadingCanvas?.tiles ?? null,
   }), [
     activeDome,
     booting,
@@ -2389,6 +2457,8 @@ export function AppProvider({ children }) {
     updateExistingCard,
     updateExistingCards,
     workspace,
+    isCanvasLoading,
+    loadingCanvas,
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

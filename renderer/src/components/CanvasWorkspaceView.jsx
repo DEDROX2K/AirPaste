@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Card from "./Card";
 import { Canvas, DrawLine, Folder, Gauge, Grid2X2, Highlighter, InkPen, Minus, PanHand, Plus, Pointer, Tether } from "./ui/icons";
@@ -102,6 +102,8 @@ import {
   setPerfSummary,
 } from "../lib/perf";
 import { recordStickerDebug } from "../lib/stickerDebug";
+import { pickLoadingGif } from "../lib/loadingGif";
+import { useTileShotCapture } from "../lib/tileShots";
 import {
   buildTileRenderHint,
   resolveWorkspaceLodLevel,
@@ -1327,6 +1329,8 @@ export default function CanvasWorkspaceView() {
     setCanvasClipboard,
     updateExistingCard,
     updateExistingCards,
+    isCanvasLoading = false,
+    loadingCanvasTiles = null,
   } = useAppContext();
   const tileAppContext = useMemo(() => ({
     currentEditor,
@@ -2675,6 +2679,13 @@ export default function CanvasWorkspaceView() {
     })
   ), [layout.rootTiles, tileRenderHintsById]);
   const activeRenderTiles = layout.rootTiles;
+  // Real screenshots of tiles for Home, taken while they sit still in view.
+  useTileShotCapture({
+    enabled: !pane.isSecondary && !isGridMode && !isCanvasLoading,
+    folderPath,
+    cards: activeRenderTiles,
+    subscribeViewportTransform: canvas.subscribeViewportTransform,
+  });
   // Progressive first mount (see TILE_MOUNT_BATCH). Only while the canvas is
   // first loading: once every tile in view has mounted, tiles created,
   // pasted or scrolled into view later mount straight away.
@@ -4145,22 +4156,21 @@ export default function CanvasWorkspaceView() {
                     "--pop-oy": `${card.y + (Number.isFinite(card.height) ? card.height : 0) / 2}px`,
                   }}
                 >
-                  {showingPlaceholder ? (
-                    <div
-                      className="canvas__tile-placeholder"
-                      aria-hidden="true"
-                      style={{
-                        width: `${Number.isFinite(card.width) ? card.width : 240}px`,
-                        height: `${Number.isFinite(card.height) ? card.height : 160}px`,
-                        transform: `translate3d(${card.x}px, ${card.y}px, 0)`,
-                      }}
-                    >
-                      <span className="canvas__tile-placeholder-fill" />
-                    </div>
-                  ) : renderTileCard(card)}
+                  {showingPlaceholder ? <CanvasLoadingTile tile={card} /> : renderTileCard(card)}
                 </div>
                 );
               })}
+              {/* The file is still loading: a loading tile where each tile
+                  was when this canvas last loaded or saved. */}
+              {isCanvasLoading && loadingCanvasTiles ? loadingCanvasTiles.map((tile, index) => (
+                <div
+                  key={`loading-${tile.id}`}
+                  className="canvas__entry-item"
+                  style={{ "--tile-z": index + 1 }}
+                >
+                  <CanvasLoadingTile tile={tile} />
+                </div>
+              )) : null}
               {[...stackPiles.entries()].map(([stackId, pileCards]) => (
                 <StackBundle
                   key={stackId}
@@ -4222,7 +4232,7 @@ export default function CanvasWorkspaceView() {
               Open Folder
             </AppButton>
           </section>
-        ) : totalTileCount === 0 && drawingTool.drawings.objects.length === 0 ? (
+        ) : !isCanvasLoading && totalTileCount === 0 && drawingTool.drawings.objects.length === 0 ? (
           <AppEmptyState
             title="Canvas is empty"
             description="Use the Add button in the bottom-right to create a rack. Paste a URL or image to import directly."
@@ -4287,3 +4297,23 @@ export default function CanvasWorkspaceView() {
   );
 }
 
+
+// The loading tile (one of the looping loading gifs, as a ring round an
+// empty tile) drawn in a tile's place until the tile itself can mount:
+// while the canvas file is loading, and during the progressive first mount.
+const CanvasLoadingTile = memo(function CanvasLoadingTile({ tile }) {
+  const [loadingGif] = useState(pickLoadingGif);
+  return (
+    <div
+      className="canvas__tile-placeholder"
+      aria-hidden="true"
+      style={{
+        width: `${Number.isFinite(tile.width) ? tile.width : 240}px`,
+        height: `${Number.isFinite(tile.height) ? tile.height : 160}px`,
+        transform: `translate3d(${tile.x}px, ${tile.y}px, 0)`,
+      }}
+    >
+      <span className="canvas__tile-placeholder-fill card__image-reveal__placeholder" data-loading-gif={loadingGif} />
+    </div>
+  );
+});

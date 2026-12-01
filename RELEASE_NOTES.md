@@ -1,6 +1,6 @@
-# AirPaste v1.0.0 Beta 5
+# AirPaste v1.0.0 Beta 6
 
-Version `1.0.0-beta.5` · Windows · November 2026
+Version `1.0.0-beta.6` · Windows and macOS · December 2026
 
 ## Listing
 
@@ -15,7 +15,17 @@ AirPaste is a local-first desktop canvas for everything you save. Paste links, i
 
 **Keywords:** AirPaste, infinite canvas, visual bookmarks, link saver, moodboard, whiteboard, sticky notes, research board, inspiration board, spatial notes, local-first, offline, desktop app, productivity
 
-## New in Beta 5
+## New in Beta 6
+
+- **On Mac.** AirPaste now comes for macOS too, for Apple Silicon and Intel Macs. It isn't notarised by Apple yet: the first time, right-click the app and choose Open.
+- **No more blank canvases.** Fixed a bug where panning or editing while a large canvas was still loading could save an empty canvas over it. Saves that would drop pages or most tiles now always keep a Version History copy first.
+- **Loading tiles.** A canvas tab shows a looping loading tile in each tile's spot the moment it opens, instead of "Canvas is empty", until the file has loaded.
+- **Real tile pictures on Home.** Home shows real screenshots of your tiles, taken quietly as you work on a canvas, so text and custom tiles look like themselves. Every tile type can now appear.
+- **Messy folders.** In the Files view, a canvas's tiles rise out of its folder in a loose, overlapping heap.
+- **Folder colours.** Right-click a folder to colour it; eight colours, also shown in Cards and List.
+- **Crisper icons.** Small icons are drawn with a little more weight so thin lines don't vanish on laptop screens.
+
+## Beta 5
 
 - **Code tile, rebuilt.** Paste or type code and the badge detects the language (JS, TS, Python, HTML, CSS, SQL, Go, Rust and more); click it to pick one yourself. Full editor with syntax colours, line-by-line selection bands, copy and text size buttons.
 - **Height that fits.** The code tile grows with its code, then scrolls. Drag the lime bar on the bottom edge to set a height; double-click it to fit again.

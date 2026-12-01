@@ -111,12 +111,22 @@ function pixelIcon(Glyph, displayName) {
     ...props
   }, ref) {
     const rest = withoutLucideProps(props);
+    // The glyphs' lines are 2 of 24 grid units. Below 24px that's ~1.2 screen
+    // pixels, and crispEdges then rounds some lines away to nothing (worse on
+    // a laptop at 125%/150% scaling). Small icons are drawn smooth instead,
+    // with a hairline stroke adding ~0.4px of weight so every line survives.
+    const px = Number(size);
+    const isSmall = Number.isFinite(px) && px > 0 && px < 24;
+    const weight = isSmall ? Math.min(1, Math.round((0.4 * 24 / px) * 100) / 100) : 0;
     return (
       <Glyph
         ref={ref}
         width={size}
         height={size}
-        shapeRendering="crispEdges"
+        shapeRendering={isSmall ? "geometricPrecision" : "crispEdges"}
+        stroke={isSmall ? "currentColor" : undefined}
+        strokeWidth={isSmall ? weight : undefined}
+        strokeLinejoin={isSmall ? "miter" : undefined}
         className={joinClassNames("ap-pixel-icon", className)}
         style={color ? { color, ...style } : style}
         {...rest}

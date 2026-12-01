@@ -143,8 +143,6 @@
     });
 
     function update() {
-        const nextGrid = grid.map(c => ({ ...c }));
-
         for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
                 const idx = y * cols + x;

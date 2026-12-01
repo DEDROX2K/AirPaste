@@ -130,7 +130,7 @@
   width: 74%;
   height: 82%;
   /* Tall tiles never hang below the folder; they may still peek out the top. */
-  clip-path: inset(-120% -6% 0 -6%);
+  clip-path: inset(-140% -16% 0 -16%);
 }
 
 /* Contents: coloured tiles (a canvas) or paper sheets (a folder). A few
@@ -170,9 +170,16 @@
   display: none;
 }
 
+/* Tiles in a folder lie bare: no frame, no shadow, just the tile. */
 .ap-fo__it--tile .ap-home-tile {
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 6px 14px -8px rgba(0, 0, 0, 0.35);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
   pointer-events: none;
+}
+
+.ap-fo__it--tile .ap-home-tile--shot {
+  border-radius: 0;
 }
 
 .ap-fo__it--sheet {
@@ -200,6 +207,13 @@
 .ap-fo:focus-within .ap-fo__it {
   opacity: 1;
   transform: translateY(var(--rise)) rotate(var(--r2)) scale(1);
+  transition: transform 500ms var(--ap-fo-spring) var(--d), opacity 150ms linear var(--d);
+}
+
+/* The heap of tiles rises out a little larger and jostles sideways. */
+.ap-fo:hover .ap-fo__it--tile,
+.ap-fo:focus-within .ap-fo__it--tile {
+  transform: translate(var(--nx, 0%), var(--rise)) rotate(var(--r2)) scale(1.14);
   transition: transform 500ms var(--ap-fo-spring) var(--d), opacity 150ms linear var(--d);
 }
 
@@ -489,4 +503,34 @@
     transition-duration: 10ms !important;
     transition-delay: 0s !important;
   }
+}
+
+/* Colour marks (right-click a folder; lib/cardColors.js): the folder itself
+   takes the colour, a deeper back panel behind a frosted front. Comes last
+   so it also wins over the plain grey canvas folder and lite graphics. */
+.ap-fo[data-card-color] .ap-kf .ap-kf__back {
+  background: radial-gradient(
+    60% 62% at 52% 58%,
+    color-mix(in srgb, var(--ap-card-mark) 78%, #000) 0%,
+    color-mix(in srgb, var(--ap-card-mark) 88%, #000) 45%,
+    color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 100%
+  );
+}
+
+.ap-fo[data-card-color] .ap-kf .ap-kf__front {
+  background: radial-gradient(
+    70% 70% at 50% 56%,
+    color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 80%, transparent) 0%,
+    color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 60%, #fff) 78%, transparent) 55%,
+    color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 40%, #fff) 84%, transparent) 100%
+  );
+}
+
+:root[data-graphics="lite"] .ap-fo[data-card-color] .ap-kf .ap-kf__front {
+  background: radial-gradient(
+    70% 70% at 50% 56%,
+    color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 0%,
+    color-mix(in srgb, var(--ap-card-mark) 60%, #fff) 55%,
+    color-mix(in srgb, var(--ap-card-mark) 40%, #fff) 100%
+  );
 }

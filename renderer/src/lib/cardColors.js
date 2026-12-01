@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 // Colour marks for cards and rows (home canvases, workspaces, lists), so
-// things can be told apart at a glance. Four to start; add more here and the
+// things can be told apart at a glance. Eight colours; add more here and the
 // menu and the CSS pick them up (the CSS reads [data-card-color="<id>"]).
 // Stored per machine for now: { [itemKey]: colorId }.
 
@@ -10,6 +10,10 @@ export const CARD_COLORS = Object.freeze([
   { id: "amber", label: "Amber", swatch: "#ffb020" },
   { id: "mint", label: "Mint", swatch: "#1fcb7a" },
   { id: "sky", label: "Sky", swatch: "#2e8bff" },
+  { id: "violet", label: "Violet", swatch: "#8b5cf6" },
+  { id: "pink", label: "Pink", swatch: "#ff5fb0" },
+  { id: "teal", label: "Teal", swatch: "#14b8a6" },
+  { id: "graphite", label: "Graphite", swatch: "#4b5563" },
 ]);
 
 const STORAGE_KEY = "airpaste.cardColors";

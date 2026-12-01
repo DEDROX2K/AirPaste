@@ -31,6 +31,26 @@
   display: block;
 }
 
+/* A real screenshot of the tile: the tile is its own frame, so no border,
+   fill or clipping height of our own. */
+.ap-home-tile--shot {
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.ap-home-tile__shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(var(--ap-home-tile-w, 180px) * 1.6);
+  object-fit: cover;
+  object-position: top center;
+  user-select: none;
+}
+
 .ap-home-tile__face .ap-seren-face {
   max-height: none;
   border-radius: 0;

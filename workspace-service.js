@@ -1144,7 +1144,18 @@ async function saveCanvas(filePath, data, options = null) {
   // forceHistorySnapshot) is never a one-way door. Throttled under normal
   // editing (see snapshotCanvasHistory) so a 420ms autosave loop doesn't
   // produce a snapshot per keystroke.
-  await snapshotCanvasHistory(root, abs, current, { force: saveOptions.forceHistorySnapshot === true });
+  // A save that drops whole pages or most of the tiles is the kind a bug
+  // makes (a blank canvas written over a real one), so it always gets a
+  // snapshot of what it replaces, even inside the throttle window.
+  const countTiles = (pages) => (Array.isArray(pages) ? pages : [])
+    .reduce((sum, page) => sum + (Array.isArray(page?.tiles) ? page.tiles.length : 0), 0);
+  const currentTileCount = countTiles(currentWorkspace.pages);
+  const nextPageIds = new Set(nextPages.map((page) => page.id));
+  const dropsContent = currentTileCount > 0 && countTiles(nextPages) < currentTileCount / 2;
+  const dropsPages = (currentWorkspace.pages ?? []).some((page) => page?.id && !nextPageIds.has(page.id));
+  await snapshotCanvasHistory(root, abs, current, {
+    force: saveOptions.forceHistorySnapshot === true || dropsContent || dropsPages,
+  });
 
   await atomicWriteJson(root, abs, payload);
   const finalStat = await fs.stat(abs);

@@ -59,6 +59,8 @@ const EXPECTED_HANDLE_CHANNELS = [
   // main/ipc/assets.js
   "airpaste:importImageAsset", "airpaste:resolveAssetUrl", "airpaste:captureCanvasThumbnail",
   "airpaste:saveCanvasThumbnail",
+  "airpaste:captureTileShot",
+  "airpaste:getTileShots",
   "airpaste:importFiles", "airpaste:captureWebclip", "airpaste:captureArticle", "airpaste:readArticle",
   "airpaste:copyImageToClipboard", "airpaste:writeClipboardPng",
   // main/ipc/files.js

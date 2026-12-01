@@ -20,6 +20,15 @@ const ASSET_PREVIEW_TIER_WIDTHS = Object.freeze({
   original: Infinity,
 });
 const CANVAS_THUMB_JPEG_QUALITY = 68;
+const TILE_SHOT_DIR_SEGMENTS = Object.freeze([".airpaste", "previews", "tile-shots"]);
+const TILE_SHOT_MAX_WIDTH = 720;
+const TILE_SHOT_JPEG_QUALITY = 88;
+
+// Tile ids are UUIDs; anything else is reduced to a safe file name.
+function tileShotId(tileId) {
+  const id = String(tileId ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80);
+  return id || "";
+}
 const ASSET_PROTOCOL_SCHEME = "airpaste-asset";
 const MAX_RESOLVED_ASSET_URLS = 4000;
 
@@ -316,6 +325,77 @@ function registerIpc() {
     } catch {
       return { thumbnailPath: "" };
     }
+  });
+
+  // A real screenshot of one tile as it's drawn on the canvas, taken by the
+  // renderer (lib/tileShots.js) only while the tile sits fully in view,
+  // uncovered and idle. Home shows these instead of redrawing the tile.
+  // `rect` is in CSS px; capturePage wants DIPs (CSS px x page zoom).
+  ipcMain.handle("airpaste:captureTileShot", async (_event, folderPath, tileId, rect, meta = null) => {
+    try {
+      const mainWindow = context.mainWindow;
+      const safeId = tileShotId(tileId);
+      if (!mainWindow || mainWindow.isDestroyed() || !folderPath || !safeId || !rect || typeof rect !== "object") {
+        return { saved: false };
+      }
+
+      const zoom = mainWindow.webContents.getZoomFactor() || 1;
+      const captureRect = {
+        x: Math.max(0, Math.round(Number(rect.x || 0) * zoom)),
+        y: Math.max(0, Math.round(Number(rect.y || 0) * zoom)),
+        width: Math.round(Number(rect.width || 0) * zoom),
+        height: Math.round(Number(rect.height || 0) * zoom),
+      };
+      if (captureRect.width < 24 || captureRect.height < 24) {
+        return { saved: false };
+      }
+
+      let image = await mainWindow.webContents.capturePage(captureRect);
+      if (image.isEmpty()) {
+        return { saved: false };
+      }
+      const size = image.getSize();
+      if (size.width > TILE_SHOT_MAX_WIDTH) {
+        image = image.resize({ width: TILE_SHOT_MAX_WIDTH, quality: "best" });
+      }
+
+      const dir = path.join(folderPath, ...TILE_SHOT_DIR_SEGMENTS);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, `${safeId}.jpg`), image.toJPEG(TILE_SHOT_JPEG_QUALITY));
+      const record = {
+        sig: typeof meta?.sig === "string" ? meta.sig : "",
+        scale: Number.isFinite(meta?.scale) ? meta.scale : 1,
+        radius: Number.isFinite(meta?.radius) ? meta.radius : 0,
+        aspect: Number.isFinite(meta?.aspect) && meta.aspect > 0 ? meta.aspect : size.width / Math.max(1, size.height),
+        capturedAt: new Date().toISOString(),
+      };
+      await fs.writeFile(path.join(dir, `${safeId}.json`), JSON.stringify(record), "utf8");
+      return { saved: true, shot: { ...record, url: registerResolvedAssetUrl(path.join(dir, `${safeId}.jpg`)) } };
+    } catch {
+      return { saved: false };
+    }
+  });
+
+  // The saved tile screenshots for these tile ids: { [tileId]: shot | null }.
+  ipcMain.handle("airpaste:getTileShots", async (_event, folderPath, tileIds) => {
+    const result = {};
+    if (!folderPath || !Array.isArray(tileIds)) {
+      return result;
+    }
+
+    const dir = path.join(folderPath, ...TILE_SHOT_DIR_SEGMENTS);
+    await Promise.all(tileIds.slice(0, 500).map(async (tileId) => {
+      const safeId = tileShotId(tileId);
+      if (!safeId) return;
+      try {
+        const record = JSON.parse(await fs.readFile(path.join(dir, `${safeId}.json`), "utf8"));
+        const imagePath = path.join(dir, `${safeId}.jpg`);
+        result[tileId] = (await pathExists(imagePath)) ? { ...record, url: registerResolvedAssetUrl(imagePath) } : null;
+      } catch {
+        result[tileId] = null;
+      }
+    }));
+    return result;
   });
 
   ipcMain.handle("airpaste:importFiles", async (_event, folderPath, sourcePaths, targetFolderPath = "") => (
