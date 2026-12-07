@@ -1,5 +1,7 @@
 const { clipboard, ipcMain, nativeImage, net, protocol } = require("electron");
 const fs = require("node:fs/promises");
+const { createReadStream } = require("node:fs");
+const { Readable } = require("node:stream");
 const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
@@ -165,9 +167,53 @@ function registerProtocolScheme() {
         secure: true,
         supportFetchAPI: true,
         corsEnabled: true,
+        // Video tiles play imported files straight from disk.
+        stream: true,
       },
     },
   ]);
+}
+
+const MEDIA_CONTENT_TYPES = Object.freeze({
+  mp4: "video/mp4",
+  m4v: "video/mp4",
+  mov: "video/quicktime",
+  webm: "video/webm",
+  ogv: "video/ogg",
+});
+
+// A byte range of an asset as a 206 response. <video> needs this (with
+// Content-Range) to seek; a plain file fetch answers 200 without it, which
+// the media player treats as unseekable.
+async function serveAssetRange(assetPath, rangeHeader) {
+  const { size } = await fs.stat(assetPath);
+  const match = /^bytes=(\d*)-(\d*)$/.exec(String(rangeHeader).trim());
+  let start = match && match[1] !== "" ? Number(match[1]) : NaN;
+  let end = match && match[2] !== "" ? Number(match[2]) : NaN;
+
+  if (Number.isNaN(start) && !Number.isNaN(end)) {
+    // "bytes=-500": the last 500 bytes.
+    start = Math.max(0, size - end);
+    end = size - 1;
+  } else {
+    end = Number.isNaN(end) ? size - 1 : Math.min(end, size - 1);
+  }
+
+  if (!match || Number.isNaN(start) || start > end || start >= size) {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+
+  const ext = path.extname(assetPath).toLowerCase().replace(/^\./, "");
+  const stream = createReadStream(assetPath, { start, end });
+  return new Response(Readable.toWeb(stream), {
+    status: 206,
+    headers: {
+      "Accept-Ranges": "bytes",
+      "Content-Range": `bytes ${start}-${end}/${size}`,
+      "Content-Length": String(end - start + 1),
+      "Content-Type": MEDIA_CONTENT_TYPES[ext],
+    },
+  });
 }
 
 function registerProtocolHandler() {
@@ -178,6 +224,10 @@ function registerProtocolHandler() {
       const assetPath = resolvedAssetUrlRegistry.get(assetId);
       if (!assetPath) {
         return new Response("Asset not found.", { status: 404 });
+      }
+      const range = request.headers.get("range");
+      if (range && MEDIA_CONTENT_TYPES[path.extname(assetPath).toLowerCase().replace(/^\./, "")]) {
+        return serveAssetRange(assetPath, range);
       }
       return net.fetch(pathToFileURL(assetPath).toString());
     } catch {

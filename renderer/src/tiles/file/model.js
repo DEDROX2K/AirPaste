@@ -1,5 +1,6 @@
 import { firstString, getNextCardPosition, nowIso, normalizeCard, normalizeFileExtension } from "../../lib/workspace";
 import TILE_TYPES from "../tileTypes";
+import { VIDEO_TILE_DEFAULT_WIDTH, isVideoFileExtension } from "./videoFile";
 
 export const FILE_CARD_TYPE = TILE_TYPES.FILE;
 
@@ -50,7 +51,10 @@ export function createFileCard(cards, viewport, preferredCenter = null, options 
     file,
     x: position.x,
     y: position.y,
-    width: Number.isFinite(options?.width) ? options.width : position.width,
+    // A video starts at the video tile's own width (16:9 until it loads).
+    width: Number.isFinite(options?.width)
+      ? options.width
+      : isVideoFileExtension(file?.extension) ? VIDEO_TILE_DEFAULT_WIDTH : position.width,
     height: Number.isFinite(options?.height) ? options.height : position.height,
     createdAt: timestamp,
     updatedAt: timestamp,

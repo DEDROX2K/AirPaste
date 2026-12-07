@@ -86,6 +86,11 @@ import {
   CursorMinimal,
   WarningDiamond,
   Zap,
+  Scale as PixelScale,
+  Pause as PixelPause,
+  Play as PixelPlay,
+  Volume2 as PixelVolume2,
+  VolumeX as PixelVolumeX,
 } from "pixelarticons/react";
 
 function joinClassNames(...names) {
@@ -259,6 +264,11 @@ export const CodeBlock = pixelIcon(PixelTerminal, "CodeBlock");
 export const Gauge = pixelIcon(SpeedFast, "Gauge");
 export const Image = pixelIcon(PixelImage, "Image");
 export const Progress = pixelIcon(BatteryMedium, "Progress");
+export const Play = pixelIcon(PixelPlay, "Play");
+export const Pause = pixelIcon(PixelPause, "Pause");
+export const VolumeOn = pixelIcon(PixelVolume2, "VolumeOn");
+export const VolumeOff = pixelIcon(PixelVolumeX, "VolumeOff");
+export const Fullscreen = pixelIcon(PixelScale, "Fullscreen");
 export const Unlink = pixelIcon(PixelUnlink, "Unlink");
 export const Bug = pixelIcon(PixelBug, "Bug");
 export const Clipboard = pixelIcon(PixelClipboard, "Clipboard");

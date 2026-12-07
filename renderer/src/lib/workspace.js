@@ -158,6 +158,12 @@ import {
   normalizeFileColor,
 } from "../tiles/file/defaultFileDesign";
 import {
+  clampVideoTileWidth,
+  getVideoTileHeight,
+  isVideoFileExtension,
+  normalizeVideoAspectRatio,
+} from "../tiles/file/videoFile";
+import {
   STICKY_DESIGN_CODE_FILE,
   STICKY_DESIGN_FOLDER,
   clampCodeFileWidth,
@@ -1061,17 +1067,22 @@ function normalizeCardFresh(card, fallbackIndex = 0) {
   const stickySize = isLocalSticky && !isFolderSticky && !isCodeFileCard
     ? clampStickySize(Number.isFinite(card?.width) ? card.width : size.width)
     : null;
+  // An imported video plays in the video tile, at the video's proportions.
+  const isVideoFileCard = type === FILE_CARD_TYPE && !isCodeFileCard && isVideoFileExtension(file?.extension);
+  const videoAspectRatio = isVideoFileCard ? normalizeVideoAspectRatio(card?.videoAspectRatio) : null;
   // Every other imported file uses the default file design.
-  const isDefaultFileCard = type === FILE_CARD_TYPE && !isCodeFileCard;
+  const isDefaultFileCard = type === FILE_CARD_TYPE && !isCodeFileCard && !isVideoFileCard;
   // Sizes of the stickies (and files) that aren't square, by design.
   const designStickyWidth = isFolderSticky
     ? clampFolderStickyWidth(card?.width)
     : isCodeFileCard ? clampCodeFileWidth(card?.width)
-    : isDefaultFileCard ? clampDefaultFileWidth(card?.width) : null;
+    : isDefaultFileCard ? clampDefaultFileWidth(card?.width)
+    : isVideoFileCard ? clampVideoTileWidth(card?.width) : null;
   const designStickyHeight = isFolderSticky
     ? Math.max(getFolderStickyMinHeight(designStickyWidth), Number.isFinite(card?.height) ? card.height : 0)
     : isCodeFileCard ? getCodeFileHeight(designStickyWidth)
-    : isDefaultFileCard ? getDefaultFileHeight(designStickyWidth) : null;
+    : isDefaultFileCard ? getDefaultFileHeight(designStickyWidth)
+    : isVideoFileCard ? getVideoTileHeight(designStickyWidth, videoAspectRatio) : null;
   const paperNoteTitle = type === PAPER_NOTE_CARD_TYPE ? normalizePaperNoteTitle(card?.title) : "";
   const paperNoteSubtitle = type === PAPER_NOTE_CARD_TYPE ? normalizePaperNoteSubtitle(card?.subtitle) : "";
   const paperNoteText = type === PAPER_NOTE_CARD_TYPE ? normalizePaperNoteText(card?.text) : "";
@@ -1228,6 +1239,8 @@ function normalizeCardFresh(card, fallbackIndex = 0) {
     file: type === CANVAS_TEXT_CARD_TYPE ? canvasText.file : file,
     // A default-design file's background colour (null: the default green).
     fileColor: isDefaultFileCard ? normalizeFileColor(card?.fileColor) : null,
+    // A video file's width / height, once its metadata has loaded.
+    videoAspectRatio,
     productAsin: type === AMAZON_PRODUCT_CARD_TYPE ? String(card?.productAsin ?? "") : "",
     productPrice: type === AMAZON_PRODUCT_CARD_TYPE ? String(card?.productPrice ?? "") : "",
     productDomain: type === AMAZON_PRODUCT_CARD_TYPE ? String(card?.productDomain ?? "") : "",

@@ -1,0 +1,225 @@
+/* Video tile: the video fills a squircle frame; a play button at rest, a
+   slim control bar while playing (shown on hover, or whenever paused).
+   Sizes are canvas px, so the controls scale with the tile; the resize
+   handles keep their screen size through --video-ui. Hover/selected
+   shadows are the standard tile states (TilePolish.css). */
+
+.card--video {
+  --video-ui: calc(1 / var(--canvas-zoom, 1));
+  --video-blue: #0d99ff;
+  --video-glass: rgba(18, 18, 20, 0.62);
+  --video-ink: #ffffff;
+}
+
+.video-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--tile-radius, var(--ap-tile-radius));
+  background: #0e0e10;
+  color: var(--video-ink);
+  font-family: "Inter", var(--ap-font-body, system-ui, sans-serif);
+  user-select: none;
+}
+
+.video-tile__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  background: #0e0e10;
+  pointer-events: none;
+}
+
+/* Play button, centred while not playing. */
+.video-tile__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0 0 0 2px;
+  border: 0;
+  border-radius: var(--ap-radius-md, 18px) !important;
+  background: var(--video-glass);
+  color: var(--video-ink);
+  margin: -28px 0 0 -28px;
+  cursor: pointer;
+  /* scale, not transform: SimpleUi's button hover sets transform: none. */
+  transition: scale 140ms ease, background-color 140ms ease;
+}
+
+.video-tile__play:hover:not(:disabled) {
+  background: rgba(18, 18, 20, 0.78) !important;
+  scale: 1.06;
+}
+
+.video-tile__play:active {
+  scale: 0.96;
+}
+
+/* Length, bottom left, before the first play. */
+.video-tile__badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 7px;
+  border-radius: var(--ap-radius-xs, 8px);
+  background: var(--video-glass);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* Control bar. */
+.video-tile__bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: var(--ap-radius-sm, 14px);
+  background: var(--video-glass);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  cursor: default;
+}
+
+.video-tile:not(.video-tile--playing) .video-tile__bar,
+.card--video.card--hovered .video-tile__bar,
+.card--video.card--selected .video-tile__bar {
+  opacity: 1;
+  transform: none;
+}
+
+.video-tile__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ap-radius-xs, 8px) !important;
+  background: transparent;
+  color: var(--video-ink);
+  cursor: pointer;
+}
+
+.video-tile__button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Seek track: a thin line with a tall hit area. */
+.video-tile__track {
+  position: relative;
+  flex: 1;
+  min-width: 24px;
+  height: 20px;
+  margin: 0 4px;
+  cursor: pointer;
+}
+
+.video-tile__track::before,
+.video-tile__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: var(--ap-radius-full, 9999px);
+}
+
+.video-tile__track::before {
+  content: "";
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.video-tile__fill {
+  background: var(--video-ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.video-tile__time {
+  flex: none;
+  padding: 0 2px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+/* Small tiles: smaller controls. */
+.video-tile--compact .video-tile__play {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: var(--ap-radius-sm, 14px) !important;
+}
+
+.video-tile--compact .video-tile__bar {
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 28px;
+  padding: 0 3px;
+  gap: 2px;
+}
+
+.video-tile--compact .video-tile__button {
+  width: 22px;
+  height: 22px;
+}
+
+.video-tile__error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.video-tile__error small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.6;
+}
+
+/* Resize handles, at the corners, constant screen size. */
+.video-tile__handle {
+  --handle-offset: calc(-4px * var(--video-ui));
+
+  position: absolute;
+  z-index: 3;
+  width: calc(9px * var(--video-ui));
+  height: calc(9px * var(--video-ui));
+  border: calc(1px * var(--video-ui)) solid var(--video-blue);
+  border-radius: calc(2px * var(--video-ui));
+  background: #ffffff;
+}
+
+.video-tile__handle--nw { left: var(--handle-offset); top: var(--handle-offset); cursor: nwse-resize; }
+.video-tile__handle--ne { right: var(--handle-offset); top: var(--handle-offset); cursor: nesw-resize; }
+.video-tile__handle--sw { left: var(--handle-offset); bottom: var(--handle-offset); cursor: nesw-resize; }
+.video-tile__handle--se { right: var(--handle-offset); bottom: var(--handle-offset); cursor: nwse-resize; }

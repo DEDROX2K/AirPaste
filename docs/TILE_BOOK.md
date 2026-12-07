@@ -33,6 +33,7 @@ A tile feature is not complete until:
 |---|---|---|---|---|---|---|---|---|---|---|
 | Implemented | Files & Navigation | File Tile | `file` | Local file reference with an open action. | `renderer/src/components/tiles/FileTile.jsx` | `renderer/src/lib/workspace.js` | No direct Add menu entry. | No seeded examples yet | No dedicated diagnostics. | Created from file import flows. |
 | Implemented | Link & Media | Link Tile | `link` | Bookmark, preview, and media reference tile for web links. | `renderer/src/components/tiles/LinkTile.jsx` | `renderer/src/lib/workspace.js` | No direct Add menu entry. Usually created from paste/import. | Yes | Dedicated preview diagnostics and Codex copy report in DEV/testing flows. | Stable core tile type. |
+| Implemented | Link & Media | Video Tile | `file` | Imported video file (.mp4, .m4v, .webm, .mov, .ogv) played in place: first frame + play button, then a slim control bar (play/pause, seek, time, mute, fullscreen). | `renderer/src/components/tiles/VideoTile.jsx` | `renderer/src/tiles/file/videoFile.js`, `renderer/src/lib/workspace.js` | No. Created by dropping a video file. | No seeded examples yet | No dedicated diagnostics. | Implemented as `type: "file"` with a video extension; takes the video's aspect ratio (`videoAspectRatio`). |
 | Implemented | Link & Media | Image Tile | `link` | Imported image tile rendered through the link tile system. | `renderer/src/components/tiles/LinkTile.jsx` | `renderer/src/lib/workspace.js` | No direct Add menu entry. Created through import/paste flows. | No seeded examples yet | No dedicated image-only copy report. Uses clean serializable link payload. | Implemented as `type: "link"` plus `contentKind: "image"`, not as a separate type id. |
 | Implemented | Commerce | Product Tile | `amazon-product` | Product tile for shop links: Amazon, eBay and any page with product data. | `renderer/src/components/tiles/AmazonProductTile.jsx` | `renderer/src/lib/workspace.js` | No | No seeded examples yet | No dedicated copy report documented. | Specialized link-like tile. |
 | Implemented | Organisation | Merged Tiles | `merge-note` | Frame + short note around tiles dropped on each other. | `renderer/src/components/tiles/MergeNoteTile.jsx` | `renderer/src/tiles/merge/model.js` | No | No seeded examples yet | No dedicated copy report documented. | Created by dropping a tile on another; not added directly. |
@@ -153,6 +154,36 @@ A tile feature is not complete until:
 - Future improvements:
   - Add seeded image examples to Testing Tiles.
   - Consider whether image deserves its own tile type in the future.
+
+## Video Tile
+
+- Type ID: `file` (a file card whose extension is a video)
+- Category: Link & Media
+- Status: Implemented
+- Purpose: Play an imported video file on the canvas.
+- User-facing UX:
+  - Created by dropping a video file (.mp4, .m4v, .webm, .mov, .ogv)
+  - At rest: the first frame, a play button and the length
+  - Click the play button, or click the selected tile, to play/pause (a double-click on a resting tile plays)
+  - While playing, a slim bar (on hover) has play/pause, a seek track, the time, mute and fullscreen
+  - Corner handles resize it with the video's proportions kept
+- Data model:
+```js
+{
+  type: "file",
+  title: "clip.mp4",
+  file: { relativePath: "", fileName: "clip.mp4", extension: "mp4", mimeType: "", sizeBytes: 0 },
+  videoAspectRatio: 1.7778 // width / height, set when the metadata loads
+}
+```
+- Main files:
+  - `renderer/src/components/tiles/VideoTile.jsx` / `VideoTile.css`
+  - `renderer/src/tiles/file/videoFile.js`
+  - `renderer/src/tiles/tileRegistry.js` (routes video file cards here)
+  - `main/ipc/assets.js` (the `airpaste-asset://` protocol streams the file, Range requests included)
+- Known limitations:
+  - Plays what Chromium can decode: H.264/AAC .mp4 and .mov, VP8/VP9/AV1 .webm, Theora .ogv. Other codecs show "Can't play this video".
+  - Playback state (position) isn't saved.
 
 ## Merged Tiles (`merge-note`)
 

@@ -47,6 +47,7 @@ import { GITHUB_REPO_CARD_TYPE } from "../tiles/github/model";
 import { X_POST_CARD_TYPE, X_PROFILE_CARD_TYPE } from "../tiles/x/model";
 import { getAdjacentStickyPosition, getFileCardCodeLanguageId, normalizeStickyStyle } from "../tiles/sticky/model";
 import { OPEN_FILE_COLOR_EVENT } from "../tiles/file/defaultFileDesign";
+import { isVideoFileCard } from "../tiles/file/videoFile";
 import { OPEN_RACK_STYLE_EVENT } from "../tiles/rack/model";
 import {
   canAddLinkNote,
@@ -3422,7 +3423,8 @@ export default function CanvasWorkspaceView() {
     : null;
   // An imported file in the default design (not a coding file).
   const isDefaultFileContextTile = activeContextTile?.type === TILE_TYPES.FILE
-    && getFileCardCodeLanguageId(activeContextTile) === null;
+    && getFileCardCodeLanguageId(activeContextTile) === null
+    && !isVideoFileCard(activeContextTile);
   const isCounterContextTile = activeContextTile?.type === COUNTER_CARD_TYPE;
   const isDeadlineContextTile = activeContextTile?.type === DEADLINE_CARD_TYPE;
   const isProgressContextTile = activeContextTile?.type === PROGRESS_CARD_TYPE;

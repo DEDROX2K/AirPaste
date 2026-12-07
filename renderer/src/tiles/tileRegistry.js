@@ -20,6 +20,7 @@ import StickyFolderTile from "../components/tiles/StickyFolderTile";
 import StickyTile from "../components/tiles/StickyTile";
 import TableTile from "../components/tiles/TableTile";
 import TextBoxTile from "../components/tiles/TextBoxTile";
+import VideoTile from "../components/tiles/VideoTile";
 import WeatherTile from "../components/tiles/WeatherTile";
 import XPostTile from "../components/tiles/XPostTile";
 import XProfileTile from "../components/tiles/XProfileTile";
@@ -31,6 +32,7 @@ import {
 import TILE_TYPES from "./tileTypes";
 import validateTileRegistry from "./validateTileRegistry";
 import { isLinkNoteOpen } from "./link/notedLink";
+import { isVideoFileCard } from "./file/videoFile";
 import { STICKY_DESIGN_CODE_FILE, STICKY_DESIGN_FOLDER, getFileCardCodeLanguageId } from "./sticky/model";
 
 function createPlaceholderTile(displayName) {
@@ -242,6 +244,15 @@ export function getTileRegistration(cardOrType) {
     return {
       ...tileRegistry[tileType],
       Component: StickyCodeFileTile,
+    };
+  }
+
+  // An imported video (.mp4, .webm, ...) plays in the video tile.
+  if (tileType === TILE_TYPES.FILE && isVideoFileCard(cardOrType)) {
+    return {
+      ...tileRegistry[tileType],
+      displayName: "Video Tile",
+      Component: VideoTile,
     };
   }
 
