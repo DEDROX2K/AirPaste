@@ -54,31 +54,8 @@
   background: #ffe27a;
 }
 
-.card--hovered:not(.card--dragging):not(.card--selected) .checklist-tile,
-.card--focused:not(.card--dragging):not(.card--selected) .checklist-tile {
-  transform: translateY(-3px);
-  box-shadow: var(--checklist-shadow-hover);
-}
-
-/* Selected reads as "picked up": a deeper shadow, no ring, matching the
-   rest of the canvas tiles. */
-.card--selected .checklist-tile {
-  box-shadow: var(--checklist-shadow-selected);
-}
-
-.card--dragging .checklist-tile {
-  transform: none;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.16),
-    0 8px 22px rgba(0, 0, 0, 0.1);
-}
-
-:is(.card--merge-target, .card--folder-group-target, .card--folder-group-armed) .checklist-tile {
-  box-shadow:
-    0 0 0 4px rgba(52, 199, 89, 0.14),
-    0 0 0 1px rgba(52, 199, 89, 0.46),
-    0 14px 32px -14px rgba(0, 0, 0, 0.12);
-}
+/* Hover, selected, dragging and merge-target states come from the shared
+   tile state layer (TilePolish.css, "Standard tile states"). */
 
 /* Shared reset for every editable field (zero-specificity via :where so
    each field's own class wins): plain text, styled by
@@ -188,7 +165,7 @@
 .checklist-tile__time {
   field-sizing: content;
   min-width: 1ch;
-  font-size: 15px;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -200,10 +177,10 @@
 }
 
 .checklist-tile__time {
-  min-width: 28px;
-  padding: 5px 9px;
+  min-width: 24px;
+  padding: 4px 7px;
   border: 1px solid var(--checklist-pill-border);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--checklist-pill-bg);
 }
 

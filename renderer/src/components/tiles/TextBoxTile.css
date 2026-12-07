@@ -72,12 +72,12 @@
 }
 
 .card--hovered .quick-text::after {
-  border-color: rgba(13, 153, 255, 0.6);
+  border-color: var(--tile-ring-hover);
 }
 
 .card--selected .quick-text::after,
 .quick-text--editing::after {
-  border-color: var(--quick-text-blue);
+  border-color: var(--tile-ring-selected);
 }
 
 /* ---------- Handles: edges set a width, corners scale the text ---------- */

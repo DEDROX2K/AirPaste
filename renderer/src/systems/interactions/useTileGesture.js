@@ -1,4 +1,5 @@
 import { useCallback, useRef } from "react";
+import { rememberEditEntry, upgradeEditEntryToWord } from "./editEntryPoint";
 
 // Distance the pointer must travel from the press point before a press
 // turns into a drag -- exists purely to disambiguate "clicked" from
@@ -9,6 +10,23 @@ import { useCallback, useRef } from "react";
 // move for a moment, then snaps to the cursor" -- Figma/Obsidian-style
 // canvases use something closer to this.
 const DRAG_START_THRESHOLD = 3;
+const DOUBLE_CLICK_MS = 500;
+const DOUBLE_CLICK_SLOP = 6;
+
+// A press or double-click inside live editable text (an input, a textarea,
+// or contenteditable that is switched on) belongs to the text: the browser
+// places the caret, selects a word or drag-selects. The tile must not
+// preventDefault it, capture the pointer, start a drag, or re-request edit
+// mode (that re-placed the caret and wiped the selection the browser had
+// just made). Text that is not editable yet still goes to the tile --
+// role="textbox" alone doesn't count (Quick text keeps that role at rest).
+function isLiveTextTarget(event) {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  return Boolean(target.closest("input, textarea, select")) || target.isContentEditable;
+}
 
 export function useTileGesture({
   card,
@@ -19,6 +37,10 @@ export function useTileGesture({
   onPressStart,
 }) {
   const pressStateRef = useRef(null);
+  // Last click release on this tile, to spot the second click of a
+  // double-click: that click often starts editing and swaps the rendered
+  // text for the editor, so the browser never fires dblclick.
+  const lastReleaseRef = useRef(null);
 
   const clearPressState = useCallback((event) => {
     const pressState = pressStateRef.current;
@@ -38,6 +60,11 @@ export function useTileGesture({
 
   const handlePointerDown = useCallback((event) => {
     if (event.button !== 0) {
+      return;
+    }
+
+    if (isLiveTextTarget(event)) {
+      event.stopPropagation();
       return;
     }
 
@@ -98,6 +125,17 @@ export function useTileGesture({
     }
 
     if (!pressState.suppressActivation) {
+      // If this click starts editing, the caret goes where it was clicked;
+      // the second click of a double-click selects the word instead.
+      const last = lastReleaseRef.current;
+      const now = performance.now();
+      const isSecondClick = Boolean(
+        last
+        && now - last.time < DOUBLE_CLICK_MS
+        && Math.hypot(event.clientX - last.x, event.clientY - last.y) < DOUBLE_CLICK_SLOP,
+      );
+      lastReleaseRef.current = isSecondClick ? null : { time: now, x: event.clientX, y: event.clientY };
+      rememberEditEntry(event, isSecondClick ? "word" : "caret");
       onActivate?.(card, event);
     }
   }, [card, clearPressState, onActivate]);
@@ -111,8 +149,17 @@ export function useTileGesture({
       return;
     }
 
+    if (isLiveTextTarget(event)) {
+      event.stopPropagation();
+      // Its second click may have just started editing: select the word.
+      upgradeEditEntryToWord(event.target.closest?.(".card") ?? null);
+      return;
+    }
+
     event.preventDefault();
     event.stopPropagation();
+    // The field that becomes editable selects the word that was clicked.
+    rememberEditEntry(event);
     onDoubleActivate(card, event);
   }, [card, onDoubleActivate]);
 

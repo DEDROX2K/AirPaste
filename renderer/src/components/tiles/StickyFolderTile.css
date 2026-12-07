@@ -82,11 +82,11 @@
 }
 
 .card--hovered .folder-note::after {
-  border-color: rgba(13, 153, 255, 0.6);
+  border-color: var(--tile-ring-hover);
 }
 
 .card--selected .folder-note::after {
-  border-color: var(--folder-blue);
+  border-color: var(--tile-ring-selected);
 }
 
 /* ---------- Tab ---------- */
@@ -175,10 +175,6 @@
 
 .card--dragging .folder-note {
   cursor: var(--ap-cursor-grabbing);
-}
-
-.card--dragging .folder-note__sheet {
-  box-shadow: 0 calc(18px * var(--folder-k)) calc(40px * var(--folder-k)) rgba(0, 0, 0, 0.26);
 }
 
 .folder-note__title,

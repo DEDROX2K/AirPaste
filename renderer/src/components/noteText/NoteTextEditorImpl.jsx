@@ -15,6 +15,7 @@ import {
 } from "../../lib/noteText/commands";
 import { FORMAT_SHORTCUTS, buildNoteTextExtensions, isSourceMode } from "../../lib/noteText/extensions";
 import { CheckboxEmpty, Code, CodeBlock, Highlighter, Link2, List, Minus } from "../ui/icons";
+import { takeEditEntrySelection } from "../../systems/interactions/editEntryPoint";
 import "./NoteText.css";
 
 // THE text editor for every note in the app (see
@@ -206,10 +207,16 @@ const NoteTextEditorImpl = forwardRef(function NoteTextEditorImpl({
     if (focusOnMount) {
       frame = requestAnimationFrame(() => {
         view.focus();
+        // Editing started by double-clicking a word: that word is selected.
+        const entry = typeof replacement !== "string" && selection === "end"
+          ? takeEditEntrySelection(hostRef.current, view.state.doc.toString())
+          : null;
         view.dispatch({
           selection: typeof replacement === "string"
             ? EditorSelection.cursor(view.state.doc.length)
-            : resolveInitialSelection(selection, view.state.doc.length),
+            : entry
+              ? resolveInitialSelection(entry, view.state.doc.length)
+              : resolveInitialSelection(selection, view.state.doc.length),
           scrollIntoView: true,
         });
       });

@@ -27,9 +27,8 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.card--selected .article-tile {
-  box-shadow: 0 0 0 2px var(--ap-accent, #0a84ff), 0 10px 28px -14px rgba(0, 0, 0, 0.28);
-}
+/* Hover, selected, dragging and merge-target states come from the shared
+   tile state layer (TilePolish.css, "Standard tile states"). */
 
 .article-tile__image {
   flex: none;

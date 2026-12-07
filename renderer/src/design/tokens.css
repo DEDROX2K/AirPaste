@@ -113,15 +113,26 @@
   --ap-space-24:    96px;
 
   /* ─── Radius ────────────────────────────────────────────────── */
+  /* One scale for the whole app. Every corner is drawn as a squircle
+     (design/shape.css), which reads tighter than a circular arc of the same
+     radius, so these run a step larger than a round-corner scale would.
+     The app leans soft and round: controls are near-pill, panels are
+     generously rounded.
+       xs  tags, checkboxes, tiny badges
+       sm  buttons, inputs, list rows, icon chips
+       md  menus, popovers, cards inside panels
+       lg  panels, sheets, dialogs, tiles
+       xl  large shells (splash, full-window sheets) */
   --ap-radius-none:   0px;
-  --ap-radius-xs:     4px;
-  --ap-radius-sm:     8px;
-  --ap-radius-md:     6px;
-  --ap-radius-lg:     6px;
-  --ap-radius-xl:     6px;
-  --ap-radius-2xl:    24px;
+  --ap-radius-xs:     8px;
+  --ap-radius-sm:     14px;
+  --ap-radius-md:     18px;
+  --ap-radius-lg:     24px;
+  --ap-radius-xl:     32px;
+  --ap-radius-2xl:    32px;
   --ap-radius-3xl:    32px;
   --ap-radius-full:   9999px;
+  --ap-corner-shape:  squircle;
 
   /* ─── Shadows ───────────────────────────────────────────────── */
   --ap-shadow-none:   none;

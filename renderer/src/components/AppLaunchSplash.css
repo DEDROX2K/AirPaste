@@ -23,7 +23,7 @@
 }
 
 .app-launch-splash {
-  --splash-radius: 7px;
+  --splash-radius: var(--ap-radius-xl);
   --splash-gap: 4px;
   --splash-panel-width: 246px;
   --splash-image-ratio: calc(823 / 948);
@@ -86,7 +86,7 @@
   margin-left: -6px;
   padding: 4px 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-sm);
   background: transparent;
   color: #1f1f1f;
   font-size: 12px;
@@ -147,6 +147,12 @@
    shows as a thin white rim around the photo's rounded corners. */
 .app-launch-splash .app-launch-splash__hero:hover {
   background: transparent !important;
+}
+
+/* The hero is a <button>, so the shared button radius (SimpleUi.css) would
+   win; it keeps the panel radius instead. */
+.app-launch-splash .app-launch-splash__hero {
+  border-radius: var(--splash-radius) !important;
 }
 
 .app-launch-splash__hero:focus-visible {

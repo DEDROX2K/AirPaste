@@ -16,6 +16,7 @@ import { NoteTextEditor, NoteTextView } from "../noteText/NoteText";
 import FloatingFormatToolbar from "./FloatingFormatToolbar";
 import TileShell from "./TileShell";
 import "./StickyFolderTile.css";
+import { hasEditEntryIn, selectEditEntryIn } from "../../systems/interactions/editEntryPoint";
 
 // The "folder" sticky design: a dark grid sheet with a title, and a
 // file-folder tab behind it that shows who edited it, when, and how many
@@ -32,6 +33,11 @@ const RESIZE_HANDLES = [
 ];
 
 function placeCaret(element, selectAll) {
+  // Editing started by double-clicking a word: select that word instead.
+  if (!selectAll && selectEditEntryIn(element)) {
+    return;
+  }
+
   const range = document.createRange();
   range.selectNodeContents(element);
   if (!selectAll) {
@@ -107,6 +113,8 @@ function StickyFolderTile({
   const lineCount = draft?.lineCount ?? countWrittenLines(body);
   // An empty note starts editing on its title, otherwise in the body.
   const startsOnTitle = !title && !body;
+  // Double-clicking a word in the title starts editing there (on that word).
+  const editsTitle = isEditing && (startsOnTitle || hasEditEntryIn(titleRef.current));
 
   const startEditing = useCallback(() => {
     onRequestTextBoxEdit?.(card.id, { selectAll: false });
@@ -151,7 +159,7 @@ function StickyFolderTile({
   useEffect(() => {
     const target = titleRef.current;
 
-    if (!isEditing || !startsOnTitle || !target) {
+    if (!isEditing || !editsTitle || !target) {
       return undefined;
     }
 
@@ -407,7 +415,7 @@ function StickyFolderTile({
                 initialText={body}
                 replacementText={startsOnTitle ? undefined : textBoxEditorState?.replacementText}
                 initialSelection={textBoxEditorState?.selectAll === true ? "all" : "end"}
-                autoFocus={!startsOnTitle}
+                autoFocus={!editsTitle}
                 placeholder="Start typing..."
                 onChange={handleBodyChange}
                 onExit={handleBodyExit}

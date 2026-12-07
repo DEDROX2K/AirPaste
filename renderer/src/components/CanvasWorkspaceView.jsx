@@ -1415,6 +1415,7 @@ export default function CanvasWorkspaceView() {
     canvasFilePath: currentEditor.filePath,
     workspace,
     getViewportCenter: canvas.getViewportCenter,
+    getPastePoint: canvas.getPastePoint,
     openFolderDialog: openExistingWorkspace,
     commitWorkspaceChange,
     discardWorkspaceDraft,
@@ -1871,10 +1872,10 @@ export default function CanvasWorkspaceView() {
     }
 
     const nextPasteCount = Math.max(0, Number(canvasClipboard.pasteCount) || 0) + 1;
-    // Pasted tiles land centred in the middle of the view, wherever they were
-    // copied or cut from (another file's coordinates mean nothing here).
-    // Repeated pastes of the same copy step down-right so they don't stack.
-    const center = canvas.getViewportCenter();
+    // Pasted tiles land as a group at a random spot inside the middle of the
+    // view (systems/canvas/pastePlacement.js), wherever they were copied or
+    // cut from (another file's coordinates mean nothing here), so repeated
+    // pastes scatter instead of stacking.
     let minX = Infinity;
     let minY = Infinity;
     let maxX = -Infinity;
@@ -1891,11 +1892,13 @@ export default function CanvasWorkspaceView() {
       maxX = Math.max(maxX, x + w);
       maxY = Math.max(maxY, y + h);
     });
-    const cascade = 24 * (nextPasteCount - 1);
-    const hasBounds = Number.isFinite(minX) && Number.isFinite(center?.x);
+    const hasBounds = Number.isFinite(minX);
+    const center = hasBounds
+      ? (canvas.getPastePoint?.({ width: maxX - minX, height: maxY - minY }) ?? canvas.getViewportCenter())
+      : null;
     const pastedSelection = pasteCanvasSelectionClipboardPayload(canvasClipboard, {
-      offsetX: hasBounds ? Math.round(center.x - (minX + maxX) / 2) + cascade : 24 * nextPasteCount,
-      offsetY: hasBounds ? Math.round(center.y - (minY + maxY) / 2) + cascade : 24 * nextPasteCount,
+      offsetX: hasBounds && Number.isFinite(center?.x) ? Math.round(center.x - (minX + maxX) / 2) : 24 * nextPasteCount,
+      offsetY: hasBounds && Number.isFinite(center?.y) ? Math.round(center.y - (minY + maxY) / 2) : 24 * nextPasteCount,
     });
 
     if (!pastedSelection?.tiles?.length) {
@@ -2174,7 +2177,13 @@ export default function CanvasWorkspaceView() {
     requestTextBoxEdit(label.id, { selectAll: false });
     return label;
   });
-  const addMenuCommands = useMemo(() => ({ ...commands, createLabel }), [commands, createLabel]);
+  // Quick text from the Add menu starts ready to type, like the text tool
+  // (the bare command left an empty, invisible text that wasn't editing).
+  const createQuickTextAtCenter = useStableCallback(() => createQuickText(canvas.getViewportCenter()));
+  const addMenuCommands = useMemo(
+    () => ({ ...commands, createLabel, createTextCard: createQuickTextAtCenter }),
+    [commands, createLabel, createQuickTextAtCenter],
+  );
   const beginTextBoxCreation = useCallback((worldPoint) => createQuickText(worldPoint), [createQuickText]);
   // Text tool armed: press on empty canvas, then click (auto-width) or drag
   // out a box (fixed width; the marquee shows it). A drag under 4px, or
@@ -4085,7 +4094,10 @@ export default function CanvasWorkspaceView() {
         }}
         onContextMenu={interactions.handleCanvasContextMenu}
         onClick={(event) => {
-          if (!isEditableElement(event.target)) {
+          // Don't pull focus back to the canvas while a text editor owns it:
+          // a click in a tile's padding would otherwise blur the editor that
+          // the same press just focused.
+          if (!isEditableElement(event.target) && !isEditableElement(document.activeElement)) {
             event.currentTarget.focus({ preventScroll: true });
           }
         }}

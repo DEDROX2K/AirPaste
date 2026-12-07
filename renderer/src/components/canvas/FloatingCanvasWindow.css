@@ -10,7 +10,7 @@
   flex-direction: column;
   box-sizing: border-box;
   padding: 0 6px 6px;
-  border-radius: 26px;
+  border-radius: var(--ap-radius-xl);
   background: #1c1c1e;
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.28),
@@ -25,7 +25,7 @@
 }
 
 .floating-canvas--landscape {
-  border-radius: 22px;
+  border-radius: var(--ap-radius-lg);
 }
 
 .floating-canvas--dragging {
@@ -77,7 +77,7 @@
   height: 22px;
   padding: 0 6px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: rgba(255, 255, 255, 0.65);
   font: inherit;
@@ -141,7 +141,7 @@
   height: 24px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: transparent;
   color: rgba(255, 255, 255, 0.75);
   cursor: pointer;
@@ -165,12 +165,12 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--ap-radius-lg);
   background: var(--ap-canvas-bg, #fbfbfa);
 }
 
 .floating-canvas--landscape .floating-canvas__screen {
-  border-radius: 16px;
+  border-radius: var(--ap-radius-md);
 }
 
 .floating-canvas__screen > .canvas-stage {
@@ -195,7 +195,7 @@
   display: grid;
   flex: 1 1 auto;
   place-items: center;
-  border-radius: 20px;
+  border-radius: var(--ap-radius-lg);
   background: var(--ap-canvas-bg, #fbfbfa);
   color: rgba(31, 31, 29, 0.55);
   font-size: 12px;

@@ -17,6 +17,7 @@ import {
 } from "../../tiles/sticky/model";
 import TileShell from "./TileShell";
 import "./StickyCodeFileTile.css";
+import { selectEditEntryIn } from "../../systems/interactions/editEntryPoint";
 
 // The "code-file" sticky design: a tall card in its language's colour with
 // the file name (cropped; slides to show the rest on hover), the extension
@@ -46,6 +47,11 @@ function stopPointer(event) {
 }
 
 function placeCaret(element, selectAll) {
+  // Editing started by double-clicking a word: select that word instead.
+  if (!selectAll && selectEditEntryIn(element)) {
+    return;
+  }
+
   const range = document.createRange();
   range.selectNodeContents(element);
   if (!selectAll) {

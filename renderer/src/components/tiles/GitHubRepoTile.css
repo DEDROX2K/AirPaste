@@ -39,31 +39,8 @@
   box-sizing: border-box;
 }
 
-.card--hovered:not(.card--dragging):not(.card--selected) .github-tile,
-.card--focused:not(.card--dragging):not(.card--selected) .github-tile {
-  transform: translateY(-3px);
-  box-shadow: 0 24px 44px -26px rgba(20, 23, 26, 0.42);
-}
-
-/* Selected reads as "picked up": a deeper shadow, no ring, matching the
-   rest of the canvas tiles. */
-.card--selected .github-tile {
-  box-shadow:
-    0 2px 6px rgba(20, 23, 26, 0.06),
-    0 26px 50px -24px rgba(20, 23, 26, 0.45);
-}
-
-.card--dragging .github-tile {
-  transform: none;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16), 0 8px 22px rgba(0, 0, 0, 0.1);
-}
-
-:is(.card--merge-target, .card--folder-group-target, .card--folder-group-armed) .github-tile {
-  box-shadow:
-    0 0 0 4px rgba(52, 199, 89, 0.14),
-    0 0 0 1px rgba(52, 199, 89, 0.46),
-    var(--github-shadow);
-}
+/* Hover, selected, dragging and merge-target states come from the shared
+   tile state layer (TilePolish.css, "Standard tile states"). */
 
 /* ---------- Byline ---------- */
 
@@ -83,6 +60,7 @@
   height: 24px;
   overflow: hidden;
   border-radius: 50%;
+  corner-shape: round;
   background: #e8eaed;
   color: var(--github-muted);
   font-size: 12px;
@@ -239,6 +217,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  corner-shape: round;
 }
 
 .github-tile__muted {

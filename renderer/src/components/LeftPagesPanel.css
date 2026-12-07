@@ -16,7 +16,7 @@
   height: 20px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: var(--ap-text-secondary, #6b6b68);
   cursor: pointer;

@@ -18,9 +18,9 @@
   --ap-shell-base: var(--ap-theme-base, #b0b0b0);
     --ap-shell-gap-x: 8px;
     --ap-shell-gap-b: 8px;
-    --ap-shell-card-radius: 5px;
+    --ap-shell-card-radius: var(--ap-radius-lg);
     --ap-shell-float-inset: 7px;
-    --ap-shell-float-radius: 5px;
+    --ap-shell-float-radius: var(--ap-radius-md);
     --ap-shell-dock-base: 6px;
 
   background: var(--ap-shell-base) !important;
@@ -137,7 +137,7 @@ html .app-shell--ready .app-window :is(.app-shell__workspace-layout, .canvas-spl
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border-radius: 13px;
+  border-radius: var(--ap-radius-md);
   background: var(--ap-theme-panel, #f5f5f7);
 }
 
@@ -153,7 +153,7 @@ html .app-shell--ready .app-window :is(.app-shell__workspace-layout, .canvas-spl
 
 .canvas-stage__dock-col {
   /* Matches the strip's border-radius (CanvasDockPolish.css). */
-  --ap-shell-dock-radius: 16px;
+  --ap-shell-dock-radius: var(--ap-radius-md);
 
   position: relative;
   display: flex;
@@ -220,4 +220,89 @@ html .app-shell--ready .app-window :is(.app-shell__workspace-layout, .canvas-spl
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* Collapsed pages rail: one column with the top bar chips. The sheet is
+   44px wide at the window gutter (x 8) with 4px inside, so every control in
+   it is a 36px square at x 12 -- the same x, size, radius (11px) and 4px gap
+   as the Home / Curved / Theme chips above (TopTabBar.css; the bar's left
+   padding is 12px to match). Radii are concentric: sheet 15 = item 11 + 4.
+   Long selectors and !important outrank the older skins (final-overrides,
+   styles.css, SimpleUi). */
+html .app-shell--ready .app-window :is(.app-shell__workspace-layout, .canvas-split__pane) > .left-pages-panel--frame.left-pages-panel--collapsed > .left-pages-panel__sheet {
+  width: 44px;
+  padding: 4px;
+  gap: 4px;
+  box-sizing: border-box;
+  border-radius: var(--ap-radius-md);
+}
+
+html .app-shell--ready .app-window .left-pages-panel--frame.left-pages-panel--collapsed :is(.left-pages-panel__header, .left-pages-panel__header-actions, .left-pages-panel__body, .left-pages-panel__list) {
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html .app-shell--ready .app-window .left-pages-panel--frame.left-pages-panel--collapsed :is(.left-pages-panel__icon-button, .left-pages-panel__item) {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: var(--ap-radius-sm) !important;
+}
+
+html .app-shell--ready .app-window .left-pages-panel--frame.left-pages-panel--collapsed :is(.left-pages-panel__icon-button, .left-pages-panel__item) svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* A little more air between the actions and the pages. */
+html .app-shell--ready .app-window .left-pages-panel--frame.left-pages-panel--collapsed .left-pages-panel__body {
+  margin-top: 4px !important;
+}
+
+html .app-shell--ready .app-window .left-pages-panel--frame.left-pages-panel--collapsed .left-pages-panel__title-spacer {
+  display: none !important;
+}
+
+/* Minimap: top-right of the canvas (the top-left belongs to the pages
+   panel, which covered it), in the top bar chips' build: chip grey, 11px
+   radius, no outline or offset shadow. Its panel opens below, right-aligned. */
+html .app-shell--ready .app-window .canvas-minimap {
+  top: 12px;
+  right: 12px;
+  left: auto;
+  align-items: flex-end;
+}
+
+html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__toggle {
+  min-height: 28px;
+  padding: 0 12px;
+  border: 0 !important;
+  border-radius: var(--ap-radius-sm) !important;
+  background: #c0c0c0 !important;
+  box-shadow: none !important;
+  color: rgba(0, 0, 0, 0.6);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__toggle:hover:not(:disabled) {
+  background: #d2d2d2 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1;
+}
+
+html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__toggle.is-active {
+  opacity: 1;
+}
+
+html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__panel {
+  border-radius: var(--ap-radius-sm);
 }

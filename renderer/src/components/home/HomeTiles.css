@@ -20,7 +20,7 @@
   padding: 0;
   overflow: hidden;
   border: 2px solid #7676764d;
-  border-radius: 4px;
+  border-radius: var(--ap-radius-lg);
   background: #fffdfa;
   color: inherit;
   font: inherit;
@@ -74,7 +74,7 @@
   margin: 0 0 16px;
   overflow: hidden;
   border: 2px solid #7676764d;
-  border-radius: 5px;
+  border-radius: var(--ap-radius-xs);
   background:
     radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.09) 1px, transparent 1.4px) 0 0 / 14px 14px,
     #ececea;

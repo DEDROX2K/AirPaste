@@ -329,6 +329,7 @@
   padding: 0;
   border: none;
   border-radius: 50%;
+  corner-shape: round;
   cursor: var(--cursor-pointer, pointer);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
@@ -372,6 +373,7 @@
    box-shadow with !important; the style panel's swatches take theirs back. */
 .rack .rack-style__chip {
   border-radius: 50% !important;
+  corner-shape: round;
   background-image: var(--chip) !important;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
 }

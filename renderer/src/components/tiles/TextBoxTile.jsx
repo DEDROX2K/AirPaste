@@ -19,6 +19,7 @@ import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import FloatingFormatToolbar from "./FloatingFormatToolbar";
 import TileShell from "./TileShell";
 import "./TextBoxTile.css";
+import { selectEditEntryIn } from "../../systems/interactions/editEntryPoint";
 
 // Edges set a fixed width; corners scale the text around the opposite corner.
 const RESIZE_HANDLES = [
@@ -40,6 +41,11 @@ function clamp(value, minValue, maxValue) {
 }
 
 function placeCaret(element, selectAll) {
+  // Editing started by double-clicking a word: select that word instead.
+  if (!selectAll && selectEditEntryIn(element)) {
+    return;
+  }
+
   const range = document.createRange();
   range.selectNodeContents(element);
   if (!selectAll) {

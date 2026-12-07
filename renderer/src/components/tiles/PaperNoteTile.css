@@ -87,45 +87,8 @@
   transition: box-shadow 260ms var(--ap-tile-ease, ease);
 }
 
-.card--hovered:not(.card--dragging):not(.card--selected) .paper-note,
-.card--focused:not(.card--dragging):not(.card--selected) .paper-note {
-  transform: translateY(-2px);
-}
-
-.card--hovered .paper-note__page--front,
-.card--focused .paper-note__page--front {
-  box-shadow:
-    var(--pn-hairline),
-    0 2px 4px rgba(0, 0, 0, 0.04),
-    0 18px 40px -14px rgba(0, 0, 0, 0.18);
-}
-
-/* Selected reads as "picked up": a deeper shadow, no ring, matching the
-   rest of the canvas tiles. */
-.card--selected .paper-note__page--front {
-  box-shadow:
-    var(--pn-hairline),
-    0 2px 6px rgba(0, 0, 0, 0.05),
-    0 24px 52px -16px rgba(0, 0, 0, 0.24);
-}
-
-.card--dragging .paper-note {
-  transform: translateY(-2px) scale(1.01);
-}
-
-.card--dragging .paper-note__page--front {
-  box-shadow:
-    var(--pn-hairline),
-    0 8px 22px rgba(0, 0, 0, 0.08),
-    0 28px 60px -12px rgba(0, 0, 0, 0.2);
-}
-
-:is(.card--merge-target, .card--folder-group-target, .card--folder-group-armed) .paper-note__page--front {
-  box-shadow:
-    0 0 0 4px rgba(52, 199, 89, 0.14),
-    0 0 0 1px rgba(52, 199, 89, 0.46),
-    0 10px 30px -12px rgba(0, 0, 0, 0.14);
-}
+/* Hover, selected, dragging and merge-target states come from the shared
+   tile state layer (TilePolish.css, "Standard tile states"). */
 
 /* ---------- Header ---------- */
 
@@ -270,6 +233,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 50% !important;
+  corner-shape: round;
   border: none;
   background: rgba(118, 118, 128, 0.12) !important;
   box-shadow: none !important;
@@ -282,6 +246,7 @@
 .paper-note-fullscreen .paper-note-fullscreen__close:hover:not(:disabled) {
   background: rgba(118, 118, 128, 0.2) !important;
   border-radius: 50% !important;
+  corner-shape: round;
   box-shadow: none !important;
   transform: scale(1.05);
 }

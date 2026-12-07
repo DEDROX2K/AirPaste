@@ -97,11 +97,11 @@
 }
 
 .card--hovered .product-tile__ring rect {
-  fill: rgba(13, 153, 255, 0.6);
+  fill: var(--tile-ring-hover);
 }
 
 .card--selected .product-tile__ring rect {
-  fill: #0d99ff;
+  fill: var(--tile-ring-selected);
 }
 
 /* The name in the top lobe: centred when it fits; a long one sits left,

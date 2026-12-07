@@ -43,10 +43,10 @@
     --ap-text-secondary: 0 0% 40%;
     
     /* AirPaste Geometry & Motion Tokens */
-    --ap-radius-sm: 6px;
-    --ap-radius-md: 6px;
-    --ap-radius-lg: 6px;
-    --ap-radius-xl: 6px;
+    --ap-radius-sm: var(--ap-radius-xs);
+    --ap-radius-md: var(--ap-radius-xs);
+    --ap-radius-lg: var(--ap-radius-xs);
+    --ap-radius-xl: var(--ap-radius-xs);
     
     --ap-duration-fas--ap-radius-xlt: 150ms;
     --ap-duration-normal: 250ms;

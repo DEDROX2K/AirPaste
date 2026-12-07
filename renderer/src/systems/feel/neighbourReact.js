@@ -32,7 +32,7 @@ function directChild(target, group) {
 
 const GROUPS = [
   {
-    selector: "[data-nb-group], .ap-home-grid, .ap-home-dome-list, .masonry-grid",
+    selector: "[data-nb-group], .ap-home-grid, .masonry-grid",
     items: (group) => [...group.children],
     itemFor: directChild,
     push: NEIGHBOUR.PUSH_PX,

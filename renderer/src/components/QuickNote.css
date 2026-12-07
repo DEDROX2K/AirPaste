@@ -86,7 +86,7 @@ body .quick-note-launcher:hover {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--ap-radius-sm);
   background: var(--quick-note-ink);
   color: #fff;
   font-size: 11px;
@@ -157,7 +157,7 @@ body .quick-note-launcher:hover {
   place-items: center;
   width: 30px;
   height: 20px;
-  border-top-left-radius: 9px;
+  border-top-left-radius: var(--ap-radius-sm);
   background: var(--quick-note-frame);
 }
 
@@ -190,7 +190,7 @@ body .quick-note-launcher:hover {
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: #fff;
   cursor: pointer;
@@ -209,7 +209,7 @@ body .quick-note-launcher:hover {
   align-self: stretch;
   /* Right/bottom match the window gap (--ap-shell-gap-x/-b). */
   padding: 8px 8px 8px 8px;
-  border-top-left-radius: 24px;
+  border-top-left-radius: var(--ap-radius-lg);
   background: var(--quick-note-frame);
 }
 
@@ -217,7 +217,7 @@ body .quick-note-launcher:hover {
   display: flex;
   flex-direction: column;
   padding: 6px 4px 6px 11px;
-  border-radius: 13px;
+  border-radius: var(--ap-radius-md);
   background: var(--quick-note-sheet);
 }
 
@@ -243,7 +243,7 @@ body .quick-note-launcher:hover {
 }
 
 .quick-note__list::-webkit-scrollbar-thumb {
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: color-mix(in srgb, var(--quick-note-ink) 28%, transparent);
 }
 
@@ -280,7 +280,7 @@ body .quick-note-launcher:hover {
   margin: 7px 0 0 auto;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: var(--quick-note-ink);
   cursor: pointer;
@@ -318,7 +318,7 @@ body .quick-note-launcher:hover {
   height: 17px;
   padding: 0;
   border: 2px solid var(--quick-note-ink);
-  border-radius: 5px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: #fff;
   cursor: pointer;

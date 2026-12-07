@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import {
   DEFAULT_INTENSITY,
-  INTENSITY_DETENTS,
+  INTENSITY_LEVELS,
   getTheme,
   setTheme,
   subscribeTheme,
@@ -12,7 +12,8 @@ import "./ThemePicker.css";
 
 // Flower colour picker: 12 vivid outer petals, 6 pastel inner petals, a
 // white centre for the default grey, and an arc slider for intensity.
-// Petals gravitate toward the cursor; the slider has magnetic detents.
+// Petals gravitate toward the cursor; the slider steps between three
+// levels (INTENSITY_LEVELS), spaced evenly along the arc.
 
 // Everything below is drawn at this scale (1 = the original 304px stage).
 const S = 0.74;
@@ -57,31 +58,47 @@ const GRAVITY_RADIUS = 80 * S; // px: how far the pull reaches
 const GRAVITY_PULL = 13 * S; // px: max drift toward the cursor
 const HOVER_SCALE = 0.22;
 const SPRING = 0.24;
-const SNAP_RANGE = 0.05;
 
 function petalMatches(petal, theme) {
   if (petal.hue == null) return theme.hue == null;
   return theme.hue === petal.hue && theme.tone === petal.tone;
 }
 
-function intensityToPoint(t) {
-  const deg = -ARC_SPAN + t * ARC_SPAN * 2;
+// p: 0..1 along the arc, top to bottom.
+function arcPoint(p) {
+  const deg = -ARC_SPAN + p * ARC_SPAN * 2;
   const rad = (deg * Math.PI) / 180;
   return { x: CX + Math.cos(rad) * ARC_R, y: CY + Math.sin(rad) * ARC_R };
 }
 
 function arcPath() {
-  const a = intensityToPoint(0);
-  const b = intensityToPoint(1);
+  const a = arcPoint(0);
+  const b = arcPoint(1);
   return `M ${a.x} ${a.y} A ${ARC_R} ${ARC_R} 0 0 1 ${b.x} ${b.y}`;
 }
 
-function nearestDetent(t) {
-  let best = INTENSITY_DETENTS[0];
-  for (const detent of INTENSITY_DETENTS) {
-    if (Math.abs(detent - t) < Math.abs(best - t)) best = detent;
-  }
+const LAST_LEVEL = INTENSITY_LEVELS.length - 1;
+
+// Where level i sits on the arc.
+function levelPosition(index) {
+  return index / LAST_LEVEL;
+}
+
+// The level nearest an intensity (older saves may hold other values).
+function levelForIntensity(t) {
+  let best = 0;
+  INTENSITY_LEVELS.forEach((level, index) => {
+    if (Math.abs(level - t) < Math.abs(INTENSITY_LEVELS[best] - t)) best = index;
+  });
   return best;
+}
+
+function levelForPosition(p) {
+  return Math.max(0, Math.min(LAST_LEVEL, Math.round(p * LAST_LEVEL)));
+}
+
+function stopBubble(event) {
+  event.stopPropagation();
 }
 
 function useAppTheme() {
@@ -195,26 +212,23 @@ function Flower({ theme, onPick }) {
 
 function IntensityArc({ theme }) {
   const svgRef = useRef(null);
-  const [dragging, setDragging] = useState(false);
+  const [dragP, setDragP] = useState(null);
   const [popKey, setPopKey] = useState(0);
-  const lastDetent = useRef(null);
-  const t = theme.intensity;
-  const thumb = intensityToPoint(t);
+  const dragging = dragP !== null;
+  const level = levelForIntensity(theme.intensity);
+  // Dragging, the thumb follows the pointer; released, it sits on its level.
+  const thumb = arcPoint(dragging ? dragP : levelPosition(level));
   const hue = theme.hue;
   const top = hue == null ? "hsl(0 0% 90%)" : `hsl(${hue} 60% 86%)`;
   const mid = hue == null ? "hsl(0 0% 60%)" : `hsl(${hue} 85% 50%)`;
   const bottom = hue == null ? "hsl(0 0% 18%)" : `hsl(${hue} 100% 18%)`;
 
-  const update = (next, persist) => {
-    const detent = nearestDetent(next);
-    const snapped = Math.abs(detent - next) <= SNAP_RANGE ? detent : next;
-    if (Math.abs(detent - next) <= SNAP_RANGE && lastDetent.current !== detent) {
-      lastDetent.current = detent;
-      setPopKey((k) => k + 1);
-    } else if (Math.abs(detent - next) > SNAP_RANGE) {
-      lastDetent.current = null;
+  const setLevel = (index, persist) => {
+    const intensity = INTENSITY_LEVELS[index];
+    if (intensity !== getTheme().intensity || persist) {
+      if (intensity !== getTheme().intensity) setPopKey((k) => k + 1);
+      setTheme({ ...getTheme(), intensity }, { persist });
     }
-    setTheme({ ...getTheme(), intensity: Math.round(snapped * 1000) / 1000 }, { persist });
   };
 
   const fromEvent = (event) => {
@@ -228,35 +242,33 @@ function IntensityArc({ theme }) {
   const onPointerDown = (event) => {
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    setDragging(true);
-    update(fromEvent(event), false);
+    const p = fromEvent(event);
+    setDragP(p);
+    setLevel(levelForPosition(p), false);
   };
 
   const onPointerMove = (event) => {
     if (!dragging) return;
-    update(fromEvent(event), false);
+    const p = fromEvent(event);
+    setDragP(p);
+    setLevel(levelForPosition(p), false);
   };
 
   const onPointerUp = (event) => {
     if (!dragging) return;
-    setDragging(false);
-    // Release snaps to a detent when close, so levels feel stepped.
-    const raw = fromEvent(event);
-    const detent = nearestDetent(raw);
-    update(Math.abs(detent - raw) <= SNAP_RANGE * 1.6 ? detent : raw, true);
+    setDragP(null);
+    setLevel(levelForPosition(fromEvent(event)), true);
   };
 
   const onKeyDown = (event) => {
-    const index = INTENSITY_DETENTS.indexOf(nearestDetent(t));
     let next = null;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = INTENSITY_DETENTS[Math.min(INTENSITY_DETENTS.length - 1, index + 1)];
-    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = INTENSITY_DETENTS[Math.max(0, index - 1)];
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = Math.min(LAST_LEVEL, level + 1);
+    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = Math.max(0, level - 1);
     if (event.key === "Home") next = 0;
-    if (event.key === "End") next = 1;
+    if (event.key === "End") next = LAST_LEVEL;
     if (next == null) return;
     event.preventDefault();
-    lastDetent.current = null;
-    update(next, true);
+    setLevel(next, true);
   };
 
   return (
@@ -279,22 +291,23 @@ function IntensityArc({ theme }) {
         role="slider"
         tabIndex={0}
         aria-label="Colour intensity"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(t * 100)}
+        aria-valuemin={1}
+        aria-valuemax={INTENSITY_LEVELS.length}
+        aria-valuenow={level + 1}
+        aria-valuetext={["Light", "Default", "Deep"][level] ?? undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
-        onDoubleClick={() => update(DEFAULT_INTENSITY, true)}
+        onDoubleClick={() => setLevel(INTENSITY_LEVELS.indexOf(DEFAULT_INTENSITY), true)}
       >
         <path d={arcPath()} className="ap-theme-arc__shadow" />
         <path d={arcPath()} className="ap-theme-arc__track" stroke="url(#ap-theme-arc-grad)" />
         <path d={arcPath()} className="ap-theme-arc__grab" />
-        {INTENSITY_DETENTS.map((detent) => {
-          const p = intensityToPoint(detent);
-          return <circle key={detent} cx={p.x} cy={p.y} r={1.8} className={`ap-theme-arc__tick${Math.abs(detent - t) < 0.001 ? " is-on" : ""}`} />;
+        {INTENSITY_LEVELS.map((value, index) => {
+          const p = arcPoint(levelPosition(index));
+          return <circle key={value} cx={p.x} cy={p.y} r={1.8} className={`ap-theme-arc__tick${index === level && !dragging ? " is-on" : ""}`} />;
         })}
         <g className="ap-theme-arc__thumb-pos" style={{ transform: `translate(${thumb.x}px, ${thumb.y}px)` }}>
           <g key={popKey} className="ap-theme-arc__thumb">
@@ -363,6 +376,14 @@ export function ThemePickerPopover({ anchorRef, open, onClose, placement = "righ
       role="dialog"
       aria-label="App theme"
       style={{ left: pos.left, top: pos.top, "--ap-theme-ring": themeBaseCss(theme) }}
+      // A portal still bubbles React events to its owner (the top bar), whose
+      // pointerdown captures the pointer for tab dragging: the release then
+      // landed on the bar and petal clicks never fired. Stop them here.
+      onPointerDown={stopBubble}
+      onPointerUp={stopBubble}
+      onClick={stopBubble}
+      onDoubleClick={stopBubble}
+      onContextMenu={stopBubble}
     >
       <div className="ap-theme-stage" style={{ width: STAGE_W, height: STAGE_H }}>
         <div className="ap-theme-ring" style={{ left: CX - RING_R, top: CY - RING_R, width: RING_R * 2, height: RING_R * 2 }} />

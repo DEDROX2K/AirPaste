@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recordInteractionCommit } from "../../lib/perf";
+import { pickPastePoint } from "./pastePlacement";
 import {
   areViewportTransformsClose,
   clampViewportZoom,
@@ -392,6 +393,27 @@ export function useCanvasSystem({ viewport, onViewportChange }) {
     return getViewportCenterPoint(rect, viewportRef.current);
   }, [measureContainerRect]);
 
+  // A random spot inside the middle of the view for a pasted item of this
+  // size (systems/canvas/pastePlacement.js); the centre if nothing is measured.
+  const getPastePoint = useCallback((size = {}) => {
+    const fresh = measureContainerRect();
+    const rect = fresh && fresh.width > 0 && fresh.height > 0 ? fresh : containerRectRef.current;
+    const viewport = viewportRef.current;
+
+    if (!rect || !(viewport?.zoom > 0)) {
+      return getViewportCenterPoint(rect, viewport);
+    }
+
+    const visibleRect = {
+      left: -viewport.x / viewport.zoom,
+      top: -viewport.y / viewport.zoom,
+      right: (rect.width - viewport.x) / viewport.zoom,
+      bottom: (rect.height - viewport.y) / viewport.zoom,
+    };
+
+    return pickPastePoint(visibleRect, size) ?? getViewportCenterPoint(rect, viewport);
+  }, [measureContainerRect]);
+
   const getContainerRectSnapshot = useCallback(() => (
     containerRectRef.current ?? measureContainerRect()
   ), [measureContainerRect]);
@@ -745,6 +767,7 @@ export function useCanvasSystem({ viewport, onViewportChange }) {
     clientToCanvasPoint: toCanvasPoint,
     clientToWorldPoint: toWorldPoint,
     getViewportCenter,
+    getPastePoint,
     getVisibleWorldRect,
     beginCanvasPan,
     subscribeViewportTransform,
@@ -762,6 +785,7 @@ export function useCanvasSystem({ viewport, onViewportChange }) {
     contentRef,
     getContainerRectSnapshot,
     getViewportCenter,
+    getPastePoint,
     getViewportSnapshot,
     getVisibleWorldRect,
     gridRef,

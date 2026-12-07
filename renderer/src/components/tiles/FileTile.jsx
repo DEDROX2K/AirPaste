@@ -18,6 +18,7 @@ import {
   splitFileName,
 } from "../../tiles/file/defaultFileDesign";
 import "./FileTile.css";
+import { selectEditEntryIn } from "../../systems/interactions/editEntryPoint";
 
 // An imported file AirPaste has no tile of its own for, in the default file
 // design (see tiles/file/defaultFileDesign.js): size pill, name, extension
@@ -41,6 +42,11 @@ function stopPointer(event) {
 }
 
 function placeCaretAtEnd(element) {
+  // Editing started by double-clicking a word: select that word instead.
+  if (selectEditEntryIn(element)) {
+    return;
+  }
+
   const range = document.createRange();
   range.selectNodeContents(element);
   range.collapse(false);

@@ -64,11 +64,11 @@
 }
 
 .card--hovered .code-file::after {
-  border-color: rgba(13, 153, 255, 0.6);
+  border-color: var(--tile-ring-hover);
 }
 
 .card--selected .code-file::after {
-  border-color: var(--code-blue);
+  border-color: var(--tile-ring-selected);
 }
 
 /* ---------- Name: cropped to its box, slides on hover ---------- */

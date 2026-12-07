@@ -14,8 +14,8 @@
   --ap-tile-selected-soft: rgba(0, 113, 227, 0.16);
   --ap-tile-merge: #34c759;
   --ap-tile-danger: #ff3b30;
-  --ap-tile-radius: 14px;
-  --ap-tile-radius-inner: 10px;
+  --ap-tile-radius: 22px;
+  --ap-tile-radius-inner: 16px;
   --ap-tile-shadow: 0 14px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
   --ap-tile-shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.1), 0 5px 16px rgba(0, 0, 0, 0.055);
   /* Selected reads as "picked up off the table", so it carries a softer,
@@ -116,7 +116,7 @@
 .grid-workspace .card--hovered:not(.card--dragging):not(.card--selected) .card__surface,
 .grid-workspace .card--focused:not(.card--dragging):not(.card--selected) .card__surface {
   border-color: var(--ap-tile-line-strong) !important;
-  box-shadow: var(--ap-tile-shadow-hover) !important;
+  box-shadow: none !important;
 }
 
 .canvas__content .card--selected .card__surface-frame,
@@ -134,7 +134,7 @@
 .canvas__content .card__surface-frame--selected .card__record-sleeve,
 .grid-workspace .card__surface-frame--selected .card__record-sleeve {
   outline: 0 !important;
-  box-shadow: var(--ap-tile-shadow-selected) !important;
+  box-shadow: none !important;
 }
 
 /* Selection is owned by the shared frame so every tile, including racks, has one fixed-width ring. */
@@ -151,14 +151,13 @@
 
 .canvas__content .card[data-tile-state="editing"] .card__surface,
 .grid-workspace .card[data-tile-state="editing"] .card__surface {
-  border-color: rgba(0, 113, 227, 0.48) !important;
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.12), var(--ap-tile-shadow) !important;
+  box-shadow: none !important;
 }
 
 .canvas__content :is(.card__surface-frame--merge-target, .card--merge-target .card__surface-frame, .card--folder-group-target .card__surface-frame, .card--folder-group-armed .card__surface-frame),
 .grid-workspace :is(.card__surface-frame--merge-target, .card--merge-target .card__surface-frame, .card--folder-group-target .card__surface-frame, .card--folder-group-armed .card__surface-frame) {
   outline: 0 !important;
-  box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.14), 0 0 0 1px rgba(52, 199, 89, 0.46), var(--ap-tile-shadow) !important;
+  box-shadow: none !important;
 }
 
 /* A dragged tile reads as lifted by its shadow alone: animating a lift /
@@ -172,7 +171,7 @@
 
 .canvas__content .card--dragging .card__surface,
 .grid-workspace .card--dragging .card__surface {
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16), 0 8px 22px rgba(0, 0, 0, 0.1) !important;
+  box-shadow: none !important;
 }
 
 .canvas__content .card--clipboard-cut-source,
@@ -381,7 +380,7 @@
 .canvas__content .card--music.card--focused:not(.card--dragging):not(.card--selected) .card__surface-frame,
 .grid-workspace .card--music.card--hovered:not(.card--dragging):not(.card--selected) .card__surface-frame,
 .grid-workspace .card--music.card--focused:not(.card--dragging):not(.card--selected) .card__surface-frame {
-  transform: translateY(-4px) scale(1.012) !important;
+  transform: none !important;
 }
 
 .card--music.card--hovered:not(.card--dragging) .card__record-sleeve,
@@ -391,9 +390,6 @@
 .grid-workspace .card--music.card--hovered:not(.card--dragging) .card__record-sleeve,
 .grid-workspace .card--music.card--focused:not(.card--dragging) .card__record-sleeve {
   border-color: rgba(255, 255, 255, 0.2) !important;
-  box-shadow:
-    0 28px 44px rgba(0, 0, 0, 0.4),
-    0 10px 18px rgba(0, 0, 0, 0.24) !important;
 }
 
 .card--music .card__link-float-overlay__title,
@@ -436,7 +432,7 @@
 .canvas__content :is(.card--link:not(.card--music), .card--amazon-product, .card--note, .card--table, .card--counter, .card--deadline, .card--progress).card--focused:not(.card--dragging):not(.card--selected) .card__surface-frame,
 .grid-workspace :is(.card--link:not(.card--music), .card--amazon-product, .card--note, .card--table, .card--counter, .card--deadline, .card--progress).card--hovered:not(.card--dragging):not(.card--selected) .card__surface-frame,
 .grid-workspace :is(.card--link:not(.card--music), .card--amazon-product, .card--note, .card--table, .card--counter, .card--deadline, .card--progress).card--focused:not(.card--dragging):not(.card--selected) .card__surface-frame {
-  transform: translateY(-3px) !important;
+  transform: none !important;
 }
 
 .canvas__content :is(.card__surface--note, .card__surface--table, .card__surface--counter, .card__surface--progress),
@@ -707,10 +703,7 @@
 
 .canvas__content .card--file.card--hovered .card__surface--file,
 .grid-workspace .card--file.card--hovered .card__surface--file {
-  transform: translateY(-4px) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 22px 42px rgba(51, 69, 94, 0.19) !important;
+  transform: none !important;
 }
 
 .canvas__content .card--file.card--selected .card__surface--file,
@@ -999,4 +992,103 @@
 .grid-workspace:has(.card--dragging) .card * {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* ───────────────────────── Standard tile states ─────────────────────────
+   Every tile reacts the same way, from two layers on its own
+   <article class="card">. Each layer holds one fixed shadow that is painted
+   once; a state only fades a layer's opacity, so hover and selection never
+   re-raster a blurred shadow.
+
+     resting    no shadow
+     hover      ::before  (--tile-shadow-hover)
+     selected   ::after   (--tile-shadow-selected), also while dragging
+
+   No state moves or scales the tile.
+
+   Per-tile colour later: override the two shadows on the tile's class,
+     .card--checklist { --tile-shadow-selected: 0 11px 18px rgba(120, 90, 20, .1), ...; }
+
+   Ring (parked): a selection outline drawn on ::after with outline-offset.
+   It is off while --tile-ring-hover / --tile-ring-selected are transparent;
+   give them a colour (e.g. #0d99ff) to bring it back. Shaped tiles (sticky,
+   file, folder, code file, noted link, merge note, product, text box) draw
+   their own ring elements from the same tokens, so they follow too. */
+
+:root {
+  --tile-shadow-hover: 0 22px 40px -6px rgba(0, 0, 0, 0.05);
+  --tile-shadow-selected:
+    0 11px 18.1px 0 rgba(0, 0, 0, 0.1),
+    0 46px 250px -13px rgba(0, 0, 0, 0.18);
+  --tile-ring-hover: transparent;
+  --tile-ring-selected: transparent;
+  --tile-ring-merge: #34c759;
+  --tile-ring-width: 1.5px;
+  --tile-ring-gap: 4px;
+  --tile-state-duration: 160ms;
+}
+
+.card {
+  --tile-hover-on: 0;
+  --tile-selected-on: 0;
+  --tile-ring: transparent;
+}
+
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--tile-radius, var(--ap-tile-radius));
+  transition: opacity var(--tile-state-duration) ease;
+}
+
+.card::before {
+  box-shadow: var(--tile-shadow-hover);
+  opacity: var(--tile-hover-on);
+}
+
+/* The ring lives inside the zoomed canvas, so its width and gap are divided
+   by the zoom to stay the same on screen at every zoom level. */
+.card::after {
+  box-shadow: var(--tile-shadow-selected);
+  opacity: var(--tile-selected-on);
+  outline: calc(var(--tile-ring-width) / var(--canvas-zoom, 1)) solid var(--tile-ring);
+  outline-offset: calc(var(--tile-ring-gap) / var(--canvas-zoom, 1));
+}
+
+.card:is(.card--hovered, .card--focused) {
+  --tile-hover-on: 1;
+  --tile-ring: var(--tile-ring-hover);
+}
+
+.card:is(.card--selected, .card--dragging, [data-tile-state="editing"]) {
+  --tile-hover-on: 0;
+  --tile-selected-on: 1;
+  --tile-ring: var(--tile-ring-selected);
+}
+
+.card:is(.card--merge-target, .card--folder-group-target, .card--folder-group-armed) {
+  --tile-selected-on: 1;
+  --tile-ring: var(--tile-ring-merge);
+}
+
+/* Not rectangles (or see-through): a box shadow would not follow their
+   outline, so they keep their own shape-following shadow and ring. */
+.card:is(.card--amazon-product, .card--default-file, .card--merge-note, .card--noted-link, .card--code-file-sticky, .card--text-box, .card--sticker, .card--canvas-text:not(.card--figjam-sticky, .card--folder-sticky))::before,
+.card:is(.card--amazon-product, .card--default-file, .card--merge-note, .card--noted-link, .card--code-file-sticky, .card--text-box, .card--sticker, .card--canvas-text:not(.card--figjam-sticky, .card--folder-sticky))::after {
+  content: none;
+}
+
+/* Far-zoomed and stacked tiles stay flat. */
+.card:is(.card--simplified, .card--stacked)::before,
+.card:is(.card--simplified, .card--stacked)::after {
+  content: none;
+}
+
+/* Paper-like tiles have small corners; their shadow layers match them. */
+.card:is(.card--figjam-sticky, .card--folder-sticky) {
+  --tile-radius: 4px;
 }

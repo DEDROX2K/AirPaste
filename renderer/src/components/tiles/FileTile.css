@@ -58,11 +58,11 @@
 }
 
 .card--hovered .default-file::after {
-  border-color: rgba(13, 153, 255, 0.6);
+  border-color: var(--tile-ring-hover);
 }
 
 .card--selected .default-file::after {
-  border-color: var(--file-blue);
+  border-color: var(--tile-ring-selected);
 }
 
 /* ---------- Text ---------- */
@@ -200,6 +200,7 @@
   height: 12px;
   border: 2px solid #ffffff;
   border-radius: 50%;
+  corner-shape: round;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -221,6 +222,7 @@
   height: 14px;
   border: 1px solid #999999;
   border-radius: 50%;
+  corner-shape: round;
   background: #ffffff;
   cursor: pointer;
   -webkit-appearance: none;

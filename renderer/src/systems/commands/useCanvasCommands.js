@@ -244,11 +244,17 @@ async function runWithConcurrency(items, limit, worker) {
   await Promise.all(Array.from({ length: concurrency }, () => consume()));
 }
 
+// Estimated footprint of a pasted link / text tile before it exists, used to
+// keep its random paste spot on screen.
+const PASTED_LINK_SIZE = { width: 340, height: 260 };
+const PASTED_TEXT_SIZE = { width: 320, height: 160 };
+
 export function useCanvasCommands({
   folderPath,
   canvasFilePath,
   workspace,
   getViewportCenter,
+  getPastePoint,
   openFolderDialog,
   commitWorkspaceChange,
   discardWorkspaceDraft,
@@ -1475,7 +1481,11 @@ export function useCanvasCommands({
       return;
     }
 
-    const centerPoint = getViewportCenter();
+    // Pastes scatter at random inside the middle of the view rather than all
+    // landing on its exact centre (systems/canvas/pastePlacement.js). The
+    // sizes are close enough to keep the tile on screen; links and text are
+    // estimated before their tile exists.
+    const pastePoint = (size) => getPastePoint?.(size) ?? getViewportCenter();
     const clipboardData = event.clipboardData;
     const rawText = clipboardData?.getData("text/plain") ?? "";
     const text = rawText.trim();
@@ -1487,6 +1497,7 @@ export function useCanvasCommands({
         event.preventDefault();
 
         const imageTileSize = getImageTileSize(pastedImage.width, pastedImage.height);
+        const centerPoint = pastePoint(imageTileSize);
         createNewLinkCard("", centerPoint, {
           contentKind: LINK_CONTENT_KIND_IMAGE,
           title: "Pasted image",
@@ -1503,12 +1514,12 @@ export function useCanvasCommands({
           exactCenter: true,
         });
 
-        log("success", "Pasted image into canvas center", {
+        log("success", "Pasted image into canvas view", {
           width: pastedImage.width,
           height: pastedImage.height,
           centerPoint,
         });
-        toast("success", "Image dropped into the center of the canvas.");
+        toast("success", "Image dropped into view.");
         return;
       }
     } catch (pasteError) {
@@ -1529,7 +1540,8 @@ export function useCanvasCommands({
     const pastedUrl = toPastedUrl(text);
 
     if (pastedUrl) {
-      log("info", "Pasted URL into canvas center", { url: pastedUrl, centerPoint });
+      const centerPoint = pastePoint(PASTED_LINK_SIZE);
+      log("info", "Pasted URL into canvas view", { url: pastedUrl, centerPoint });
       const tile = createNewLinkCard(pastedUrl, centerPoint, { exactCenter: true });
       toast("info", "Ahh, what a boring link. Fine. I will stare into it for you.", {
         source: "eye",
@@ -1542,9 +1554,10 @@ export function useCanvasCommands({
       return;
     }
 
+    const centerPoint = pastePoint(PASTED_TEXT_SIZE);
     const textTile = createTextCard(centerPoint, { text: rawText });
     if (textTile) {
-      log("success", "Pasted text into canvas center", {
+      log("success", "Pasted text into canvas view", {
         characterCount: rawText.length,
         centerPoint,
       });
@@ -1553,6 +1566,7 @@ export function useCanvasCommands({
     createTextCard,
     createNewLinkCard,
     folderPath,
+    getPastePoint,
     getViewportCenter,
     log,
     queueLinkPreview,

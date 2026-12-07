@@ -49,11 +49,11 @@
 }
 
 .card--hovered .merge-note__ring {
-  stroke: rgba(13, 153, 255, 0.6);
+  stroke: var(--tile-ring-hover);
 }
 
 .card--selected .merge-note__ring {
-  stroke: #0d99ff;
+  stroke: var(--tile-ring-selected);
 }
 
 /* The note tab's text box: a thin rule inset in the tab, as designed. */

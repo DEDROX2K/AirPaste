@@ -16,7 +16,7 @@
   width: 100%;
   max-height: min(560px, 62vh);
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: var(--ap-radius-lg);
   background: var(--ap-seren-card);
   box-shadow: var(--ap-seren-shadow), inset 0 0 0 1px var(--ap-seren-card-edge);
   color: var(--ap-seren-ink);
@@ -114,7 +114,7 @@
 .ap-seren-face__domain img {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--ap-radius-xs);
 }
 
 .ap-seren-face__description {
@@ -233,7 +233,7 @@
   width: 18px;
   height: 18px;
   margin-top: 2px;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
@@ -255,7 +255,7 @@
   height: 116px;
   margin-bottom: 20px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: var(--ap-seren-glass);
   box-shadow: inset 0 0 0 1px var(--ap-seren-card-edge);
   font-family: var(--ap-font-mono);

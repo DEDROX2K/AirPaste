@@ -19,6 +19,7 @@ import { NoteTextEditor, NoteTextView } from "../noteText/NoteText";
 import { NotebookText } from "../ui/icons";
 import TileShell from "./TileShell";
 import "./NotedLinkTile.css";
+import { selectEditEntryIn } from "../../systems/interactions/editEntryPoint";
 
 // A link or image tile with a note (see tiles/link/notedLink.js).
 //   Long note: the image in a frame with a note panel (title and body) to
@@ -43,6 +44,11 @@ const EDGE_CONNECTOR_PATH = "M0 104.572C57.7537 104.572 104.572 57.7537 104.572 
 const SIDE_RING_GAP = 5;
 
 function placeCaretAtEnd(element) {
+  // Editing started by double-clicking a word: select that word instead.
+  if (selectEditEntryIn(element)) {
+    return;
+  }
+
   const range = document.createRange();
   range.selectNodeContents(element);
   range.collapse(false);

@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 const CELL = 12;
 const GAP = 2;
 const LIFE_MS = 520;
-const PEAK_ALPHA = 0.32;
+const PEAK_ALPHA = 0.16;
 // Where the pointer counts as "over the grey".
 const GREY_SELECTOR = ".titlebar-root, .ap-home-sidebar, .app-window, .app-shell__view-container, .ap-home";
 const CARD_SELECTOR = ".ap-home-main, .app-shell__workspace-layout, [role='dialog'], [role='menu']";

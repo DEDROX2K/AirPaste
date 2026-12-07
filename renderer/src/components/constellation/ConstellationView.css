@@ -129,6 +129,7 @@
   padding: 0;
   border: 1px solid var(--const-line);
   border-radius: 50%;
+  corner-shape: round;
   background: var(--const-glass);
   color: var(--const-ink);
   cursor: pointer;
@@ -152,7 +153,7 @@
   gap: 8px;
   padding: 9px 14px;
   border: 1px solid var(--const-line);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: var(--const-glass);
   color: var(--const-ink);
   font: inherit;
@@ -295,7 +296,7 @@
   display: block;
   max-width: 100%;
   max-height: 80vh;
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
   object-fit: contain;
   box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
@@ -307,7 +308,7 @@
   gap: 14px;
   padding: 22px;
   border: 1px solid var(--const-line);
-  border-radius: 22px;
+  border-radius: var(--ap-radius-lg);
   background: rgba(20, 20, 28, 0.62);
   backdrop-filter: blur(18px);
   animation: ap-const-panel-in 700ms cubic-bezier(0.22, 0.9, 0.24, 1) 720ms both;
@@ -358,7 +359,7 @@
   max-height: 34vh;
   padding: 10px 12px;
   border: 1px solid var(--const-line);
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: rgba(0, 0, 0, 0.28);
   color: var(--const-ink);
   font: inherit;
@@ -406,7 +407,7 @@
   gap: 14px;
   padding: 10px 16px;
   border: 1px solid var(--const-line);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: rgba(20, 20, 28, 0.85);
   backdrop-filter: blur(14px);
   font-size: 13px;

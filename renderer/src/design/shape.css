@@ -1,0 +1,30 @@
+/**
+ * AirPaste Design System — shape.css
+ *
+ * Every rounded corner in the app is a squircle (a continuous superellipse
+ * corner) rather than a circular arc. The rule has zero specificity, so any
+ * component can still opt out with a plain `corner-shape: round`.
+ *
+ * Kept round on purpose:
+ *   - true circles (border-radius: 50%) opt out where they are declared;
+ *   - the top bar tabs and the eye, whose shapes join a mask and morph;
+ *   - the Files view, which is already finished as designed.
+ */
+
+:where(*),
+*::before,
+*::after {
+  corner-shape: var(--ap-corner-shape, squircle);
+}
+
+:where(
+  .titlebar-tabs, .titlebar-tabs *,
+  .titlebar-eye, .titlebar-eye *,
+  .ap-fo, .ap-fo *, .ap-files-grid, .ap-files-grid *, .ap-spread, .ap-spread *
+),
+:where(.titlebar-tabs, .titlebar-eye, .ap-fo, .ap-files-grid, .ap-spread) *::before,
+:where(.titlebar-tabs, .titlebar-eye, .ap-fo, .ap-files-grid, .ap-spread) *::after,
+:where(.titlebar-tabs, .titlebar-eye, .ap-fo, .ap-files-grid, .ap-spread)::before,
+:where(.titlebar-tabs, .titlebar-eye, .ap-fo, .ap-files-grid, .ap-spread)::after {
+  corner-shape: round;
+}

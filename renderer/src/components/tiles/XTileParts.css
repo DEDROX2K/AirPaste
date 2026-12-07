@@ -142,6 +142,7 @@
   width: 85px;
   height: 85px;
   border-radius: 50%;
+  corner-shape: round;
   border: 4px solid var(--x-paper);
   background: #333639;
   overflow: hidden;
@@ -275,6 +276,7 @@
   width: 31px;
   height: 31px;
   border-radius: 50%;
+  corner-shape: round;
   flex: none;
   background: #333639;
   overflow: hidden;
@@ -513,6 +515,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
+  corner-shape: round;
   background: #333639;
   flex: none;
   display: flex;
@@ -594,8 +597,5 @@
   font-size: 11px !important;
 }
 
-/* Default tile hover: no movement, the standard hover shadow. */
-.card--hovered:not(.card--dragging):not(.card--selected) .x-tile__card,
-.card--focused:not(.card--dragging):not(.card--selected) .x-tile__card {
-  box-shadow: var(--ap-tile-shadow-hover);
-}
+/* Hover, selected, dragging and merge-target states come from the shared
+   tile state layer (TilePolish.css, "Standard tile states"). */

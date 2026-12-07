@@ -217,8 +217,10 @@
 :root {
   --ap-btn-ink: #161616;
   --ap-btn-edge: rgba(0, 0, 0, 0.14);
-  --ap-btn-green: #2fd38f;
-  --ap-btn-green-hover: #45dc9d;
+  /* The primary (accent) button is neutral ink, not green (2026-12). */
+  --ap-btn-primary: #1d1d1f;
+  --ap-btn-primary-hover: #3a3a3c;
+  --ap-btn-primary-ink: #ffffff;
   --ap-btn-red: #ef5350;
   --ap-btn-red-hover: #f36a67;
   --ap-btn-purple: #9b6cf0;
@@ -238,11 +240,11 @@
   box-shadow: none !important;
 }
 
-.ap-ui-button.ap-ui-button--accent { background: var(--ap-btn-green) !important; }
+.ap-ui-button.ap-ui-button--accent { background: var(--ap-btn-primary) !important; }
 .ap-ui-button.ap-ui-button--danger { background: var(--ap-btn-red) !important; }
 .ap-ui-button.ap-ui-button--purple { background: var(--ap-btn-purple) !important; }
 
-.ap-ui-button.ap-ui-button--accent:hover:not(:disabled) { background: var(--ap-btn-green-hover) !important; }
+.ap-ui-button.ap-ui-button--accent:hover:not(:disabled) { background: var(--ap-btn-primary-hover) !important; }
 .ap-ui-button.ap-ui-button--danger:hover:not(:disabled) { background: var(--ap-btn-red-hover) !important; }
 .ap-ui-button.ap-ui-button--purple:hover:not(:disabled) { background: var(--ap-btn-purple-hover) !important; }
 
@@ -250,6 +252,11 @@
 .ap-ui-button.ap-ui-button--danger:hover:not(:disabled),
 .ap-ui-button.ap-ui-button--purple:hover:not(:disabled) {
   color: var(--ap-btn-ink) !important;
+}
+
+.ap-ui-button.ap-ui-button--accent,
+.ap-ui-button.ap-ui-button--accent:hover:not(:disabled) {
+  color: var(--ap-btn-primary-ink) !important;
 }
 
 .ap-ui-button.ap-ui-button--accent:active:not(:disabled),

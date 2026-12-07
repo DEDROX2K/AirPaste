@@ -42,11 +42,11 @@
 }
 
 .card--hovered .noted-link::after {
-  border-color: rgba(13, 153, 255, 0.6);
+  border-color: var(--tile-ring-hover);
 }
 
 .card--selected .noted-link::after {
-  border-color: var(--nl-blue);
+  border-color: var(--tile-ring-selected);
 }
 
 /* ---------- Notch: tucked behind the card, peeks out on hover ---------- */
@@ -273,11 +273,11 @@
 }
 
 .card--hovered .noted-link__ring path {
-  stroke: rgba(13, 153, 255, 0.6);
+  stroke: var(--tile-ring-hover);
 }
 
 .card--selected .noted-link__ring path {
-  stroke: var(--nl-blue);
+  stroke: var(--tile-ring-selected);
 }
 
 .noted-link__frame,

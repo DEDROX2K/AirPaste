@@ -219,7 +219,7 @@ option {
 
 ::-webkit-scrollbar-thumb {
   background: var(--grid-line-strong);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -449,7 +449,7 @@ option {
   flex-direction: column;
   gap: 10px;
   padding: 20px 22px;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: var(--ap-status-danger-bg);
   border: 1px solid var(--ap-status-danger-border);
   color: var(--ap-status-danger-text);
@@ -472,7 +472,7 @@ option {
   align-self: flex-start;
   margin-top: 4px;
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   border: 0;
   background: var(--ap-btn-red, #ef5350);
   color: var(--ap-btn-ink, #161616);
@@ -504,7 +504,7 @@ option {
   width: 100%;
   height: 30px;
   padding: 0 28px 0 28px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   border: 1px solid var(--ap-border-default, var(--border-default));
   background: var(--bg-surface);
   color: var(--text-primary);
@@ -524,7 +524,7 @@ option {
   width: 20px;
   height: 20px;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: transparent;
   color: var(--text-secondary);
   cursor: var(--ap-cursor-pointer);
@@ -650,7 +650,7 @@ option {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   border: 1px solid transparent;
   color: var(--text-secondary);
   background: transparent;
@@ -694,7 +694,7 @@ option {
   min-height: 38px;
   padding: 0 10px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: var(--text-secondary);
   cursor: var(--ap-cursor-grab);
@@ -731,7 +731,7 @@ option {
   left: 10px;
   right: 10px;
   height: 2px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: color-mix(in srgb, var(--accent-glow) 88%, var(--text-primary));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-dim) 56%, transparent);
 }
@@ -807,7 +807,7 @@ option {
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   color: var(--text-secondary);
   background: color-mix(in srgb, var(--bg-hover) 84%, transparent);
   border: 1px solid color-mix(in srgb, var(--border-subtle) 94%, transparent);
@@ -946,7 +946,7 @@ option {
   margin-top: 4px;
   padding: 6px 14px;
   border: 1px solid rgba(0, 0, 0, 0.18);
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: #ffffff;
   color: #1e1e1e;
   font-size: 12px;
@@ -1030,7 +1030,7 @@ option {
   max-width: 100%;
   min-height: 52px;
   padding: 8px 10px 10px;
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
   border: 1px solid rgba(255, 255, 255, 0.28);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1)),
@@ -1047,7 +1047,7 @@ option {
   position: absolute;
   inset: auto 8px 4px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.02));
   opacity: 0.52;
   pointer-events: none;
@@ -1092,7 +1092,7 @@ option {
   flex: 0 0 28px;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04)),
     rgba(255, 255, 255, 0.08);
@@ -1135,7 +1135,7 @@ option {
   left: 5px;
   right: 5px;
   height: 5px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), transparent);
   opacity: 0.8;
   pointer-events: none;
@@ -1175,7 +1175,7 @@ option {
   height: 30px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.1)),
     linear-gradient(180deg, rgba(24, 28, 48, 0.94), rgba(12, 14, 28, 0.96));
@@ -1213,7 +1213,7 @@ option {
   left: 50%;
   bottom: calc(100% + 8px);
   padding: 4px 7px;
-  border-radius: 7px;
+  border-radius: var(--ap-radius-xs);
   background: rgba(28, 31, 45, 0.95);
   color: #fff;
   font-size: 9px;
@@ -1242,7 +1242,7 @@ option {
 .canvas-dock__icon-placeholder {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
+  border-radius: var(--ap-radius-xs);
   background: #000;
 }
 
@@ -1261,7 +1261,7 @@ option {
   bottom: -5px;
   width: 4px;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: rgba(255, 255, 255, 0.92);
   transform: translateX(-50%);
   opacity: 0;
@@ -1277,7 +1277,7 @@ option {
   left: 50%;
   bottom: calc(100% + 10px);
   padding: 5px 8px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   background: rgba(28, 31, 45, 0.95);
   color: #fff;
   font-size: 10px;
@@ -1321,7 +1321,7 @@ option {
     gap: 4px;
     min-height: 46px;
     padding: 7px 8px 8px;
-    border-radius: 16px;
+    border-radius: var(--ap-radius-md);
   }
 
   .canvas-dock__item {
@@ -1562,7 +1562,7 @@ option {
 
 #canvas-board {
   inset: var(--canvas-board-inset);
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   border: 1px solid color-mix(in srgb, var(--ap-border-subtle) 88%, #ffffff);
   background: #fbfbf8;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
@@ -1578,7 +1578,7 @@ option {
   position: absolute;
   inset: 18px;
   border: 1.5px dashed rgba(0, 0, 0, 0.74);
-  border-radius: 28px;
+  border-radius: var(--ap-radius-xl);
   background: rgba(126, 182, 255, 0.08);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.04),
@@ -1676,6 +1676,7 @@ option {
 .canvas__density-zone {
   position: absolute;
   border-radius: 50%;
+  corner-shape: round;
   background-image: radial-gradient(circle, var(--grid-line-strong) 2.6px, transparent 2.6px);
   background-size: var(--canvas-grid-size, 28px) var(--canvas-grid-size, 28px);
   mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.5) 55%, transparent 78%);
@@ -1727,7 +1728,7 @@ option {
 .canvas__tile-placeholder-fill {
   position: absolute;
   inset: 0;
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
   background: rgba(0, 0, 0, 0.07);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
   animation:
@@ -2009,7 +2010,7 @@ option {
 .brand-chip__dot {
   width: 9px;
   height: 9px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: var(--accent);
   box-shadow: 0 0 16px var(--accent-glow);
 }
@@ -2214,7 +2215,7 @@ option {
   min-height: 56px;
   padding: 6px 10px;
   border: 1px solid rgba(54, 47, 39, 0.1);
-  border-radius: 22px;
+  border-radius: var(--ap-radius-lg);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 241, 235, 0.84));
   box-shadow:
@@ -2230,7 +2231,7 @@ option {
   min-height: 40px;
   padding: 0 12px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: rgba(76, 69, 61, 0.86);
   font-size: 13px;
@@ -2266,7 +2267,7 @@ option {
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: 9px;
+  border-radius: var(--ap-radius-sm);
   background: rgba(255, 255, 255, 0.72);
   color: rgba(62, 55, 48, 0.84);
   box-shadow: inset 0 0 0 1px rgba(66, 58, 49, 0.07);
@@ -2295,7 +2296,7 @@ option {
   min-height: 56px;
   padding: 6px;
   border: 1px solid rgba(54, 47, 39, 0.1);
-  border-radius: 22px;
+  border-radius: var(--ap-radius-lg);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(245, 241, 235, 0.84));
   box-shadow:
@@ -2318,7 +2319,7 @@ option {
   align-items: center;
   gap: 4px;
   padding: 4px;
-  border-radius: 16px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid rgba(58, 50, 44, 0.08);
   background: rgba(239, 234, 226, 0.72);
 }
@@ -2327,7 +2328,7 @@ option {
   min-height: 40px;
   padding: 0 14px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: rgba(93, 83, 74, 0.88);
   font-size: 13px;
@@ -2383,7 +2384,7 @@ option {
   min-width: 44px;
   padding: 0 10px;
   border: none;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: rgba(93, 83, 74, 0.88);
   font-size: 13px;
@@ -2492,7 +2493,7 @@ option {
   gap: 6px;
   min-height: 40px;
   padding: 0 8px;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: rgba(255, 255, 255, 0.88);
   box-shadow: inset 0 0 0 1px rgba(56, 48, 42, 0.08);
 }
@@ -2533,7 +2534,7 @@ option {
   width: 244px;
   padding: 10px 10px 12px;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: rgba(22, 24, 28, 0.9);
   backdrop-filter: blur(12px);
   transform-origin: top right;
@@ -2569,7 +2570,7 @@ option {
   height: 44px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: rgba(22, 24, 28, 0.9);
   color: #f7f8fa;
   backdrop-filter: blur(12px);
@@ -2600,7 +2601,7 @@ option {
   bottom: -6px;
   min-width: 22px;
   padding: 1px 4px;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: #34d399;
   color: #0b1a12;
   font-family: var(--font-mono);
@@ -2626,7 +2627,7 @@ option {
   height: 20px;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.84);
   cursor: var(--ap-cursor-pointer);
@@ -2684,7 +2685,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .canvas-perf-overlay__state {
   padding: 2px 6px;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   border: 1px solid transparent;
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -2706,7 +2707,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 20px;
   padding: 0 6px;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: rgba(255, 255, 255, 0.06);
   color: rgba(255, 255, 255, 0.84);
   font: inherit;
@@ -2727,7 +2728,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .canvas-perf-overlay__chart {
   display: block;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
@@ -3072,7 +3073,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   align-items: center;
   min-height: 20px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: color-mix(in srgb, var(--ap-surface-muted) 92%, transparent);
   color: var(--ap-text-secondary);
   font-size: 11px;
@@ -3089,7 +3090,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   flex: 0 0 auto;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   border: 1px solid color-mix(in srgb, var(--ap-border-subtle) 92%, transparent);
   background-position: center;
   background-repeat: repeat;
@@ -3120,7 +3121,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   justify-content: center;
   width: 56px;
   height: 56px;
-  border-radius: 16px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid var(--border-subtle);
   background: color-mix(in srgb, var(--bg-elevated) 60%, transparent);
   color: var(--text-muted);
@@ -3147,7 +3148,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   margin-top: 4px;
   padding: 8px 18px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   background: color-mix(in srgb, var(--bg-elevated) 90%, transparent);
   color: var(--text-primary);
   font-size: 13px;
@@ -3177,7 +3178,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: min(280px, calc(100vw - 24px));
   padding: 8px;
   border: 1px solid rgba(18, 24, 38, 0.1);
-  border-radius: 16px;
+  border-radius: var(--ap-radius-md);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 248, 252, 0.96));
   box-shadow:
@@ -3229,7 +3230,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 36px;
   padding: 9px 12px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   color: inherit;
   text-align: left;
   text-transform: none;
@@ -3300,7 +3301,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-entry-menu,
 .tile-context-menu {
   border: 1px solid rgba(18, 24, 38, 0.1) !important;
-  border-radius: 16px !important;
+  border-radius: var(--ap-radius-md) !important;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(246, 248, 252, 0.96)) !important;
   box-shadow:
@@ -3326,7 +3327,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 36px !important;
   padding: 9px 12px !important;
   border: 1px solid transparent !important;
-  border-radius: 12px !important;
+  border-radius: var(--ap-radius-md) !important;
   background: transparent !important;
   color: var(--ap-text-primary) !important;
   text-align: left !important;
@@ -3436,7 +3437,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--ap-border-subtle);
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   font-size: 13px;
   font-weight: 600;
   cursor: var(--cursor-pointer);
@@ -5529,7 +5530,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   align-items: center;
   gap: 6px;
   padding: 5px 12px;
-  border-radius: 10px 10px 0 0;
+  border-radius: var(--ap-radius-sm) var(--ap-radius-sm) 0 0;
   border: 1px solid var(--border);
   border-bottom: none;
   background: var(--bg-elevated);
@@ -5550,7 +5551,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .dev-console__tab-dot {
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: #60a5fa;
   animation: blink 2s ease infinite;
 }
@@ -5561,7 +5562,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   justify-content: center;
   width: 14px;
   height: 14px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: var(--danger);
   color: #fff;
   font-size: 9px;
@@ -5587,7 +5588,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   flex-direction: column;
   border: 1px solid var(--border);
   border-bottom: none;
-  border-radius: 12px 12px 0 0;
+  border-radius: var(--ap-radius-md) var(--ap-radius-md) 0 0;
   overflow: hidden;
   background: var(--bg-surface);
   backdrop-filter: blur(18px);
@@ -5615,7 +5616,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .dev-console__clear-btn {
   min-height: 24px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
@@ -5723,7 +5724,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .dev-console__copy-row {
   margin-left: auto;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: var(--text-muted);
   font-size: 10px;
@@ -5825,13 +5826,13 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
   .startup-splash__action {
     padding: 16px;
-    border-radius: 20px;
+    border-radius: var(--ap-radius-lg);
   }
 
   .startup-splash__action-icon {
     width: 46px;
     height: 46px;
-    border-radius: 14px;
+    border-radius: var(--ap-radius-md);
   }
 
   .startup-splash__action-title {
@@ -5845,16 +5846,16 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   .startup-splash__hero-card {
     width: min(100%, 420px);
     padding: 14px;
-    border-radius: 30px;
+    border-radius: var(--ap-radius-xl);
   }
 
   .startup-splash__hero-card::after {
     inset: 8px;
-    border-radius: 22px;
+    border-radius: var(--ap-radius-lg);
   }
 
   .startup-splash__hero-image {
-    border-radius: 20px;
+    border-radius: var(--ap-radius-lg);
   }
 
   .canvas-hud--top-center {
@@ -6012,7 +6013,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 100%;
   padding: 8px 12px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   background: transparent;
   color: var(--ap-text-secondary);
   text-align: left;
@@ -6227,7 +6228,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   background: var(--bg-surface);
 }
 
@@ -6238,7 +6239,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 34px;
   height: 34px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: transparent;
   color: var(--text-secondary);
   cursor: var(--cursor-pointer);
@@ -6365,7 +6366,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   justify-content: space-between;
   padding: 16px;
   border: 1px solid rgba(202, 194, 186, 0.12);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: rgba(36, 34, 33, 0.92);
   transition: border-color 0.1s, transform 0.1s;
 }
@@ -6433,7 +6434,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-item-card {
   position: relative;
   border: 1px solid rgba(202, 194, 186, 0.12);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: rgba(255, 255, 255, 0);
   overflow: hidden;
   transition: border-color 0.1s, transform 0.1s;
@@ -6628,7 +6629,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-item-card {
   position: relative;
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: var(--bg-surface);
   overflow: hidden;
   transition: border-color 0.1s, transform 0.1s;
@@ -6809,7 +6810,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   color: var(--text-muted);
   font-size: 13px;
   border: 1px dashed var(--border-subtle);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
 }
 
 .home-loading {
@@ -6919,7 +6920,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-sidebar__tool {
   width: 34px;
   height: 34px;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   color: #6e7c95;
 }
 
@@ -6941,7 +6942,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-width: 0;
   height: auto;
   padding: 12px 14px;
-  border-radius: 16px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid rgba(111, 132, 177, 0.2);
   background: rgba(255, 255, 255, 0.86);
   box-shadow: 0 10px 26px rgba(117, 143, 190, 0.12);
@@ -6953,7 +6954,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: linear-gradient(180deg, #ffd77b 0%, #ffb347 100%);
   font-size: 21px;
   flex: 0 0 auto;
@@ -7008,7 +7009,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-sidebar__search-input {
   width: 100%;
   padding-left: 38px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid rgba(111, 132, 177, 0.18);
   background: rgba(255, 255, 255, 0.8);
 }
@@ -7022,7 +7023,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .home-sidebar__summary-pill {
   padding: 6px 10px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: rgba(83, 123, 255, 0.08);
   color: #4463be;
   font-size: 11px;
@@ -7044,7 +7045,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: #41506c;
   cursor: var(--cursor-pointer);
@@ -7073,7 +7074,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-width: 28px;
   height: 22px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: rgba(255, 255, 255, 0.72);
   font-size: 11px;
   font-weight: 700;
@@ -7101,7 +7102,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   margin-bottom: 8px;
   padding: 12px 12px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: rgba(255, 255, 255, 0.46);
   color: #1d2d4a;
   font-size: 13px;
@@ -7150,7 +7151,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 24px;
   height: 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   background: transparent;
   color: #6a7893;
   cursor: var(--cursor-pointer);
@@ -7173,7 +7174,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: #41506c;
   text-align: left;
@@ -7227,7 +7228,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 52px;
   padding: 9px 12px;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   cursor: var(--cursor-pointer);
   text-align: left;
@@ -7249,7 +7250,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   background: rgba(109, 125, 166, 0.12);
   color: #495468;
   font-size: 14px;
@@ -7332,7 +7333,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   gap: 10px;
   margin: 8px;
   padding: 18px;
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid rgba(111, 132, 177, 0.18);
 }
@@ -7475,7 +7476,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-width: 0;
   padding: 18px;
   border: 1px solid rgba(100, 125, 170, 0.14);
-  border-radius: 20px;
+  border-radius: var(--ap-radius-lg);
   background: rgba(255, 255, 255, 0.78);
   box-shadow: 0 10px 24px rgba(121, 144, 179, 0.08);
   transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
@@ -7519,7 +7520,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   flex: 0 0 auto;
   color: #41506c;
 }
@@ -7616,7 +7617,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   gap: 14px;
   width: min(720px, 100%);
   padding: 30px 32px;
-  border-radius: 24px;
+  border-radius: var(--ap-radius-lg);
   border: 1px dashed rgba(100, 125, 170, 0.22);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.68));
@@ -7658,7 +7659,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   gap: 16px;
   width: min(720px, 100%);
   padding: 28px 30px;
-  border-radius: 26px;
+  border-radius: var(--ap-radius-xl);
   background: rgba(255, 255, 255, 0.78);
   border: 1px solid rgba(100, 125, 170, 0.14);
   box-shadow: 0 18px 48px rgba(121, 144, 179, 0.14);
@@ -7899,7 +7900,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 34px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: color-mix(in srgb, var(--bg-surface) 38%, transparent);
   color: var(--text-secondary);
   cursor: var(--cursor-pointer);
@@ -7941,7 +7942,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   flex-shrink: 0;
   min-height: 24px;
   padding: 0 10px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -7987,7 +7988,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   gap: 6px;
   padding: 6px;
   border: 1px solid color-mix(in srgb, var(--border-subtle) 88%, transparent);
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
   background: color-mix(in srgb, var(--bg-surface) 84%, transparent);
   box-shadow: 0 8px 22px color-mix(in srgb, var(--shadow) 10%, transparent);
 }
@@ -7999,7 +8000,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 34px;
   height: 34px;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: transparent;
   color: var(--text-muted);
   cursor: var(--cursor-pointer);
@@ -8059,7 +8060,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 28px;
   width: 28px;
   min-width: 28px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
 }
 
 .home-sidebar__search,
@@ -8091,14 +8092,14 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   width: 100%;
   padding-left: 40px;
   padding-right: 12px;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   border: 1px solid #d1d9e8;
   background: #ffffff;
   min-height: 36px;
 }
 
 .home-sidebar-section {
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   padding: 9px 10px;
   min-height: 38px;
 }
@@ -8126,7 +8127,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .home-folder-tree__root,
 .home-folder-tree__button {
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   border: 1px solid transparent;
 }
 
@@ -8191,7 +8192,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .home-select {
   min-height: 32px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
   border-color: #d1d9e8;
   background: #ffffff;
   box-shadow: none;
@@ -8204,7 +8205,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .home-view-toggle {
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   border-color: #d1d9e8;
   background: #ffffff;
   padding: 3px;
@@ -8213,7 +8214,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-view-toggle__button {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
+  border-radius: var(--ap-radius-sm);
 }
 
 .home-view-toggle__button--active {
@@ -8225,7 +8226,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 40px;
   height: 40px;
   padding-inline: 16px;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
@@ -8263,7 +8264,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 }
 
 .home-browser-entry {
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid #d7dfed;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(38, 59, 96, 0.05);
@@ -8286,7 +8287,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-browser-entry__icon {
   width: 42px;
   height: 42px;
-  border-radius: 9px;
+  border-radius: var(--ap-radius-sm);
   background: #eef3fb;
   color: #4b5a73;
 }
@@ -8351,7 +8352,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .home-browser-empty {
   border: 1px solid #d9e0ee;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(38, 59, 96, 0.05);
 }
@@ -8559,7 +8560,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .page-editor__content pre {
   overflow-x: auto;
   padding: 16px 18px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
   background: color-mix(in srgb, var(--bg-hover) 80%, var(--bg-base));
   color: var(--text-primary);
@@ -8575,7 +8576,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .page-editor__content :not(pre)>code {
   padding: 0.14em 0.34em;
-  border-radius: 6px;
+  border-radius: var(--ap-radius-xs);
   background: color-mix(in srgb, var(--bg-hover) 85%, transparent);
 }
 
@@ -10888,7 +10889,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 }
 
 #canvas-board {
-  border-radius: 16px;
+  border-radius: var(--ap-radius-md);
   border-color: color-mix(in srgb, var(--ap-border-default) 78%, white 12%);
   background: color-mix(in srgb, var(--ap-surface-default) 98%, var(--ap-bg-base));
   box-shadow: 0 10px 30px rgba(32, 24, 17, 0.06);
@@ -10897,7 +10898,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .canvas--drop-target::after {
   inset: 16px;
   border: 1.5px dashed rgba(79, 72, 64, 0.72);
-  border-radius: 24px;
+  border-radius: var(--ap-radius-lg);
   background: rgba(36, 32, 28, 0.04);
   box-shadow: none;
 }
@@ -10922,7 +10923,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .canvas-topbar__left {
   min-height: 50px;
   padding: 5px 8px;
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
 }
 
 .canvas-topbar__crumb,
@@ -10969,7 +10970,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 }
 
 .drawing-tool-controls__color {
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   overflow: hidden;
 }
 
@@ -11003,7 +11004,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   overflow: auto;
   padding: 18px;
   border: 1px solid rgba(198, 186, 171, 0.9);
-  border-radius: 28px;
+  border-radius: var(--ap-radius-xl);
   background:
     radial-gradient(circle at top left, rgba(255, 255, 255, 0.94), transparent 26%),
     linear-gradient(180deg, rgba(255, 252, 247, 0.98), rgba(246, 239, 229, 0.98));
@@ -11135,7 +11136,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .canvas__empty-action {
   border-color: var(--ap-border-default);
-  border-radius: 12px;
+  border-radius: var(--ap-radius-md);
   background: rgba(255, 255, 255, 0.92);
 }
 
@@ -11195,7 +11196,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 
 .home-sidebar__search-input {
   min-height: 40px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   border-color: var(--ap-border-default);
   background: var(--ap-home-control-bg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.66);
@@ -11204,7 +11205,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-sidebar-section,
 .home-folder-tree__root,
 .home-folder-tree__button {
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid transparent;
   color: var(--ap-text-secondary);
 }
@@ -11269,7 +11270,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-view-toggle {
   height: 40px;
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid var(--ap-border-default);
   background: var(--ap-home-control-bg);
   box-shadow: var(--ap-shadow-xs);
@@ -11278,7 +11279,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-view-toggle__button {
   width: 34px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: var(--ap-radius-sm);
 }
 
 .home-view-toggle__button--active {
@@ -11290,7 +11291,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   min-height: 40px;
   height: 40px;
   padding-inline: 16px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   border: 1px solid var(--ap-border-default);
   font-size: 13px;
   font-weight: 600;
@@ -11324,7 +11325,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-browser-entry,
 .home-browser-empty,
 .home-blank-panel {
-  border-radius: 18px;
+  border-radius: var(--ap-radius-lg);
   border: 1px solid var(--ap-border-subtle);
   background: var(--ap-home-panel-bg);
   box-shadow: var(--ap-shadow-card);
@@ -11347,7 +11348,7 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 .home-browser-entry__icon {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: var(--ap-radius-md);
   background: var(--ap-home-control-hover);
   color: var(--ap-text-primary);
 }

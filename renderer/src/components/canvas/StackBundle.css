@@ -100,7 +100,7 @@
   right: calc(10px / var(--stack-s, 1));
   top: calc(10px / var(--stack-s, 1));
   padding: 6px 9px;
-  border-radius: 999px;
+  border-radius: var(--ap-radius-full);
   background: #111;
   color: #fff;
   font-size: 13px;

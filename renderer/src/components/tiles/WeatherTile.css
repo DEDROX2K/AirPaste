@@ -247,6 +247,7 @@
 
 .weather-tile__panel--clock {
   border-radius: 50%;
+  corner-shape: round;
   background: #000000;
 }
 

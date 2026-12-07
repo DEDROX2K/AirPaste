@@ -15,7 +15,8 @@ import { desktop } from "./desktop";
 const STORAGE_KEY = "airpaste-app-theme";
 
 export const DEFAULT_INTENSITY = 0.4;
-export const INTENSITY_DETENTS = [0, 0.2, 0.4, 0.6, 0.8, 1];
+// The intensity slider has three steps: light, default, deep.
+export const INTENSITY_LEVELS = Object.freeze([0.1, DEFAULT_INTENSITY, 0.7]);
 export const DEFAULT_THEME = Object.freeze({ hue: null, tone: "vivid", intensity: DEFAULT_INTENSITY });
 
 const listeners = new Set();

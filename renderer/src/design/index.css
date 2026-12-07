@@ -23,3 +23,6 @@
 
 /* 5. Cursors — custom pixel-art cursor wiring */
 @import './cursors.css';
+
+/* 6. Shape — squircle corners everywhere */
+@import './shape.css';

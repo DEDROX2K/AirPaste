@@ -27,6 +27,13 @@
 - Hover, focus, press, and selection states should feel consistent across tiles.
 - Container behaviors like folders, racks, and groups should be reusable primitives.
 
+## States (hover, focus, selected, dragging, merge target)
+- One shared layer draws every tile's states: "Standard tile states" at the end of `renderer/src/components/TilePolish.css`. Do not add per-tile hover/selected shadows, lifts (translate/scale) or rings.
+- Resting tiles have no shadow. Hover fades in `.card::before` (`--tile-shadow-hover`); selected, dragging and editing fade in `.card::after` (`--tile-shadow-selected`). Each shadow is painted once; states only change opacity.
+- To colour a tile's states, override `--tile-shadow-hover` / `--tile-shadow-selected` on its class. Use `--tile-radius` if the tile's corner differs from `--ap-tile-radius`.
+- A selection ring is parked, off: give `--tile-ring-hover` / `--tile-ring-selected` a colour to bring it back. Tiles whose outline is not a rectangle draw their own ring from the same tokens and skip the box shadows.
+- Corners are squircles app-wide (`design/shape.css`); radii come from `--ap-radius-xs/sm/md/lg/xl` in `design/tokens.css`.
+
 ## Performance
 - Heavy tiles such as 3D, game, and physics tiles must be lazy-loaded.
 - Animations should pause when tiles are offscreen.
