@@ -16,6 +16,7 @@ import { useToast } from "./hooks/useToast";
 import { useMediaQuery } from "./hooks/useMediaQuery";
 import { desktop } from "./lib/desktop";
 import { installNeighbourReact } from "./systems/feel/neighbourReact";
+import { ExternalLink } from "./components/ui/icons";
 
 const LAST_POINTER_POSITION_KEY = "__airpasteLastPointerPosition";
 const RESIZE_HANDLE_DIRECTIONS = ["n", "e", "s", "w", "ne", "nw", "se", "sw"];
@@ -60,7 +61,7 @@ function BootSplash({ label = "Preparing workspace", syncPending = null, onOverr
               className="boot-splash__override"
               onClick={onOverrideSyncWait}
             >
-              Open anyway
+              <ExternalLink size={14} aria-hidden="true" /> Open anyway
             </button>
           </>
         ) : null}

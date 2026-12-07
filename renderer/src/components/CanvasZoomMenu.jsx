@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppButton } from "./ui/app";
+import { Focus, Maximize, ZoomIn, ZoomOut } from "./ui/icons";
 import {
   formatZoomPercentLabel,
   zoomPercentToScale,
@@ -123,19 +124,23 @@ export default function CanvasZoomMenu({
 
           <div className="zoom-menu__section">
             <AppButton tone="unstyled" className="zoom-menu__action" type="button" onClick={() => runMenuAction(onZoomIn)}>
-              <span>Zoom in</span>
+              <ZoomIn className="zoom-menu__action-icon" size={16} aria-hidden="true" />
+              <span className="zoom-menu__action-label">Zoom in</span>
               <kbd>Ctrl++</kbd>
             </AppButton>
             <AppButton tone="unstyled" className="zoom-menu__action" type="button" onClick={() => runMenuAction(onZoomOut)}>
-              <span>Zoom out</span>
+              <ZoomOut className="zoom-menu__action-icon" size={16} aria-hidden="true" />
+              <span className="zoom-menu__action-label">Zoom out</span>
               <kbd>Ctrl+-</kbd>
             </AppButton>
             <AppButton tone="unstyled" className="zoom-menu__action" type="button" onClick={() => runMenuAction(onZoomToFitAll)} disabled={!canFitAll}>
-              <span>Zoom to fit</span>
+              <Maximize className="zoom-menu__action-icon" size={16} aria-hidden="true" />
+              <span className="zoom-menu__action-label">Zoom to fit</span>
               <kbd>Shift+1</kbd>
             </AppButton>
             <AppButton tone="unstyled" className="zoom-menu__action" type="button" onClick={() => runMenuAction(onZoomToFitSelection)} disabled={!canFitSelection}>
-              <span>Zoom to selection</span>
+              <Focus className="zoom-menu__action-icon" size={16} aria-hidden="true" />
+              <span className="zoom-menu__action-label">Zoom to selection</span>
             </AppButton>
           </div>
 

@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import TileShell from "./TileShell";
+import { CalendarClock, CalendarPlus, Sunrise, Timer2, TimerOff } from "../ui/icons";
 
 function stopInteractivePointer(event) {
   event.stopPropagation();
@@ -175,6 +176,7 @@ function DeadlineTile({
                   onPointerDown={stopInteractivePointer}
                   onClick={() => updateExistingCard(card.id, { showSeconds: card.showSeconds !== true })}
                 >
+                  {card.showSeconds ? <Timer2 size={12} aria-hidden="true" /> : <TimerOff size={12} aria-hidden="true" />}
                   {card.showSeconds ? "Seconds on" : "Seconds off"}
                 </button>
               </header>
@@ -239,13 +241,13 @@ function DeadlineTile({
 
                 <div className="card__deadline-quick-actions" onPointerDown={stopInteractivePointer}>
                   <button type="button" className="card__deadline-quick-button" onClick={() => updateExistingCard(card.id, { targetAt: buildQuickDeadline("tomorrow"), timezone: "local" })}>
-                    Tomorrow 9am
+                    <Sunrise size={12} aria-hidden="true" /> Tomorrow 9am
                   </button>
                   <button type="button" className="card__deadline-quick-button" onClick={() => updateExistingCard(card.id, { targetAt: buildQuickDeadline("next-week"), timezone: "local" })}>
-                    Next week
+                    <CalendarPlus size={12} aria-hidden="true" /> Next week
                   </button>
                   <button type="button" className="card__deadline-quick-button" onClick={() => updateExistingCard(card.id, { targetAt: buildQuickDeadline("month-end"), timezone: "local" })}>
-                    Month end
+                    <CalendarClock size={12} aria-hidden="true" /> Month end
                   </button>
                 </div>
               </div>

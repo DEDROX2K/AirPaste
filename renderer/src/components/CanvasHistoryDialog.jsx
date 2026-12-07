@@ -10,6 +10,7 @@ import {
   AppDialogHeader,
   AppDialogTitle,
 } from "./ui/app";
+import { Check, History, X } from "./ui/icons";
 
 function formatEntryTimestamp(iso) {
   const date = new Date(iso);
@@ -93,15 +94,15 @@ export default function CanvasHistoryDialog({ open, canvasPath, canvasTitle, onC
                 {confirmingId === entry.id ? (
                   <span className="flex items-center gap-2">
                     <AppButton type="button" tone="surface" disabled={restoring} onClick={() => setConfirmingId(null)}>
-                      Cancel
+                      <X size={14} aria-hidden="true" /> Cancel
                     </AppButton>
                     <AppButton type="button" tone="accent" disabled={restoring} onClick={() => handleRestore(entry.id)}>
-                      Confirm Restore
+                      <Check size={14} aria-hidden="true" /> Confirm Restore
                     </AppButton>
                   </span>
                 ) : (
                   <AppButton type="button" tone="surface" disabled={restoring} onClick={() => setConfirmingId(entry.id)}>
-                    Restore
+                    <History size={14} aria-hidden="true" /> Restore
                   </AppButton>
                 )}
               </li>
@@ -110,7 +111,7 @@ export default function CanvasHistoryDialog({ open, canvasPath, canvasTitle, onC
         ) : null}
 
         <AppDialogFooter>
-          <AppButton type="button" tone="surface" onClick={onClose}>Close</AppButton>
+          <AppButton type="button" tone="surface" onClick={onClose}><X size={14} aria-hidden="true" /> Close</AppButton>
         </AppDialogFooter>
       </AppDialogContent>
     </AppDialog>

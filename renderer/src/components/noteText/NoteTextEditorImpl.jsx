@@ -14,7 +14,7 @@ import {
   toggleLink,
 } from "../../lib/noteText/commands";
 import { FORMAT_SHORTCUTS, buildNoteTextExtensions, isSourceMode } from "../../lib/noteText/extensions";
-import { CheckboxEmpty, Code, CodeBlock, Highlighter, Link2, List, Minus } from "../ui/icons";
+import { CheckboxEmpty, Code, CodeBlock, Heading, Heading1, Highlighter, Link2, List, ListOrdered, Minus, Pilcrow, TextSize } from "../ui/icons";
 import { takeEditEntrySelection } from "../../systems/interactions/editEntryPoint";
 import "./NoteText.css";
 
@@ -33,7 +33,11 @@ function keepEditorFocus(event) {
 const SLASH_ICONS = {
   task: <CheckboxEmpty size={20} aria-hidden="true" />,
   list: <List size={20} aria-hidden="true" />,
-  ordered: <span className="nt-slash__glyph">1.</span>,
+  ordered: <ListOrdered size={20} aria-hidden="true" />,
+  h1: <Heading1 size={20} aria-hidden="true" />,
+  h2: <Heading size={20} aria-hidden="true" />,
+  h3: <TextSize size={20} aria-hidden="true" />,
+  body: <Pilcrow size={20} aria-hidden="true" />,
   code: <CodeBlock size={20} aria-hidden="true" />,
   divider: <Minus size={20} aria-hidden="true" />,
 };
@@ -276,7 +280,7 @@ const NoteTextEditorImpl = forwardRef(function NoteTextEditorImpl({
                   onClick={() => runSlash(item)}
                 >
                   <span className="nt-slash__lead">
-                    {item.index ? <span className="nt-slash__index">{item.index}</span> : SLASH_ICONS[item.icon]}
+                    {SLASH_ICONS[item.icon ?? item.id] ?? (item.index ? <span className="nt-slash__index">{item.index}</span> : null)}
                   </span>
                   <span className="nt-slash__label">{item.label}</span>
                   <span className="nt-slash__hint">{item.shortcut ? formatShortcut(item.shortcut) : item.hint}</span>

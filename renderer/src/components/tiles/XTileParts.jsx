@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { X_BADGE_COLORS, splitXText } from "../../tiles/x/model";
 import "./XTileParts.css";
+import { Copy, ExternalLink } from "../ui/icons";
 
 export function stopTilePointer(event) {
   event.stopPropagation();
@@ -188,8 +189,8 @@ export function XQuickActions({ card, tileMeta, onOpen, toast }) {
 
   return (
     <div className="card__quick-actions" data-canvas-text-action-root="true" onPointerDown={stopTilePointer}>
-      <button type="button" className="card__quick-action" onClick={() => void onOpen()}>Open</button>
-      <button type="button" className="card__quick-action" onClick={() => void copy()}>Copy</button>
+      <button type="button" className="card__quick-action" onClick={() => void onOpen()}><ExternalLink size={13} aria-hidden="true" /> Open</button>
+      <button type="button" className="card__quick-action" onClick={() => void copy()}><Copy size={13} aria-hidden="true" /> Copy</button>
     </div>
   );
 }

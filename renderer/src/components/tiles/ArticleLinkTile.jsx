@@ -6,6 +6,7 @@ import { useTilePreviewSource } from "../../systems/canvas/useTilePreviewSource"
 import { getArticleReadMinutes } from "../../tiles/link/articleView";
 import TileShell from "./TileShell";
 import "./ArticleLinkTile.css";
+import { BookOpenText } from "../ui/icons";
 
 const ArticleReader = lazy(() => import("../ArticleReader"));
 
@@ -107,7 +108,7 @@ function ArticleLinkTile({
               onPointerDown={stopTilePointer}
               onClick={openReader}
             >
-              Read
+              <BookOpenText size={14} aria-hidden="true" /> Read
             </button>
           </footer>
         </section>

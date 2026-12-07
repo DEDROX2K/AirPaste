@@ -4,7 +4,7 @@ import { useAppContext } from "../context/useAppContext";
 import { AppEmptyState } from "./ui/app";
 import { isBookmarkLinkCard } from "../lib/workspace";
 import { CANVAS_TEXT_FORMAT_PLAIN } from "../lib/canvasText";
-import { Bookmark, Folder, Plus } from "./ui/icons";
+import { Bookmark, Folder, Map as MapIcon, Plus } from "./ui/icons";
 
 const COLUMN_WIDTH_MIN = 240;
 const COLUMN_WIDTH_MAX = 320;
@@ -305,7 +305,7 @@ function GridMiniMap({ positions, scrollContainerRef, totalHeight, visible }) {
         aria-label={isOpen ? "Hide minimap" : "Show minimap"}
         title={isOpen ? "Hide minimap" : "Show minimap"}
       >
-        Map
+        <MapIcon size={16} aria-hidden="true" />
       </button>
       {isOpen ? (
       <div

@@ -57,6 +57,7 @@ import {
   Star,
   TileCard,
   Trash2,
+  Ungroup,
   Warning,
   X,
 } from "./ui/icons";
@@ -719,7 +720,7 @@ function HomeCardsView({
           onLayoutChange(ungroup(layout, keys, openGroup.id));
         }}
       >
-        Ungroup
+        <Ungroup size={14} aria-hidden="true" /> Ungroup
       </AppButton>
     </div>
   ) : null;
@@ -942,8 +943,8 @@ function TextPromptDialog({ open, title, description, confirmLabel, value, disab
           }}
         />
         <AppDialogFooter>
-          <AppButton type="button" tone="surface" onClick={onCancel}>Cancel</AppButton>
-          <AppButton type="button" tone="accent" disabled={disabled} onClick={onConfirm}>{confirmLabel}</AppButton>
+          <AppButton type="button" tone="surface" onClick={onCancel}><X size={14} aria-hidden="true" /> Cancel</AppButton>
+          <AppButton type="button" tone="accent" disabled={disabled} onClick={onConfirm}><Check size={14} aria-hidden="true" /> {confirmLabel}</AppButton>
         </AppDialogFooter>
       </AppDialogContent>
     </AppDialog>
@@ -959,8 +960,8 @@ function ConfirmDialog({ open, title, description, disabled, onCancel, onConfirm
           <AppDialogDescription>{description}</AppDialogDescription>
         </AppDialogHeader>
         <AppDialogFooter>
-          <AppButton type="button" tone="surface" onClick={onCancel}>Cancel</AppButton>
-          <AppButton type="button" tone="danger" disabled={disabled} onClick={onConfirm}>Delete</AppButton>
+          <AppButton type="button" tone="surface" onClick={onCancel}><X size={14} aria-hidden="true" /> Cancel</AppButton>
+          <AppButton type="button" tone="danger" disabled={disabled} onClick={onConfirm}><Trash2 size={14} aria-hidden="true" /> Delete</AppButton>
         </AppDialogFooter>
       </AppDialogContent>
     </AppDialog>
@@ -1086,7 +1087,7 @@ function ManageWorkspacesDialog({ open, domes, activeDomeId, pendingDomeId, fold
           <AppButton type="button" tone="surface" onClick={onRefresh}>
             <RefreshCw size={14} aria-hidden="true" /> Refresh
           </AppButton>
-          <AppButton type="button" tone="accent" onClick={onClose}>Done</AppButton>
+          <AppButton type="button" tone="accent" onClick={onClose}><Check size={14} aria-hidden="true" /> Done</AppButton>
         </AppDialogFooter>
       </AppDialogContent>
     </AppDialog>

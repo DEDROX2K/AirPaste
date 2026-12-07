@@ -2,6 +2,7 @@ import { memo, useMemo } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import TileShell from "./TileShell";
+import { CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Maximize, Minimize } from "../ui/icons";
 
 const CALENDAR_THEMES = {
   mist: {
@@ -255,26 +256,26 @@ function CalendarTile({
                       className={`card__calendar-view-button${card.view === "month" ? " card__calendar-view-button--active" : ""}`}
                       onClick={() => setView("month")}
                     >
-                      Month
+                      <CalendarDays size={13} aria-hidden="true" /> Month
                     </button>
                     <button
                       type="button"
                       className={`card__calendar-view-button${card.view === "week" ? " card__calendar-view-button--active" : ""}`}
                       onClick={() => setView("week")}
                     >
-                      Week
+                      <CalendarRange size={13} aria-hidden="true" /> Week
                     </button>
                   </div>
 
                   <div className="card__calendar-nav">
-                    <button type="button" className="card__calendar-nav-button" onClick={() => shiftMonth(-1)} aria-label="Previous month">
-                      Prev
+                    <button type="button" className="card__calendar-nav-button" onClick={() => shiftMonth(-1)} aria-label="Previous month" title="Previous month">
+                      <ChevronLeft size={14} aria-hidden="true" />
                     </button>
                     <button type="button" className="card__calendar-nav-button card__calendar-nav-button--today" onClick={resetToToday}>
-                      Today
+                      <CalendarCheck size={13} aria-hidden="true" /> Today
                     </button>
-                    <button type="button" className="card__calendar-nav-button" onClick={() => shiftMonth(1)} aria-label="Next month">
-                      Next
+                    <button type="button" className="card__calendar-nav-button" onClick={() => shiftMonth(1)} aria-label="Next month" title="Next month">
+                      <ChevronRight size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -342,14 +343,14 @@ function CalendarTile({
                         className={`card__calendar-density-button${!isTall ? " card__calendar-density-button--active" : ""}`}
                         onClick={() => setHeightPreset("compact")}
                       >
-                        Compact
+                        <Minimize size={12} aria-hidden="true" /> Compact
                       </button>
                       <button
                         type="button"
                         className={`card__calendar-density-button${isTall ? " card__calendar-density-button--active" : ""}`}
                         onClick={() => setHeightPreset("tall")}
                       >
-                        Expanded
+                        <Maximize size={12} aria-hidden="true" /> Expanded
                       </button>
                     </div>
                   </div>

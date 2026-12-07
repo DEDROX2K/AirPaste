@@ -16,6 +16,7 @@ import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import { DRAWING_TOOL_MODE_SELECT } from "../../systems/drawing/drawingTypes";
 import { NoteTextEditor, NoteTextView } from "../noteText/NoteText";
 import TileShell from "./TileShell";
+import { FileText, RefreshCw } from "../ui/icons";
 
 function clamp(value, minValue, maxValue) {
   return Math.max(minValue, Math.min(maxValue, value));
@@ -470,11 +471,11 @@ function CanvasTextTile({
                   <p>{sourceStatus.error}</p>
                   <div className="card__canvas-text-error-actions">
                     <button type="button" className="card__canvas-text-action" onClick={() => void loadSourceFile()}>
-                      Retry
+                      <RefreshCw size={13} aria-hidden="true" /> Retry
                     </button>
                     {source === CANVAS_TEXT_SOURCE_FILE ? (
                       <button type="button" className="card__canvas-text-action" onClick={handleOpenSource}>
-                        Open file
+                        <FileText size={13} aria-hidden="true" /> Open file
                       </button>
                     ) : null}
                   </div>

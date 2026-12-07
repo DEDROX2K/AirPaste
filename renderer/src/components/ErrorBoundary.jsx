@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { RefreshCw } from "./ui/icons";
 
 export class ErrorBoundary extends Component {
   constructor(props) {
@@ -33,7 +34,7 @@ export class ErrorBoundary extends Component {
             {this.props.description ?? "Your data on disk has not been changed. You can try again, or restart AirPaste."}
           </p>
           <button type="button" className="error-boundary__retry" onClick={this.handleReset}>
-            Try again
+            <RefreshCw size={15} aria-hidden="true" /> Try again
           </button>
         </div>
       </div>

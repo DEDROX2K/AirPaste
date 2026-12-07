@@ -2,22 +2,30 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AppButton } from "./ui/app";
 import {
-  Archive,
+  Library,
   Bug,
   Clipboard,
   Folder,
   Grid2X2,
+  Group,
   Image,
   Link2,
   ListChecks,
+  Magnet,
+  Newspaper,
+  NotePlus,
   Notes,
+  PaintBucket,
   Palette,
   Pencil,
   RefreshCw,
+  Split,
   Tether,
   Trash2,
   Type,
+  Ungroup,
   Unlink,
+  WrapText,
 } from "./ui/icons";
 
 const MENU_GAP = 8;
@@ -40,10 +48,18 @@ const ACTION_ICONS = Object.freeze({
   folder: Folder,
   tether: Tether,
   untether: Unlink,
-  rack: Archive,
+  rack: Library,
   "rack-style": Palette,
   link: Link2,
   delete: Trash2,
+  article: Newspaper,
+  "magnet-snapping": Magnet,
+  "link-note": NotePlus,
+  "link-note-variant": WrapText,
+  "file-color": PaintBucket,
+  unmerge: Split,
+  stack: Group,
+  unstack: Ungroup,
 });
 
 function buildMenuSections(actions) {

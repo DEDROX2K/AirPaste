@@ -34,6 +34,16 @@
 - A selection ring is parked, off: give `--tile-ring-hover` / `--tile-ring-selected` a colour to bring it back. Tiles whose outline is not a rectangle draw their own ring from the same tokens and skip the box shadows.
 - Corners are squircles app-wide (`design/shape.css`); radii come from `--ap-radius-xs/sm/md/lg/xl` in `design/tokens.css`.
 
+## Resize handles
+- One look for every resizable tile: a thin frame with a black dot on the left and right edges (`design/resizeHandles.css`). Render `<span class="ap-resize-frame" />` and handles with `ap-resize-handle ap-resize-handle--{w|e|nw|ne|sw|se}` inside the tile's positioned root; don't style handles per tile.
+- The side dots (`w`/`e`, `dirY: 0`) change the width; an aspect-locked tile scales its height with it and stays vertically centred. Corners are invisible grab areas and keep working.
+- Per tile, tune with `--ap-resize-gap`, `--ap-resize-radius` and `--ap-resize-top` (see the stylesheet).
+
+## Icons
+- Icons come from `components/ui/icons.jsx`: Kubai Icons (`kubai-icons-react`, MIT, https://icons.kubai.design), Two-tone style. Glyphs Two-tone lacks (plus, x, check, chevrons, hand...) use the Line set in its `line-duo` variant. To add one, import it by slug from `kubai-icons-react/duotone/icons/<slug>` (or `/line/icons/<slug>`) in `icons.jsx` and export it there. Don't import an icon package anywhere else.
+- Icons animate when their button (the parent element, or the closest `[data-kubai-trigger]`) is hovered.
+- The app talks through icons: every button and menu item gets an icon. Pair it with a short label when the icon alone could be misread; icon-only buttons need `aria-label` and `title`.
+
 ## Performance
 - Heavy tiles such as 3D, game, and physics tiles must be lazy-loaded.
 - Animations should pause when tiles are offscreen.

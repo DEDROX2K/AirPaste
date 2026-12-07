@@ -2178,6 +2178,16 @@ option {
   color: var(--ap-text-disabled);
 }
 
+.zoom-menu__action-icon {
+  flex: 0 0 auto;
+  margin-right: calc(var(--ap-space-2) - var(--ap-space-4));
+  color: var(--control-text-muted);
+}
+
+.zoom-menu__action-label {
+  margin-right: auto;
+}
+
 .zoom-menu__action kbd {
   padding: 0;
   border: none;
@@ -12646,4 +12656,15 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
 :root[data-graphics="lite"] *::after {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* Text buttons that lead with an icon. */
+:is(.error-boundary__retry, .boot-splash__override, .canvas__empty-action, .article-reader__button,
+  .card__quick-action, .article-tile__read, .card__counter-button--reset, .card__progress-mode-button,
+  .card__table-action, .card__canvas-text-action, .card__retry, .card__calendar-view-button,
+  .card__calendar-nav-button, .card__calendar-density-button, .card__deadline-seconds-toggle,
+  .card__deadline-quick-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

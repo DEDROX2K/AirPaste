@@ -4,7 +4,7 @@ import { useAppContext } from "../context/useAppContext";
 import { desktop } from "../lib/desktop";
 import { sanitizeArticleHtml } from "../lib/sanitizeArticleHtml";
 import { getArticleReadMinutes } from "../tiles/link/articleView";
-import { X } from "./ui/icons";
+import { ExternalLink, X } from "./ui/icons";
 import "./ArticleReader.css";
 
 // Matches the sheet's exit animation in ArticleReader.css.
@@ -141,7 +141,7 @@ export default function ArticleReader({ card, onClosed }) {
           <div className="article-reader__bar-actions">
             {sourceUrl ? (
               <button type="button" className="article-reader__button" onClick={openOriginal}>
-                Open original
+                <ExternalLink size={15} aria-hidden="true" /> Open original
               </button>
             ) : null}
             <button

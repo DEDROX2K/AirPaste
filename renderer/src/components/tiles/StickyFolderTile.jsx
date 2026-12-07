@@ -30,6 +30,8 @@ const RESIZE_HANDLES = [
   { key: "ne", dirX: 1 },
   { key: "sw", dirX: -1 },
   { key: "se", dirX: 1 },
+  { key: "w", dirX: -1 },
+  { key: "e", dirX: 1 },
 ];
 
 function placeCaret(element, selectAll) {
@@ -426,10 +428,11 @@ function StickyFolderTile({
           </div>
         </div>
 
+        {showChrome ? <span className="ap-resize-frame" aria-hidden="true" /> : null}
         {showChrome ? RESIZE_HANDLES.map((handle) => (
           <span
             key={handle.key}
-            className={`folder-note__handle folder-note__handle--${handle.key}`}
+            className={`folder-note__handle folder-note__handle--${handle.key} ap-resize-handle ap-resize-handle--${handle.key}`}
             aria-hidden="true"
             onPointerDown={(event) => handleResizePointerDown(handle, event)}
           />

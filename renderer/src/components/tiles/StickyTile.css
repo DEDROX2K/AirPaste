@@ -166,11 +166,11 @@
   height: 12px;
 }
 
-/* 9px (screen) outside each edge, centred on it. */
-.sticky__add--n { left: calc(50% - 11px); top: calc(-11px - 20px * var(--sticky-ui)); }
-.sticky__add--s { left: calc(50% - 11px); bottom: calc(-11px - 20px * var(--sticky-ui)); }
-.sticky__add--w { top: calc(50% - 11px); left: calc(-11px - 20px * var(--sticky-ui)); }
-.sticky__add--e { top: calc(50% - 11px); right: calc(-11px - 20px * var(--sticky-ui)); }
+/* 17px (screen) outside each edge, clear of the resize dots, centred on it. */
+.sticky__add--n { left: calc(50% - 11px); top: calc(-11px - 28px * var(--sticky-ui)); }
+.sticky__add--s { left: calc(50% - 11px); bottom: calc(-11px - 28px * var(--sticky-ui)); }
+.sticky__add--w { top: calc(50% - 11px); left: calc(-11px - 28px * var(--sticky-ui)); }
+.sticky__add--e { top: calc(50% - 11px); right: calc(-11px - 28px * var(--sticky-ui)); }
 
 .sticky__size-label {
   position: absolute;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Map as MapIcon } from "./ui/icons";
 
 const MINIMAP_WIDTH = 180;
 const MINIMAP_HEIGHT = 120;
@@ -219,7 +220,7 @@ export default function CanvasMiniMap({ canvas, tiles, hidden = false }) {
         aria-label={isOpen ? "Hide minimap" : "Show minimap"}
         title={isOpen ? "Hide minimap" : "Show minimap"}
       >
-        Map
+        <MapIcon size={16} aria-hidden="true" />
       </button>
       {isOpen ? (
       <div

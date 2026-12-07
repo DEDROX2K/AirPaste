@@ -26,3 +26,9 @@
 
 /* 6. Shape — squircle corners everywhere */
 @import './shape.css';
+
+/* 7. Resize chrome — thin frame + side dots on tiles with handles */
+@import './resizeHandles.css';
+
+/* 8. Icons — Kubai two-tone tint that works on light and dark */
+@import './icons.css';

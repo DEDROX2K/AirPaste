@@ -1,7 +1,7 @@
 import { Suspense, lazy, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Card from "./Card";
-import { Canvas, DrawLine, Folder, Gauge, Grid2X2, Highlighter, InkPen, Minus, PanHand, Plus, Pointer, Tether } from "./ui/icons";
+import { Canvas, DrawLine, Folder, FolderOpen, Gauge, Grid2X2, Highlighter, InkPen, Minus, PanHand, Plus, Pointer, Tether } from "./ui/icons";
 import CanvasAddMenu from "./CanvasAddMenu";
 import CanvasMiniMap from "./CanvasMiniMap";
 import CanvasZoomMenu from "./CanvasZoomMenu";
@@ -4243,7 +4243,7 @@ export default function CanvasWorkspaceView() {
             <h2 className="canvas__empty-title">No workspace open</h2>
             <p className="canvas__empty-description">Open a local folder to start saving links and media.</p>
             <AppButton tone="unstyled" className="canvas__empty-action" type="button" onClick={commands.openWorkspaceFolder}>
-              Open Folder
+              <FolderOpen size={16} aria-hidden="true" /> Open Folder
             </AppButton>
           </section>
         ) : !isCanvasLoading && totalTileCount === 0 && drawingTool.drawings.objects.length === 0 ? (

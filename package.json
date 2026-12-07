@@ -1,6 +1,6 @@
 {
   "name": "airpaste",
-  "version": "1.0.0-beta.6",
+  "version": "1.0.0-beta.7",
   "private": true,
   "description": "AirPaste is a local-first desktop canvas for everything you save. Paste links, images, files and notes, then arrange them freely on an infinite board. Your canvases stay as plain files on your computer: private, offline and yours.",
   "keywords": [
@@ -54,6 +54,7 @@
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
     "cheerio": "^1.1.2",
+    "kubai-icons-react": "^0.21.1",
     "open-graph-scraper": "^6.11.0"
   },
   "devDependencies": {
@@ -111,7 +112,6 @@
     "globals": "^16.4.0",
     "jsdom": "^29.1.1",
     "konva": "^10.2.5",
-    "pixelarticons": "^2.4.2",
     "png-to-ico": "^3.0.1",
     "postcss": "^8.5.8",
     "rcedit": "^5.0.2",

@@ -278,8 +278,12 @@ html .app-shell--ready .app-window .canvas-minimap {
 }
 
 html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
   min-height: 28px;
-  padding: 0 12px;
+  padding: 0 6px;
   border: 0 !important;
   border-radius: var(--ap-radius-sm) !important;
   background: #c0c0c0 !important;

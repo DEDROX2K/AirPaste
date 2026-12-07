@@ -26,6 +26,7 @@ import { useLiveTileGeometry } from "../../systems/interactions/useLiveTileGeome
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import { getWebclipCropPatch, getWebclipFullHeight } from "../../tiles/link/webclipCrop";
 import { useTilePreviewSource } from "../../systems/canvas/useTilePreviewSource";
+import { Copy, ExternalLink, RefreshCw } from "../ui/icons";
 
 function formatShortUrl(url) {
   try {
@@ -761,10 +762,10 @@ function LinkTile({
             fallbackMessage: "Could not open link",
           })}
           >
-            Open
+            <ExternalLink size={13} aria-hidden="true" /> Open
           </button>
           <button type="button" className="card__quick-action" onClick={() => void handleCopyLinkQuickAction()}>
-            Copy
+            <Copy size={13} aria-hidden="true" /> Copy
           </button>
         </>
       ) : null}
@@ -775,7 +776,7 @@ function LinkTile({
           disabled={!canRefreshLinkPreviewCard(card)}
           onClick={() => onRetry?.(card)}
         >
-          Retry
+          <RefreshCw size={13} aria-hidden="true" /> Retry
         </button>
       ) : null}
     </div>
@@ -899,7 +900,7 @@ function LinkTile({
             disabled={!canRefreshLinkPreviewCard(card)}
             onClick={() => onRetry(card)}
           >
-            Retry preview
+            <RefreshCw size={14} aria-hidden="true" /> Retry preview
           </button>
         ) : null}
       </div>

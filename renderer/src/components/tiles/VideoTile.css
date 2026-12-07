@@ -41,7 +41,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  padding: 0 0 0 2px;
+  padding: 0;
   border: 0;
   border-radius: var(--ap-radius-md, 18px) !important;
   background: var(--video-glass);
@@ -106,8 +106,8 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 0;
   border-radius: var(--ap-radius-xs, 8px) !important;
@@ -180,8 +180,8 @@
 }
 
 .video-tile--compact .video-tile__button {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .video-tile__error {

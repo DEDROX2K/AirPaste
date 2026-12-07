@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Archive,
+  Abacus,
   Bookmark,
   CalendarDays,
   Canvas,
   CloudSun,
   Code,
-  Hash,
+  FileCode,
+  Folder,
   Image,
   Import,
+  Library,
   Link2,
   ListChecks,
   NotebookText,
@@ -19,6 +21,7 @@ import {
   Table2,
   Timer,
   Type,
+  Vault,
 } from "./ui/icons";
 
 const ASSET_BASE_URL = import.meta.env.BASE_URL;
@@ -33,11 +36,11 @@ const MENU_SECTIONS = [
       { key: "text-card", label: "Quick text", icon: "text", command: "createTextCard" },
       { key: "label", label: "Label", icon: "label", command: "createLabel" },
       { key: "sticky", label: "Sticky note", icon: "sticky", command: "createSticky" },
-      { key: "folder-sticky", label: "Folder note", icon: "sticky", command: "createFolderSticky" },
-      { key: "code-file-sticky", label: "Code file", icon: "code", command: "createCodeFileSticky" },
+      { key: "folder-sticky", label: "Folder note", icon: "folder", command: "createFolderSticky" },
+      { key: "code-file-sticky", label: "Code file", icon: "code-file", command: "createCodeFileSticky" },
       { key: "paper-note", label: "Paper note", icon: "paper-note", command: "createPaperNote" },
       { key: "checklist", label: "Checklist", icon: "checklist", command: "createChecklist" },
-      { key: "vault-note", label: "Vault note", icon: "notes", command: "addNoteFromVault" },
+      { key: "vault-note", label: "Vault note", icon: "vault", command: "addNoteFromVault" },
     ],
   },
   {
@@ -184,7 +187,7 @@ const MENU_ICONS = {
   text: Type,
   label: Bookmark,
   "paper-note": NotebookText,
-  rack: Archive,
+  rack: Library,
   import: Import,
   link: Link2,
   sticky: StickyNote,
@@ -192,7 +195,10 @@ const MENU_ICONS = {
   deadline: Timer,
   progress: Progress,
   weather: CloudSun,
-  counter: Hash,
+  counter: Abacus,
+  folder: Folder,
+  "code-file": FileCode,
+  vault: Vault,
   code: Code,
   image: Image,
 };

@@ -1,6 +1,6 @@
-# AirPaste v1.0.0 Beta 6
+# AirPaste v1.0.0 Beta 7
 
-Version `1.0.0-beta.6` · Windows and macOS · December 2026
+Version `1.0.0-beta.7` · Windows and macOS · December 2026
 
 ## Listing
 
@@ -15,7 +15,16 @@ AirPaste is a local-first desktop canvas for everything you save. Paste links, i
 
 **Keywords:** AirPaste, infinite canvas, visual bookmarks, link saver, moodboard, whiteboard, sticky notes, research board, inspiration board, spatial notes, local-first, offline, desktop app, productivity
 
-## New in Beta 6
+## New in Beta 7
+
+- **Video tile.** Drop an mp4, mov, m4v, webm or ogv file onto a canvas and it plays in place: play and pause, seek, mute and full screen. The tile keeps the video's shape when you resize it.
+- **Icons everywhere.** A new two-tone icon set (Kubai Icons) that animates on hover. Menus, dialogs and tile buttons that were text only now carry icons, and every item in the Create menu has its own.
+- **New resize handles.** Tiles with handles show a thin frame with a dot on the left and right. Drag a side dot to change the width; the tile stays centred.
+- **Rounder corners.** Every corner is a smooth squircle, and tiles share one hover and selected look.
+- **Text editing fixes.** Double-click selects a word (even to start editing), drag-select works, clicking around no longer drops focus, and Create > Quick text opens ready to type.
+- **Scattered pastes.** Pasted tiles land in a loose spread around the middle of the view.
+
+## Beta 6
 
 - **On Mac.** AirPaste now comes for macOS too, for Apple Silicon and Intel Macs. It isn't notarised by Apple yet: the first time, right-click the app and choose Open.
 - **No more blank canvases.** Fixed a bug where panning or editing while a large canvas was still loading could save an empty canvas over it. Saves that would drop pages or most tiles now always keep a Version History copy first.

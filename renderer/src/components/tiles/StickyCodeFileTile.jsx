@@ -40,6 +40,8 @@ const RESIZE_HANDLES = [
   { key: "ne", dirX: 1, dirY: -1 },
   { key: "sw", dirX: -1, dirY: 1 },
   { key: "se", dirX: 1, dirY: 1 },
+  { key: "w", dirX: -1, dirY: 0 },
+  { key: "e", dirX: 1, dirY: 0 },
 ];
 
 function stopPointer(event) {
@@ -399,13 +401,15 @@ function StickyCodeFileTile({
 
       const dx = (moveEvent.clientX - start.clientX) / zoom;
       const dy = (moveEvent.clientY - start.clientY) / zoom;
-      const nextWidth = clampCodeFileWidth(start.width + ((handle.dirX * dx) + (handle.dirY * dy / ratio)) / 2);
+      const nextWidth = clampCodeFileWidth(start.width + ((handle.dirX * dx) + (handle.dirY * dy / ratio)) / (handle.dirY ? 2 : 1));
       const nextHeight = getCodeFileHeight(nextWidth);
       updateLive({
         width: nextWidth,
         height: nextHeight,
         x: handle.dirX < 0 ? start.x - (nextWidth - start.width) : start.x,
-        y: handle.dirY < 0 ? start.y - (nextHeight - start.height) : start.y,
+        // A side handle keeps the tile centred vertically.
+        y: handle.dirY < 0 ? start.y - (nextHeight - start.height)
+          : handle.dirY === 0 ? Math.round(start.y - ((nextHeight - start.height) / 2)) : start.y,
       });
       setResizeLabel(`${nextWidth} × ${nextHeight}`);
     };
@@ -527,10 +531,11 @@ function StickyCodeFileTile({
           <i aria-hidden="true" />
         </button>
 
+        {showChrome ? <span className="ap-resize-frame" aria-hidden="true" /> : null}
         {showChrome ? RESIZE_HANDLES.map((handle) => (
           <span
             key={handle.key}
-            className={`code-file__handle code-file__handle--${handle.key}`}
+            className={`code-file__handle code-file__handle--${handle.key} ap-resize-handle ap-resize-handle--${handle.key}`}
             aria-hidden="true"
             onPointerDown={(event) => handleResizePointerDown(handle, event)}
           />

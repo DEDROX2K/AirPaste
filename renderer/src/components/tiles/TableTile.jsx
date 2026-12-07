@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import TileShell from "./TileShell";
+import { Columns, Rows } from "../ui/icons";
 
 const TABLE_COLUMN_KINDS = ["text", "number", "checkbox", "date"];
 
@@ -300,8 +301,8 @@ function TableTile({
                 onChange={(event) => updateExistingCard(card.id, { title: event.target.value })}
               />
               <div className="card__table-actions" onPointerDown={stopInteractivePointer}>
-                <button type="button" className="card__table-action" onClick={handleAddColumn}>+ Column</button>
-                <button type="button" className="card__table-action" onClick={handleAddRow}>+ Row</button>
+                <button type="button" className="card__table-action" onClick={handleAddColumn}><Columns size={13} aria-hidden="true" /> Column</button>
+                <button type="button" className="card__table-action" onClick={handleAddRow}><Rows size={13} aria-hidden="true" /> Row</button>
               </div>
             </header>
 

@@ -12,6 +12,12 @@ export default defineConfig({
     },
   },
   plugins: [react()],
+  // Kubai Icons ship as plain ES modules, one file per icon. Pre-bundling
+  // makes each icon its own optimized dep and the dev server re-optimizes
+  // (and reloads the page) as new ones are seen, so serve them as-is.
+  optimizeDeps: {
+    exclude: ["kubai-icons-react", "kubai-icons"],
+  },
   server: {
     host: "127.0.0.1", // Forces Vite to use IPv4 so Electron can connect
     port: 5173,        // Locks in the port Electron is expecting

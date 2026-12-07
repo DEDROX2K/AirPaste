@@ -2,6 +2,7 @@ import { memo } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import TileShell from "./TileShell";
+import { RotateCcw } from "../ui/icons";
 
 function stopInteractivePointer(event) {
   event.stopPropagation();
@@ -110,7 +111,7 @@ function CounterTile({
                 className="card__counter-button card__counter-button--reset"
                 onClick={() => updateCounter({ value: 0 })}
               >
-                Reset
+                <RotateCcw size={13} aria-hidden="true" /> Reset
               </button>
               <button
                 type="button"

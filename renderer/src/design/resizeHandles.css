@@ -1,0 +1,98 @@
+/* Resize chrome, shared by every tile with handles (quick text, stickies,
+   folder note, code file, default file, video). A selected tile shows a
+   thin frame with a black dot on its left and right edges; dragging a dot
+   resizes. The corners still resize too (quick text scales its type from
+   them) but draw nothing: an invisible grab area at each corner.
+
+   Markup, inside the tile's positioned root:
+     <span class="ap-resize-frame" />
+     <span class="ap-resize-handle ap-resize-handle--{nw|ne|sw|se|w|e}" />
+
+   Per tile (on any ancestor):
+     --ap-resize-gap     frame distance outside the tile (default 4 screen px)
+     --ap-resize-radius  frame corner radius (default: the tile's own + gap)
+     --ap-resize-top     extra height above the root the tile draws into
+                         (the default file's shape), default 0
+
+   Sizes are screen px at any zoom (--canvas-zoom is set by useCanvasSystem). */
+
+.card {
+  --ap-resize-ui: calc(1 / var(--canvas-zoom, 1));
+  --ap-resize-dot: calc(10px * var(--ap-resize-ui));
+  --ap-resize-corner: calc(16px * var(--ap-resize-ui));
+}
+
+.card .ap-resize-frame {
+  --gap: var(--ap-resize-gap, calc(4px * var(--ap-resize-ui)));
+
+  position: absolute;
+  inset: calc(-1 * var(--gap));
+  top: calc(-1 * (var(--gap) + var(--ap-resize-top, 0px)));
+  z-index: 2;
+  border: calc(1px * var(--ap-resize-ui)) solid rgba(17, 17, 17, 0.16);
+  border-radius: var(--ap-resize-radius, calc(var(--tile-radius, var(--ap-tile-radius, 0px)) + var(--gap)));
+  pointer-events: none;
+}
+
+.card .ap-resize-handle {
+  --gap: var(--ap-resize-gap, calc(4px * var(--ap-resize-ui)));
+
+  position: absolute;
+  z-index: 4;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+/* The two dots: centred on the frame's left and right edges. */
+.card .ap-resize-handle:is(.ap-resize-handle--w, .ap-resize-handle--e) {
+  top: calc(50% - var(--ap-resize-top, 0px) / 2 - var(--ap-resize-dot) / 2);
+  bottom: auto;
+  width: var(--ap-resize-dot);
+  height: var(--ap-resize-dot);
+  border-radius: 50%;
+  corner-shape: round;
+  background: #111111;
+  box-shadow: 0 0 0 calc(1.5px * var(--ap-resize-ui)) #ffffff;
+  cursor: ew-resize;
+  transition: scale 120ms ease;
+}
+
+.card .ap-resize-handle--w { left: calc(-1 * var(--gap) - var(--ap-resize-dot) / 2); right: auto; }
+.card .ap-resize-handle--e { right: calc(-1 * var(--gap) - var(--ap-resize-dot) / 2); left: auto; }
+
+.card .ap-resize-handle:is(.ap-resize-handle--w, .ap-resize-handle--e):hover {
+  scale: 1.25;
+}
+
+/* Corners: invisible grab areas on the frame's corners. */
+.card .ap-resize-handle:is(.ap-resize-handle--nw, .ap-resize-handle--ne, .ap-resize-handle--sw, .ap-resize-handle--se) {
+  width: var(--ap-resize-corner);
+  height: var(--ap-resize-corner);
+}
+
+.card .ap-resize-handle--nw { left: calc(-1 * var(--gap) - var(--ap-resize-corner) / 2); top: calc(-1 * (var(--gap) + var(--ap-resize-top, 0px)) - var(--ap-resize-corner) / 2); right: auto; bottom: auto; cursor: nwse-resize; }
+.card .ap-resize-handle--ne { right: calc(-1 * var(--gap) - var(--ap-resize-corner) / 2); top: calc(-1 * (var(--gap) + var(--ap-resize-top, 0px)) - var(--ap-resize-corner) / 2); left: auto; bottom: auto; cursor: nesw-resize; }
+.card .ap-resize-handle--sw { left: calc(-1 * var(--gap) - var(--ap-resize-corner) / 2); bottom: calc(-1 * var(--gap) - var(--ap-resize-corner) / 2); right: auto; top: auto; cursor: nesw-resize; }
+.card .ap-resize-handle--se { right: calc(-1 * var(--gap) - var(--ap-resize-corner) / 2); bottom: calc(-1 * var(--gap) - var(--ap-resize-corner) / 2); left: auto; top: auto; cursor: nwse-resize; }
+
+/* Per tile. */
+.card .quick-text {
+  /* The text box already has padding round the text: frame on its edge,
+     square, as in the design. */
+  --ap-resize-gap: 0px;
+  --ap-resize-radius: 0px;
+}
+
+.card .default-file {
+  --ap-resize-top: calc(30px * var(--file-k, 1));
+  --ap-resize-radius: calc(8px * var(--ap-resize-ui));
+}
+
+.card .folder-note .ap-resize-handle {
+  cursor: ew-resize;
+}

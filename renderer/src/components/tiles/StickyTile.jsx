@@ -29,6 +29,8 @@ const RESIZE_HANDLES = [
   { key: "ne", dirX: 1, dirY: -1 },
   { key: "sw", dirX: -1, dirY: 1 },
   { key: "se", dirX: 1, dirY: 1 },
+  { key: "w", dirX: -1, dirY: 0 },
+  { key: "e", dirX: 1, dirY: 0 },
 ];
 const ADD_BUTTONS = [
   { key: "n", label: "Add a sticky above" },
@@ -178,13 +180,13 @@ function StickyTile({
 
       const dx = (moveEvent.clientX - start.clientX) / zoom;
       const dy = (moveEvent.clientY - start.clientY) / zoom;
-      const nextSize = clampStickySize(start.size + ((handle.dirX * dx) + (handle.dirY * dy)) / 2);
+      const nextSize = clampStickySize(start.size + ((handle.dirX * dx) + (handle.dirY * dy)) / (handle.dirY ? 2 : 1));
       const grow = nextSize - start.size;
       updateLive({
         width: nextSize,
         height: nextSize,
         x: handle.dirX < 0 ? start.x - grow : start.x,
-        y: handle.dirY < 0 ? start.y - grow : start.y,
+        y: handle.dirY < 0 ? start.y - grow : handle.dirY === 0 ? Math.round(start.y - (grow / 2)) : start.y,
       });
       setResizeLabel(`${nextSize} × ${nextSize}`);
     };
@@ -258,10 +260,11 @@ function StickyTile({
 
         {showChrome ? (
           <>
+            <span className="ap-resize-frame" aria-hidden="true" />
             {RESIZE_HANDLES.map((handle) => (
               <span
                 key={handle.key}
-                className={`sticky__handle sticky__handle--${handle.key}`}
+                className={`sticky__handle sticky__handle--${handle.key} ap-resize-handle ap-resize-handle--${handle.key}`}
                 aria-hidden="true"
                 onPointerDown={(event) => handleResizePointerDown(handle, event)}
               />

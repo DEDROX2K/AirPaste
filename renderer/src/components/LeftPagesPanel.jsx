@@ -15,7 +15,7 @@ import {
   AppTooltipProvider,
   AppTooltipTrigger,
 } from "./ui/app";
-import { Canvas, Plus, Sidebar, SidebarClose, SidebarOpen, SplitColumns, X } from "./ui/icons";
+import { Canvas, Plus, Sidebar, SidebarClose, SidebarOpen, SplitColumns, Trash2, X } from "./ui/icons";
 import { useSplitView } from "../context/SplitViewContext";
 import "./LeftPagesPanel.css";
 
@@ -714,8 +714,8 @@ const LeftPagesPanelBody = memo(function LeftPagesPanelBody({
           </AppDialogDescription>
         </AppDialogHeader>
         <AppDialogFooter>
-          <AppButton type="button" tone="surface" onClick={() => setPendingDelete(null)}>Cancel</AppButton>
-          <AppButton type="button" tone="danger" onClick={() => pendingDelete && deletePage(pendingDelete)}>Delete</AppButton>
+          <AppButton type="button" tone="surface" onClick={() => setPendingDelete(null)}><X size={14} aria-hidden="true" /> Cancel</AppButton>
+          <AppButton type="button" tone="danger" onClick={() => pendingDelete && deletePage(pendingDelete)}><Trash2 size={14} aria-hidden="true" /> Delete</AppButton>
         </AppDialogFooter>
       </AppDialogContent>
     </AppDialog>

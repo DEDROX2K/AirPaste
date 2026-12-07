@@ -3,6 +3,7 @@ import { useChecklistCards } from "../../context/ChecklistCardsContext";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import TileShell from "./TileShell";
+import { Link2, Pencil } from "../ui/icons";
 
 function stopInteractivePointer(event) {
   event.stopPropagation();
@@ -110,14 +111,14 @@ function ProgressTile({
                   className={`card__progress-mode-button${!isLinkedMode ? " card__progress-mode-button--active" : ""}`}
                   onClick={() => updateExistingCard(card.id, { mode: "manual" })}
                 >
-                  Manual
+                  <Pencil size={12} aria-hidden="true" /> Manual
                 </button>
                 <button
                   type="button"
                   className={`card__progress-mode-button${isLinkedMode ? " card__progress-mode-button--active" : ""}`}
                   onClick={() => updateExistingCard(card.id, { mode: "linked" })}
                 >
-                  Linked
+                  <Link2 size={12} aria-hidden="true" /> Linked
                 </button>
               </div>
             </header>

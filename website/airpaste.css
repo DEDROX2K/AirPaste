@@ -1,5 +1,5 @@
 :root {
-    --bg: #e9e9e9;
+    --bg: #e5e5ea;
     --l1-blur: 0.99vw;
     --l1-radius: 15.63vw;
     --l1-width: 7.58vw;
@@ -47,6 +47,18 @@
 /* Pixel cursors — same pixelarticons-based set as the AirPaste app
    (renderer/src/design/cursors.css). Text I-beam stays native. */
 :root {
+    /* The app's palette (renderer/src/design/theme.css, light). The app is
+       monochrome: greys, a near-black accent and white surfaces. */
+    --ap-accent: #1c1c1e;
+    --ap-accent-hover: #3a3a3c;
+    --ap-text-primary: #1c1c1e;
+    --ap-text-secondary: #636366;
+    --ap-text-tertiary: #8e8e93;
+    --ap-bg-page: #f5f5f7;
+    --ap-bg-base: #e5e5ea;
+    --ap-bg-sunken: #d1d1d6;
+    --ap-border-default: rgba(0, 0, 0, 0.1);
+
     --ap-cursor-default: url("images/cursors/default.svg") 6 4, default;
     --ap-cursor-pointer: url("images/cursors/pointer.svg") 8 1, pointer;
     --ap-cursor-grab: url("images/cursors/grab.svg") 12 10, grab;
@@ -59,6 +71,14 @@
     --fs-small: 0.875rem;
 }
 
+/* Squircle corners everywhere, like the app (renderer/src/design/shape.css).
+   Circles opt out with corner-shape: round where they are declared. */
+:where(*),
+*::before,
+*::after {
+    corner-shape: var(--ap-corner-shape, squircle);
+}
+
 a[href],
 button:not(:disabled),
 [role="button"] {
@@ -66,9 +86,10 @@ button:not(:disabled),
 }
 
 /* ==========================================
-   👾 PIXEL ICONS (pixelarticons, MIT)
-   <i class="px-icon" style="--icon: url(icons/pixelarticons/NAME.svg)"></i>
-   Takes currentColor; sharpest at multiples of 24px.
+   ICONS: Kubai Icons two-tone (MIT), the same set as the app.
+   <i class="px-icon" style="--icon: url(icons/kubai/NAME.svg)"></i>
+   Takes currentColor; the back layer shows at 32%, like the app.
+   Add one: scripts/gen-website-icons.mjs.
    ========================================== */
 .px-icon {
     display: inline-block;
@@ -206,7 +227,7 @@ html {
     /* Back to beige base */
     font-family: 'GoogleSans', sans-serif;
     overflow-x: hidden;
-    color: #1a1a1a;
+    color: #1c1c1e;
     cursor: var(--ap-cursor-default);
 }
 
@@ -374,7 +395,7 @@ html {
     z-index: 10;
     font-family: 'GoogleSans', sans-serif;
     font-size: 15vw;
-    color: #0047FF;
+    color: var(--ap-accent);
     /* Solid Bright Blue */
     pointer-events: none;
     margin: 0;
@@ -467,7 +488,7 @@ html {
 }
 
 .col-black {
-    background: #111111;
+    background: #1c1c1e;
 }
 
 .col-navy {
@@ -516,7 +537,7 @@ html {
 .bw-drag-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(30, 100, 255, 0.82);
+    background: rgba(28, 28, 30, 0.82);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     display: flex;
@@ -537,7 +558,7 @@ html {
 
 .browser-window.is-dragging .bw-drag-overlay {
     cursor: var(--ap-cursor-grabbing);
-    background: rgba(30, 100, 255, 0.95);
+    background: rgba(28, 28, 30, 0.95);
 }
 
 .bw-drag-label {
@@ -565,7 +586,7 @@ html {
     position: fixed;
     pointer-events: none;
     z-index: 9999;
-    background: rgba(30, 100, 255, 0.92);
+    background: rgba(28, 28, 30, 0.92);
     border-radius: 100px;
     padding: 8px 18px;
     display: flex;
@@ -576,7 +597,7 @@ html {
     font-weight: 600;
     color: white;
     white-space: nowrap;
-    box-shadow: 0 8px 30px rgba(30, 100, 255, 0.4);
+    box-shadow: 0 8px 30px rgba(28, 28, 30, 0.4);
     transform: translate(-50%, -50%) scale(0.9);
     opacity: 0;
     transition: opacity 0.15s ease, transform 0.15s ease;
@@ -589,12 +610,12 @@ html {
 
 /* ---- DROP TARGET HIGHLIGHT ---- */
 .airpaste-window.drop-active {
-    outline: 2.5px dashed rgba(30, 100, 255, 0.5);
+    outline: 2.5px dashed rgba(28, 28, 30, 0.5);
     outline-offset: -4px;
 }
 
 .airpaste-window.drop-active .sw-canvas {
-    background-color: rgba(30, 100, 255, 0.04);
+    background-color: rgba(28, 28, 30, 0.04);
 }
 
 /* ---- DROPPED TILE ANIMATION ---- */
@@ -650,7 +671,7 @@ html {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: #111111;
+    background: #1c1c1e;
     color: #ffffff;
     font-family: 'GoogleSans', sans-serif;
     font-size: 0.68rem;
@@ -772,7 +793,7 @@ html {
     padding: 8px 10px;
     font-size: 0.65rem;
     font-family: 'GoogleSans', sans-serif;
-    color: #333;
+    color: #3a3a3c;
     white-space: nowrap;
     animation: tileFloat 4s ease-in-out infinite;
 }
@@ -888,6 +909,7 @@ html {
     width: 18px;
     height: 18px;
     border-radius: 50%;
+    corner-shape: round;
     background: rgba(0, 0, 0, 0.08);
     display: block;
 }
@@ -942,7 +964,7 @@ html {
     margin: 0 0 2px;
     font-size: 0.85rem;
     font-family: 'GoogleSans', sans-serif;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .bw-spotify-sub {
@@ -968,7 +990,7 @@ html {
     font-size: 0.72rem;
     font-family: 'GoogleSans', sans-serif;
     font-weight: 600;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .bw-yt-sub {
@@ -989,7 +1011,7 @@ html {
 }
 
 .bw-address-dark {
-    background: #1a1a1a;
+    background: #1c1c1e;
     border-color: rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.45);
 }
@@ -1083,6 +1105,7 @@ html {
     width: 28px;
     height: 28px;
     border-radius: 50%;
+    corner-shape: round;
     background: linear-gradient(135deg, #1d9bf0, #0050a0);
     flex-shrink: 0;
 }
@@ -1110,7 +1133,7 @@ html {
 .bw-x-tweet-img {
     border-radius: 10px;
     overflow: hidden;
-    background: #1a1a1a;
+    background: #1c1c1e;
     height: 110px;
     display: flex;
     align-items: center;
@@ -1120,7 +1143,7 @@ html {
 .bw-x-phone-mock {
     width: 55px;
     height: 95px;
-    background: #111;
+    background: #1c1c1e;
     border-radius: 8px;
     border: 1.5px solid rgba(255, 255, 255, 0.15);
     display: flex;
@@ -1166,6 +1189,7 @@ html {
     width: 6px;
     height: 6px;
     border-radius: 50%;
+    corner-shape: round;
     display: block;
 }
 
@@ -1181,7 +1205,7 @@ html {
 }
 
 .bw-x-search {
-    background: #1a1a1a;
+    background: #1c1c1e;
     border-radius: 100px;
     padding: 5px 10px;
     display: flex;
@@ -1193,7 +1217,7 @@ html {
 }
 
 .bw-x-who {
-    background: #111;
+    background: #1c1c1e;
     border-radius: 10px;
     padding: 8px;
     display: flex;
@@ -1218,6 +1242,7 @@ html {
     width: 22px;
     height: 22px;
     border-radius: 50%;
+    corner-shape: round;
     flex-shrink: 0;
     font-size: 0.5rem;
     color: white;
@@ -1686,7 +1711,7 @@ html {
 
 .book-link::before {
     content: attr(data-number);
-    color: rgba(26, 26, 26, 0.4);
+    color: rgba(28, 28, 30, 0.4);
     font-size: 0.9rem;
     margin-right: 16px;
     min-width: 24px;
@@ -1728,7 +1753,7 @@ html {
 
 .book-meta {
     margin-left: auto;
-    color: rgba(26, 26, 26, 0.5);
+    color: rgba(28, 28, 30, 0.5);
     font-size: 0.9rem;
     font-weight: 500;
 }
@@ -1760,7 +1785,7 @@ html {
 
 .manifesto-subtitle {
     font-size: var(--fs-display);
-    color: #1a1a1a;
+    color: #1c1c1e;
     margin-bottom: 2rem;
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -1780,7 +1805,7 @@ html {
     font-family: 'GoogleSans', sans-serif;
     font-size: var(--fs-body);
     line-height: 1.5;
-    color: rgba(26, 26, 26, 0.75);
+    color: rgba(28, 28, 30, 0.75);
     margin-bottom: 2.5rem;
     font-weight: 500;
     text-align: center;
@@ -1804,7 +1829,7 @@ html {
     font-family: 'GoogleSans', sans-serif;
     font-size: var(--fs-body);
     font-weight: 500;
-    color: rgba(26, 26, 26, 0.8);
+    color: rgba(28, 28, 30, 0.8);
     letter-spacing: -0.02em;
 }
 
@@ -1830,7 +1855,7 @@ html {
 
 .features-subtitle {
     font-size: var(--fs-display);
-    color: #1a1a1a;
+    color: #1c1c1e;
     margin-bottom: 3rem;
     line-height: 1.1;
     letter-spacing: -0.02em;
@@ -1921,7 +1946,7 @@ html {
 }
 
 .feature-tile:hover .feature-media-icon {
-    background: #0047FF;
+    background: var(--ap-accent-hover);
 }
 
 .feature-tile h3,
@@ -2020,7 +2045,7 @@ html {
     margin-bottom: 2rem;
     font-family: 'GoogleSans', sans-serif;
     font-size: 0.9rem;
-    color: #333;
+    color: #3a3a3c;
     font-weight: 500;
 }
 
@@ -2028,9 +2053,10 @@ html {
     width: 24px;
     height: 24px;
     border-radius: 50%;
+    corner-shape: round;
     margin-right: 10px;
     object-fit: cover;
-    background: #eee;
+    background: #e5e5ea;
 }
 
 /* TITLE AND GLOW */
@@ -2047,7 +2073,7 @@ html {
 .views-demo-subtitle {
     font-family: 'GoogleSans', sans-serif;
     font-size: clamp(2.5rem, 6vw, 4.5rem);
-    color: #1a1a1a;
+    color: #1c1c1e;
     line-height: 1.1;
     font-weight: 400;
     letter-spacing: -0.02em;
@@ -2055,7 +2081,7 @@ html {
 }
 
 .views-demo-subtitle .text-dim {
-    color: rgba(26, 26, 26, 0.4);
+    color: rgba(28, 28, 30, 0.4);
 }
 
 /* CAROUSEL */
@@ -2132,6 +2158,7 @@ html {
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.5);
     border-radius: 50%;
+    corner-shape: round;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2161,7 +2188,7 @@ html {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
     font-family: 'GoogleSans', sans-serif;
     font-size: 0.95rem;
-    color: #333;
+    color: #3a3a3c;
     font-weight: 500;
 }
 
@@ -2182,14 +2209,14 @@ html {
     font-size: clamp(3rem, 8vw, 6rem);
     margin-bottom: 1.5rem;
     line-height: 1.1;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .section-body {
     font-family: 'GoogleSans', sans-serif;
     font-size: clamp(1.1rem, 2vw, 1.4rem);
     line-height: 1.6;
-    color: rgba(26, 26, 26, 0.7);
+    color: rgba(28, 28, 30, 0.7);
     max-width: 650px;
     margin: 0 auto;
 }
@@ -2259,7 +2286,7 @@ html {
 .download-item h3 {
     font-family: 'GoogleSans', sans-serif;
     font-size: 1.8rem;
-    color: #1a1a1a;
+    color: #1c1c1e;
     margin: 0 0 0.5rem 0;
     font-weight: 700;
 }
@@ -2267,7 +2294,7 @@ html {
 .download-item p {
     font-family: 'GoogleSans', sans-serif;
     font-size: 0.95rem;
-    color: rgba(26, 26, 26, 0.4);
+    color: rgba(28, 28, 30, 0.4);
     margin: 0;
 }
 
@@ -2358,7 +2385,7 @@ html {
     font-family: 'GoogleSans', sans-serif;
     font-weight: 700;
     font-size: 0.88rem;
-    color: #1a1a1a;
+    color: #1c1c1e;
     background: #ffffff;
     text-decoration: none;
     border-radius: 8px;
@@ -2383,7 +2410,7 @@ html {
 /* Corner dots inherit the existing .corner-dots system but
    use dark dots to match the light button background */
 .nav-download-btn .corner-dots i {
-    background-color: #1a1a1a;
+    background-color: #1c1c1e;
 }
 
 .nav-download-btn:hover .corner-dots i {
@@ -2471,7 +2498,7 @@ html {
 }
 
 .nav-toggle-container {
-    background: #222;
+    background: #2c2c2e;
     padding: 4px;
     display: flex;
     position: relative;
@@ -2563,7 +2590,7 @@ html {
     top: 0;
     bottom: 0;
     border-radius: 999px;
-    background: #111;
+    background: #1c1c1e;
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -2665,7 +2692,7 @@ html {
     font-family: 'GoogleSans', sans-serif;
     font-size: clamp(1.6rem, 4vw, 2.4rem);
     font-weight: 600;
-    color: #222;
+    color: #2c2c2e;
     user-select: none;
     text-align: center;
     white-space: nowrap;
@@ -2886,13 +2913,13 @@ html {
 /* Card Colors */
 .bento-card.blue {
     background-color: #96BEE6;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .bento-card.white {
     background-color: #FFFFFF;
-    color: #1a1a1a;
-    border: 1px solid #eee;
+    color: #1c1c1e;
+    border: 1px solid #e5e5ea;
 }
 
 .bento-card.orange {
@@ -2907,12 +2934,12 @@ html {
 
 .bento-card.green {
     background-color: #9EBD81;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .bento-card.yellow {
     background-color: #FFD97D;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .bento-card.dark-green {
@@ -2922,7 +2949,7 @@ html {
 
 .bento-card.light-green {
     background-color: #E2F9E1;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 /* Grid Spans */
@@ -3067,6 +3094,7 @@ html {
     width: 80px;
     height: 80px;
     border-radius: 50%;
+    corner-shape: round;
 }
 
 /* Responsive */
@@ -3140,6 +3168,7 @@ html {
     width: 60vw;
     height: 60vw;
     border-radius: 50%;
+    corner-shape: round;
     background: radial-gradient(circle, rgba(108, 92, 231, 0.08) 0%, transparent 70%);
     pointer-events: none;
 }
@@ -3176,7 +3205,7 @@ html {
     font-family: 'GoogleSans', sans-serif;
     font-size: clamp(3rem, 9vw, 7rem);
     font-weight: 400;
-    color: #1a1a1a;
+    color: #1c1c1e;
     line-height: 1.05;
     margin: 0;
     letter-spacing: -0.03em;
@@ -3196,7 +3225,7 @@ html {
     gap: 0.75rem;
     margin-top: 1rem;
     padding: 18px 36px;
-    background: #111111;
+    background: #1c1c1e;
     color: #ffffff;
     font-family: 'GoogleSans', sans-serif;
     font-weight: 700;
@@ -3386,7 +3415,7 @@ html {
     border-top: 1px solid rgba(0, 0, 0, 0.05);
     box-sizing: border-box;
     font-family: 'GoogleSans', sans-serif;
-    color: #1a1a1a;
+    color: #1c1c1e;
     position: relative;
     z-index: 10;
 
@@ -3459,7 +3488,7 @@ html {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    color: #1a1a1a;
+    color: #1c1c1e;
     text-decoration: none;
     font-size: var(--fs-title);
     font-weight: 600;
@@ -3485,7 +3514,7 @@ html {
     gap: 0.6rem;
     padding: 0.75rem 1.25rem;
     border-radius: 999px;
-    background: #1a1a1a;
+    background: #1c1c1e;
     color: #fff;
     font-size: 0.95rem;
     font-weight: 500;
@@ -3494,7 +3523,7 @@ html {
 }
 
 .footer-download:hover {
-    background: #0047FF;
+    background: var(--ap-accent-hover);
 }
 
 .footer-download .px-icon {
@@ -3545,7 +3574,7 @@ html {
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    color: #1a1a1a;
+    color: #1c1c1e;
     font-size: 0.95rem;
     font-weight: 500;
     text-decoration: none;
@@ -3570,7 +3599,7 @@ html {
 
 .footer-list a:hover .px-icon,
 .footer-legal-links a:hover .px-icon {
-    color: #0047FF;
+    color: var(--ap-accent);
 }
 
 .footer-bottom {
@@ -3601,7 +3630,7 @@ html {
 }
 
 .footer-legal-links a:hover {
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .footer-legal-links .px-icon {
@@ -3708,7 +3737,7 @@ html {
     padding: 100px 20px;
     background: transparent;
     text-align: center;
-    color: #1a1a1a;
+    color: #1c1c1e;
     width: 100%;
 }
 
@@ -3717,13 +3746,13 @@ html {
     font-size: clamp(2.5rem, 5vw, 4rem);
     /* font-weight: 700; */
     margin-bottom: 8px;
-    color: #111;
+    color: #1c1c1e;
 }
 
 .carousel-header p {
     font-family: 'GoogleSans', sans-serif;
     font-size: 1.2rem;
-    color: #666;
+    color: #636366;
     margin-bottom: 30px;
 }
 
@@ -3739,7 +3768,7 @@ html {
     background: transparent;
     border: none;
     font-size: 1.2rem;
-    color: #111;
+    color: #1c1c1e;
     cursor: var(--ap-cursor-pointer);
     display: flex;
     align-items: center;
@@ -3761,7 +3790,7 @@ html {
 .dot {
     width: 12px;
     height: 12px;
-    border: 1px solid #111;
+    border: 1px solid #1c1c1e;
     cursor: var(--ap-cursor-pointer);
     position: relative;
     overflow: hidden;
@@ -3779,7 +3808,7 @@ html {
     left: 0;
     height: 100%;
     width: 0%;
-    background: #111;
+    background: #1c1c1e;
     transition: width 0.1s steps(10);
 }
 
@@ -3799,7 +3828,7 @@ html {
     font-size: 1.1rem;
     max-width: 600px;
     margin-bottom: 60px;
-    color: #111;
+    color: #1c1c1e;
     font-weight: 500;
 }
 
@@ -3822,6 +3851,7 @@ html {
     filter: blur(80px);
     z-index: 1;
     border-radius: 50%;
+    corner-shape: round;
 }
 
 .carousel-image-container {
@@ -3892,6 +3922,7 @@ html {
     width: 10px;
     aspect-ratio: 1;
     border-radius: 50%;
+    corner-shape: round;
     box-shadow: 0.5px 0.5px 0px hsl(0, 0%, 100% / 0.2) inset;
 }
 
@@ -4054,7 +4085,7 @@ html.is-leaving body::after {
     border: 2px dotted rgba(0, 0, 0, 0.4);
     border-radius: 16px;
     text-align: center;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 /* Icons that sit on (and break) the dotted border */
@@ -4065,7 +4096,7 @@ html.is-leaving body::after {
     display: flex;
     padding: 10px 18px;
     background: var(--bg);
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .privacy-badge--top {
@@ -4142,6 +4173,7 @@ html.is-leaving body::after {
     width: 10px;
     height: 10px;
     border-radius: 50%;
+    corner-shape: round;
     background: #ffd84d;
 }
 
@@ -4165,7 +4197,7 @@ html.is-leaving body::after {
     padding: 0.75rem 1.5rem;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.06);
-    color: #1a1a1a;
+    color: #1c1c1e;
     font-size: 1rem;
     font-weight: 500;
     text-decoration: none;
@@ -4212,7 +4244,7 @@ html.is-leaving body::after {
     height: 1em;
     margin: 0 0.1em;
     vertical-align: -0.14em;
-    background-color: #0047FF;
+    background-color: var(--ap-accent);
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
 }
@@ -4229,7 +4261,7 @@ html.is-leaving body::after {
     margin: 0 auto;
     padding: 0 5vw 14vh;
     box-sizing: content-box;
-    color: #1a1a1a;
+    color: #1c1c1e;
 }
 
 .about-card {
@@ -4268,7 +4300,7 @@ html.is-leaving body::after {
 }
 
 .about-card:hover .about-icon {
-    background: #0047FF;
+    background: var(--ap-accent-hover);
 }
 
 .about-num {

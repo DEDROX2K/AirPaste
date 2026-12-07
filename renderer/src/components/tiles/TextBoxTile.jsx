@@ -434,10 +434,11 @@ function TextBoxTile({
           onBlur={isEditing ? () => finishEditing() : undefined}
         />
 
+        {showHandles ? <span className="ap-resize-frame" aria-hidden="true" /> : null}
         {showHandles ? RESIZE_HANDLES.map((handle) => (
           <span
             key={handle.key}
-            className={`quick-text__handle quick-text__handle--${handle.key}`}
+            className={`quick-text__handle quick-text__handle--${handle.key} ap-resize-handle ap-resize-handle--${handle.key}`}
             aria-hidden="true"
             onPointerDown={(event) => handleResizePointerDown(handle, event)}
             // Double-clicking an edge handle goes back to auto-width.

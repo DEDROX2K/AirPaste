@@ -1,0 +1,11 @@
+/* Kubai two-tone icons (components/ui/icons.jsx).
+   Kubai tints the back layer by mixing the icon colour with white (--kd-b
+   for Two-tone, --kl-light / --kl-fill for Line), which
+   disappears when the icon itself is white (dark buttons, the video tile).
+   A see-through tint of the icon colour works on any background. */
+.ap-icon.kubai-icon {
+  --kd-b: color-mix(in srgb, currentColor 32%, transparent);
+  --kl-light: color-mix(in srgb, currentColor 32%, transparent);
+  --kl-fill: color-mix(in srgb, currentColor 16%, transparent);
+  flex-shrink: 0;
+}

@@ -9,6 +9,7 @@ import TileShell from "./TileShell";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import { useTilePreviewSource } from "../../systems/canvas/useTilePreviewSource";
 import "./AmazonProductTile.css";
+import { Copy, ExternalLink } from "../ui/icons";
 
 // The product tile (type "amazon-product", kept so saved tiles still load):
 // any shop link whose page has a product -- Amazon, eBay, or a page with
@@ -171,10 +172,10 @@ function AmazonProductTile({
         className="card__quick-action"
         onClick={() => void openProductLink({ card, onOpenLink, toast })}
       >
-        Open
+        <ExternalLink size={13} aria-hidden="true" /> Open
       </button>
       <button type="button" className="card__quick-action" onClick={() => void handleCopyLinkClick()}>
-        Copy
+        <Copy size={13} aria-hidden="true" /> Copy
       </button>
     </div>
   ) : null;
