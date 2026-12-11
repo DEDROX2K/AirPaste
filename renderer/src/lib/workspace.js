@@ -197,6 +197,13 @@ export { createLinkCard, createStickerCard } from "../tiles/link/model";
 export { createNoteCard, createTextBoxCard, createCanvasTextCard } from "../tiles/canvasText/model";
 
 export const RACK_CARD_TYPE = TILE_TYPES.RACK;
+export const CANVAS_FOLDER_CARD_TYPE = TILE_TYPES.CANVAS_FOLDER;
+// A canvas folder on Home's board: the folder drawing plus its name below.
+// Big in board units on purpose: a rack draws its tiles SLOT_IMAGE_HEIGHT
+// (250) tall, so at this size a racked folder is about half a loose one and
+// a rack of three spans about two grid columns. The board is shown scaled
+// to fit its columns (lib/homeBoard.js getBoardFit).
+export const CANVAS_FOLDER_CARD_SIZE = Object.freeze({ width: 640, height: 520 });
 export const FILE_CARD_TYPE = TILE_TYPES.FILE;
 export const AMAZON_PRODUCT_CARD_TYPE = TILE_TYPES.AMAZON_PRODUCT;
 export const CALENDAR_CARD_TYPE = TILE_TYPES.CALENDAR;
@@ -331,6 +338,10 @@ function getCardType(card) {
     return MERGE_NOTE_CARD_TYPE;
   }
 
+  if (card?.type === CANVAS_FOLDER_CARD_TYPE) {
+    return CANVAS_FOLDER_CARD_TYPE;
+  }
+
   return null;
 }
 
@@ -365,6 +376,10 @@ function normalizeLegacyFolderChildLayouts(childIds, childLayouts) {
 }
 
 function getCardSize(type) {
+  if (type === CANVAS_FOLDER_CARD_TYPE) {
+    return CANVAS_FOLDER_CARD_SIZE;
+  }
+
   // A merged group's frame: sized by its layout (tiles/merge/model.js).
   if (type === MERGE_NOTE_CARD_TYPE) {
     return { width: 400, height: 300 };
@@ -718,6 +733,9 @@ function normalizeWorkspacePage(page, fallbackIndex = 0) {
   return {
     id: typeof page?.id === "string" && page.id.trim().length > 0 ? page.id : generateWorkspacePageId(),
     name: firstString(page?.name, `Page ${fallbackIndex + 1}`, DEFAULT_PAGE_NAME),
+    // The page's icon in the pages panel (a key from pageIcons.js); null =
+    // the default canvas icon.
+    icon: typeof page?.icon === "string" && page.icon.trim() ? page.icon.trim() : null,
     viewport: normalizeWorkspaceViewport(page?.viewport),
     view: normalizeWorkspaceView(page?.view),
     cards,
@@ -1291,6 +1309,18 @@ function normalizeCardFresh(card, fallbackIndex = 0) {
       body: typeof card?.body === "string" ? card.body : "",
       noteHeight: Number.isFinite(card?.noteHeight) && card.noteHeight > 0 ? card.noteHeight : null,
       mergeShape: normalizeMergeShape(card?.mergeShape),
+    } : {}),
+    // A canvas folder (Home's board): which canvas it stands for, by its
+    // Home layout key (lib/homeLayout.js canvasLayoutKey), and its name.
+    // Always the folder's own size.
+    ...(type === CANVAS_FOLDER_CARD_TYPE ? {
+      canvasKey: typeof card?.canvasKey === "string" ? card.canvasKey : "",
+      title: typeof card?.title === "string" ? card.title : "",
+      // Icon drawn on the folder's front (a key from lib/pageIcons.js), or
+      // null for none.
+      icon: typeof card?.icon === "string" && card.icon.trim() ? card.icon.trim() : null,
+      width: CANVAS_FOLDER_CARD_SIZE.width,
+      height: CANVAS_FOLDER_CARD_SIZE.height,
     } : {}),
     createdAt,
     updatedAt,

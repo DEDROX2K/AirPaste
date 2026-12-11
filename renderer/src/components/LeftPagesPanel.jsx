@@ -17,6 +17,8 @@ import {
 } from "./ui/app";
 import { Canvas, Plus, Sidebar, SidebarClose, SidebarOpen, SplitColumns, Trash2, X } from "./ui/icons";
 import { useSplitView } from "../context/SplitViewContext";
+import { getPageIcon } from "../lib/pageIcons";
+import PageIconPicker from "./PageIconPicker";
 import "./LeftPagesPanel.css";
 
 // The framed panel (see ShellLayers.css) is a hole in the canvas, not a card
@@ -106,6 +108,12 @@ function IconCanvas() {
   return <Canvas size={16} aria-hidden="true" />;
 }
 
+// A page's icon: its own pick (lib/pageIcons.js) or the default canvas.
+function PageIcon({ icon }) {
+  const { Icon } = getPageIcon(icon);
+  return <Icon size={16} aria-hidden="true" />;
+}
+
 function IconPanel() {
   return <Sidebar size={16} aria-hidden="true" />;
 }
@@ -131,8 +139,12 @@ function PageListItem({
   onSplitPage,
   onCloseSplit,
   onDelete,
+  onChangeIcon = null,
 }) {
   const inputRef = useRef(null);
+  const iconButtonRef = useRef(null);
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
+  const canChangeIcon = Boolean(onChangeIcon) && !collapsed;
 
   useEffect(() => {
     if (!isEditing) {
@@ -221,11 +233,40 @@ function PageListItem({
       onDrop={(event) => onDrop(event, page.id)}
       aria-current={isActive ? "page" : undefined}
       aria-label={page.name}
-      title={collapsed ? page.name : undefined}
     >
-      <span className="left-pages-panel__item-icon" aria-hidden="true">
-        <IconCanvas />
-      </span>
+      {canChangeIcon ? (
+        // Click the icon to give the page a different one.
+        <button
+          ref={iconButtonRef}
+          type="button"
+          className="left-pages-panel__item-icon left-pages-panel__item-icon--button"
+          draggable={false}
+          aria-label={`Change icon for ${page.name}`}
+          aria-haspopup="dialog"
+          aria-expanded={iconPickerOpen}
+          title="Change icon"
+          onClick={(event) => {
+            event.stopPropagation();
+            setIconPickerOpen((open) => !open);
+          }}
+          onDoubleClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
+          <PageIcon icon={page.icon} />
+        </button>
+      ) : (
+        <span className="left-pages-panel__item-icon" aria-hidden="true">
+          <PageIcon icon={page.icon} />
+        </span>
+      )}
+      {iconPickerOpen && canChangeIcon ? (
+        <PageIconPicker
+          anchorRef={iconButtonRef}
+          value={page.icon}
+          onPick={onChangeIcon}
+          onClose={() => setIconPickerOpen(false)}
+        />
+      ) : null}
       <span className="left-pages-panel__item-copy">
         {isEditing ? (
           <input
@@ -302,6 +343,7 @@ function PagesPanelContent({
   onSplitPage,
   onCloseSplit,
   onDeletePage = null,
+  onSetPageIcon = null,
   title = "Pages",
   extraActions = null,
 }) {
@@ -321,7 +363,7 @@ function PagesPanelContent({
                   className="left-pages-panel__icon-button"
                   onClick={onCreatePage}
                   aria-label="Create page"
-                  title="Create page"
+                  title={collapsed ? undefined : "Create page"}
                 >
                   <IconAdd />
                 </AppButton>
@@ -339,7 +381,7 @@ function PagesPanelContent({
                   className="left-pages-panel__icon-button"
                   onClick={onToggleCollapsed}
                   aria-label={collapsed ? "Expand pages panel" : "Collapse pages panel"}
-                  title={collapsed ? "Expand pages panel" : "Collapse pages panel"}
+                  title={collapsed ? undefined : "Collapse pages panel"}
                 >
                   <IconSidebarToggle collapsed={collapsed} />
                 </AppButton>
@@ -379,6 +421,7 @@ function PagesPanelContent({
                 onSplitPage={() => onSplitPage(page.id)}
                 onCloseSplit={onCloseSplit}
                 onDelete={canDelete ? () => onDeletePage(page) : null}
+                onChangeIcon={onSetPageIcon ? (icon) => onSetPageIcon(page.id, icon) : null}
               />
             ))}
           </nav>
@@ -411,6 +454,7 @@ export default function LeftPagesPanel({ isNarrowDesktop = false }) {
     deleteCanvasPage,
     reorderCanvasPages,
     renameCanvasPage,
+    setCanvasPageIcon,
     setActiveCanvasPage,
   } = useAppContext();
   const { rightPane, openPageSplitFor, closeSplit } = useSplitView();
@@ -420,10 +464,15 @@ export default function LeftPagesPanel({ isNarrowDesktop = false }) {
   const workspacePages = workspace?.pages;
   // Tile count too: deleting a page that has tiles asks first.
   const pageListKey = (workspacePages ?? [])
-    .map((page) => `${page.id}\u0000${page.name}\u0000${page.cards?.length ?? 0}`)
+    .map((page) => `${page.id}\u0000${page.name}\u0000${page.icon ?? ""}\u0000${page.cards?.length ?? 0}`)
     .join("\u0001");
   const pages = useMemo(
-    () => (workspacePages ?? []).map((page) => ({ id: page.id, name: page.name, tileCount: page.cards?.length ?? 0 })),
+    () => (workspacePages ?? []).map((page) => ({
+      id: page.id,
+      name: page.name,
+      icon: page.icon ?? null,
+      tileCount: page.cards?.length ?? 0,
+    })),
     [pageListKey], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
@@ -435,6 +484,7 @@ export default function LeftPagesPanel({ isNarrowDesktop = false }) {
       createCanvasPage={createCanvasPage}
       reorderCanvasPages={reorderCanvasPages}
       renameCanvasPage={renameCanvasPage}
+      setCanvasPageIcon={setCanvasPageIcon}
       setActiveCanvasPage={setActiveCanvasPage}
       deleteCanvasPage={deleteCanvasPage}
       splitPageId={splitPageId}
@@ -453,13 +503,14 @@ export function SplitPanePagesPanel({
   onSelectPage,
   createCanvasPage = null,
   renameCanvasPage,
+  setCanvasPageIcon = null,
   reorderCanvasPages,
   title = "Pages",
   onClose,
 }) {
-  const pageListKey = (workspacePages ?? []).map((page) => `${page.id}\u0000${page.name}`).join("\u0001");
+  const pageListKey = (workspacePages ?? []).map((page) => `${page.id}\u0000${page.name}\u0000${page.icon ?? ""}`).join("\u0001");
   const pages = useMemo(
-    () => (workspacePages ?? []).map((page) => ({ id: page.id, name: page.name })),
+    () => (workspacePages ?? []).map((page) => ({ id: page.id, name: page.name, icon: page.icon ?? null })),
     [pageListKey], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const extraActions = useMemo(() => (
@@ -483,6 +534,7 @@ export function SplitPanePagesPanel({
       createCanvasPage={createCanvasPage}
       reorderCanvasPages={reorderCanvasPages}
       renameCanvasPage={renameCanvasPage}
+      setCanvasPageIcon={setCanvasPageIcon}
       setActiveCanvasPage={onSelectPage}
       title={title}
       extraActions={extraActions}
@@ -499,6 +551,7 @@ const LeftPagesPanelBody = memo(function LeftPagesPanelBody({
   createCanvasPage,
   reorderCanvasPages,
   renameCanvasPage,
+  setCanvasPageIcon = null,
   setActiveCanvasPage,
   deleteCanvasPage = null,
   splitPageId,
@@ -797,6 +850,7 @@ const LeftPagesPanelBody = memo(function LeftPagesPanelBody({
                 onSplitPage={onSplitPage}
                 onCloseSplit={onCloseSplit}
                 onDeletePage={onDeletePage}
+                onSetPageIcon={setCanvasPageIcon}
               />
             </AppSheetContent>
           </AppSheet>
@@ -829,6 +883,7 @@ const LeftPagesPanelBody = memo(function LeftPagesPanelBody({
           onSplitPage={onSplitPage}
           onCloseSplit={onCloseSplit}
           onDeletePage={onDeletePage}
+          onSetPageIcon={setCanvasPageIcon}
           title={title}
           extraActions={extraActions}
         />

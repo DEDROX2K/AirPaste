@@ -15,6 +15,7 @@ const workspaceActionHandlers = Object.freeze({
     workspaceService.getStarredItems(folderPath),
   "airpaste:createCanvas": (folderPath, name, targetFolderPath) =>
     workspaceService.createCanvas(folderPath, name, targetFolderPath),
+  "airpaste:ensureHomeBoard": (folderPath) => workspaceService.ensureHomeBoard(folderPath),
   "airpaste:createMarkdownFile": (folderPath, name, content, targetFolderPath) =>
     workspaceService.createMarkdownFile(folderPath, name, content, targetFolderPath),
   "airpaste:createFolder": (folderPath, name, targetFolderPath) =>

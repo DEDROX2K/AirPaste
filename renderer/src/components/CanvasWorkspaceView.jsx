@@ -59,6 +59,9 @@ import {
 } from "../tiles/link/notedLink";
 import TILE_TYPES from "../tiles/tileTypes";
 import { copyTileImageToClipboard, tileHasCopyableImage } from "../lib/copyTileImage";
+import PageIconPicker from "./PageIconPicker";
+import { rackFoldersTogether } from "../lib/homeBoard";
+import { setCardColor, useCardColors } from "../lib/cardColors";
 import {
   CANVAS_TEXT_FORMAT_PLAIN,
   CANVAS_TEXT_VARIANT_STICKY,
@@ -125,6 +128,13 @@ const TILE_MOUNT_BATCH = 18;
 // How long after appearing a tile keeps its pop / fade-up class (a little
 // longer than the animation, so a re-render mid-animation doesn't cut it).
 const TILE_APPEAR_MS = 1000;
+
+// Home's board (pane.homeBoard, see home/HomeBoard.jsx): a folder's icon and
+// colour, rack style, and deleting a rack. Racks are made by dropping one
+// folder on another, not from the menu; a canvas folder can't be deleted
+// from here (Home puts one back for every canvas file).
+const HOME_BOARD_CANVAS_ACTIONS = new Set(["snapping", "magnet-snapping"]);
+const HOME_BOARD_TILE_ACTIONS = new Set(["folder-icon", "rack-style", "delete"]);
 
 // Link-style tiles whose picture can be copied with "Copy image".
 const COPYABLE_IMAGE_TILE_TYPES = new Set([
@@ -1395,6 +1405,7 @@ export default function CanvasWorkspaceView() {
   const canvas = useCanvasSystem({
     viewport: workspace.viewport,
     onViewportChange: setViewport,
+    scrollOnly: Boolean(pane.homeBoard),
   });
   const cameraIsMoving = canvas.isPanning || canvas.isZooming;
   const drawingTool = useDrawingTool({
@@ -1645,11 +1656,32 @@ export default function CanvasWorkspaceView() {
     };
   }, [commitWorkspaceChange, commitWorkspaceChangeForPath, findDropPane, paneId, setDropTargetPane]);
 
+  // Home's board: dropping a folder on another folder puts the two on a new
+  // rack (in place of merging them into a group, which the canvas does).
+  const interactionCommands = useMemo(() => {
+    if (!pane.homeBoard) return commands;
+    return {
+      ...commands,
+      mergeTiles: (dragTileId, targetTileId) => {
+        const page = getWorkspaceActivePage(paneWorkspaceRef.current);
+        const result = rackFoldersTogether(page.cards, dragTileId, targetTileId);
+        if (!result) return null;
+        commitWorkspaceChange((current) => ({
+          ...current,
+          pages: current.pages.map((candidate) => (
+            candidate.id === page.id ? { ...candidate, cards: result.cards } : candidate
+          )),
+        }));
+        return result.rackId;
+      },
+    };
+  }, [commands, commitWorkspaceChange, pane.homeBoard]);
+
   const interactions = useCanvasInteractionSystem({
     cards: workspace.cards,
     groups: workspace.groups,
     canvas,
-    commands,
+    commands: interactionCommands,
     interactionMode: drawingTool.activeTool,
     resetKey: folderPath,
     snapSettings,
@@ -2701,7 +2733,8 @@ export default function CanvasWorkspaceView() {
   // pasted or scrolled into view later mount straight away.
   const [isTileLoadPhase, setIsTileLoadPhase] = useState(true);
   const [mountedTileIds, setMountedTileIds] = useState(() => new Set());
-  const isProgressiveTileMount = isTileLoadPhase && activeRenderTiles.length > TILE_MOUNT_BATCH;
+  // Not on Home's board: its folders render straight away, no stand-ins.
+  const isProgressiveTileMount = isTileLoadPhase && !pane.homeBoard && activeRenderTiles.length > TILE_MOUNT_BATCH;
   useEffect(() => {
     if (!isTileLoadPhase) {
       return undefined;
@@ -3798,6 +3831,23 @@ export default function CanvasWorkspaceView() {
     }
   }, [activeContextTile, canCopyPreviewCodexReport, isCodeContextTile, isCounterContextTile, isDeadlineContextTile, isProgressContextTile, isTextBoxContextTile, log, toast]);
 
+  const isHomeBoard = Boolean(pane.homeBoard);
+  // Home's board: right-click a canvas folder > Folder icon opens the icon
+  // grid beside that folder; a pick is saved on the folder tile.
+  const [folderIconTileId, setFolderIconTileId] = useState(null);
+  const folderIconAnchorRef = useRef(null);
+  const handleOpenFolderIcon = useCallback(() => {
+    const tileId = activeContextTile?.id;
+    if (!tileId) return false;
+    const container = canvas.containerRef.current;
+    const wrapper = container?.querySelector(`[data-tether-tile="${CSS.escape(tileId)}"]`);
+    folderIconAnchorRef.current = wrapper?.querySelector(".ap-fo__box") ?? wrapper ?? container ?? null;
+    setFolderIconTileId(tileId);
+    interactions.closeContextMenu();
+    return true;
+  }, [activeContextTile?.id, canvas.containerRef, interactions]);
+  const folderIconTile = folderIconTileId ? tileById[folderIconTileId] ?? null : null;
+  const cardColors = useCardColors();
   const contextMenuActions = useMemo(() => buildRadialMenuActions({
     menu: radialMenu,
     snapEnabled: snapSettings.enabled,
@@ -3823,6 +3873,9 @@ export default function CanvasWorkspaceView() {
     tetherCount: contextMenuSelectionCount,
     showUntether: radialMenu?.kind === "tile" && isActiveContextTileTethered,
     showRackStyle: Boolean(contextRack),
+    showFolderIcon: radialMenu?.kind === "tile"
+      && activeContextTile?.type === TILE_TYPES.CANVAS_FOLDER
+      && contextMenuSelectionCount <= 1,
     stackState: radialMenu?.kind !== "tile"
       ? null
       : activeContextTile?.stack?.id
@@ -3850,6 +3903,7 @@ export default function CanvasWorkspaceView() {
       onCreateFolder: handleRadialFolder,
       onCreateRack: handleRadialRack,
       onOpenRackStyle: handleOpenRackStyle,
+      onOpenFolderIcon: handleOpenFolderIcon,
       onCreateLink: handleRadialLink,
       onCreateText: handleRadialText,
       onCreateChecklist: handleRadialCreateChecklist,
@@ -3872,6 +3926,7 @@ export default function CanvasWorkspaceView() {
     handleRadialLink,
     handleRadialRack,
     handleOpenRackStyle,
+    handleOpenFolderIcon,
     contextRack,
     handleRadialText,
     handleRadialCreateChecklist,
@@ -3910,6 +3965,14 @@ export default function CanvasWorkspaceView() {
     contextMenuSelectionCount,
     isActiveContextTileTethered,
   ]);
+  const homeBoardContextMenuActions = useMemo(() => {
+    if (!isHomeBoard) return contextMenuActions;
+    const allowed = radialMenu?.kind === "canvas" ? HOME_BOARD_CANVAS_ACTIONS : HOME_BOARD_TILE_ACTIONS;
+    const onlyRacks = (radialMenu?.selectionIds ?? []).every((id) => tileById[id]?.type === TILE_TYPES.RACK);
+    return contextMenuActions.filter((action) => (
+      action && allowed.has(action.id) && (action.id !== "delete" || onlyRacks)
+    ));
+  }, [contextMenuActions, isHomeBoard, radialMenu, tileById]);
 
   // ── Grid View short-circuit ─────────────────────────────────────────────
   if (isGridMode) {
@@ -4040,10 +4103,10 @@ export default function CanvasWorkspaceView() {
         data-airpaste-canvas-capture-root
         className={`canvas canvas--tool-${canvasToolMode}${isTetherToolActive ? " canvas--tether-tool" : ""}${interactions.marqueeBox ? " canvas--selecting" : ""}${dropImport.isDropTarget ? " canvas--drop-target" : ""}${isNudging ? " canvas--instant-move" : ""}`}
         tabIndex={-1}
-        onDragEnter={dropImport.handleDragEnter}
-        onDragOver={dropImport.handleDragOver}
-        onDragLeave={dropImport.handleDragLeave}
-        onDrop={(event) => { void dropImport.handleDrop(event); }}
+        onDragEnter={isHomeBoard ? undefined : dropImport.handleDragEnter}
+        onDragOver={isHomeBoard ? undefined : dropImport.handleDragOver}
+        onDragLeave={isHomeBoard ? undefined : dropImport.handleDragLeave}
+        onDrop={isHomeBoard ? undefined : (event) => { void dropImport.handleDrop(event); }}
         onPointerDownCapture={(event) => {
           if (event.button === 1) {
             interactions.handleCanvasPointerDown(event);
@@ -4083,6 +4146,11 @@ export default function CanvasWorkspaceView() {
         onDoubleClick={(event) => {
           // Double-click empty canvas: quick text with its caret under the
           // pointer, ready to type (the same as a click with the text tool).
+          // Not on Home's board, which only holds canvas folders and racks.
+          if (isHomeBoard) {
+            return;
+          }
+
           const isCanvasBackground = event.target === event.currentTarget
             || event.target.classList?.contains("canvas__content")
             || event.target.classList?.contains("canvas__grid");
@@ -4257,9 +4325,19 @@ export default function CanvasWorkspaceView() {
         ) : null}
       </div>
 
+      {folderIconTile ? (
+        <PageIconPicker
+          anchorRef={folderIconAnchorRef}
+          value={folderIconTile.icon}
+          colorValue={cardColors[folderIconTile.canvasKey] ?? null}
+          onPickColor={(colorId) => setCardColor(folderIconTile.canvasKey, colorId)}
+          onPick={(icon) => updateExistingCard(folderIconTile.id, { icon })}
+          onClose={() => setFolderIconTileId(null)}
+        />
+      ) : null}
       <TileContextMenu
         menu={radialMenu}
-        actions={contextMenuActions}
+        actions={homeBoardContextMenuActions}
         onClose={interactions.closeContextMenu}
       />
       {stickerDragState ? (

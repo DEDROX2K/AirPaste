@@ -87,6 +87,7 @@ export const desktop = {
     saveWorkspace: (...args) => airpasteBridge.saveWorkspace?.(...args) ?? Promise.resolve(null),
     listFiles: (...args) => airpasteBridge.listFiles?.(...args) ?? Promise.resolve([]),
     createCanvas: (...args) => airpasteBridge.createCanvas?.(...args) ?? Promise.resolve(null),
+    ensureHomeBoard: (folderPath) => airpasteBridge.ensureHomeBoard?.(folderPath) ?? Promise.resolve(null),
     createFolder: (...args) => airpasteBridge.createFolder?.(...args) ?? Promise.resolve(null),
     getHomeData: (...args) => airpasteBridge.getHomeData?.(...args) ?? Promise.resolve(null),
     getRecentItems: (...args) => airpasteBridge.getRecentItems?.(...args) ?? Promise.resolve([]),

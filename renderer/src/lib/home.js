@@ -84,7 +84,7 @@ export function formatDateTime(value) {
 
 export function normalizeHomePreferences(uiState) {
   return {
-    viewMode: VALID_HOME_VIEW_MODES.has(uiState?.homeView) ? uiState.homeView : "grid",
+    viewMode: VALID_HOME_VIEW_MODES.has(uiState?.homeView) ? uiState.homeView : "files",
     sortBy: VALID_SORT_OPTIONS.has(uiState?.sortBy) ? uiState.sortBy : "updatedAt",
     filter: VALID_FILTER_OPTIONS.has(uiState?.filter) ? uiState.filter : "all",
   };

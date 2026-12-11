@@ -1,0 +1,137 @@
+/* Canvas-folder tile (Home's board): the Files-view folder object
+   (home/CanvasFolderArt.jsx, HomeFiles.css) as a canvas tile. The folder
+   fills the tile's width, its name sits under it inside the tile. */
+
+.card--canvas-folder {
+  --ap-fo-spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+
+/* The folder isn't a rectangle: no box shadows from the shared tile states;
+   the folder casts its own soft shadow when lifted (selected / dragged). */
+.card--canvas-folder::before,
+.card--canvas-folder::after {
+  display: none;
+}
+
+.ap-fo.ap-fo--board {
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  animation: none;
+  cursor: var(--ap-cursor-grab, grab);
+  user-select: none;
+}
+
+.card--dragging .ap-fo--board {
+  cursor: var(--ap-cursor-grabbing, grabbing);
+}
+
+.ap-fo--board .ap-fo__box {
+  flex: none;
+  transition: filter 200ms ease, transform 350ms var(--ap-fo-spring);
+}
+
+.card--canvas-folder:is(.card--selected, .card--dragging) .ap-fo__box {
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.18));
+}
+
+.ap-fo--board .ap-fo__tag {
+  position: static;
+  width: 100%;
+  margin-top: calc(14px / var(--canvas-zoom, 1));
+}
+
+/* The board is shown scaled down to fit its columns: the name keeps its
+   normal on-screen size. */
+.ap-fo--board .ap-fo__name {
+  font-size: calc(15px / var(--canvas-zoom, 1));
+}
+
+.ap-fo--board .ap-fo__star {
+  width: calc(12px / var(--canvas-zoom, 1));
+  height: calc(12px / var(--canvas-zoom, 1));
+}
+
+/* Dropping a folder on this one makes a rack of the two: it swells a touch
+   to show it'll take it. */
+.card--canvas-folder.card--merge-target .ap-fo__box {
+  transform: scale(1.05);
+}
+
+/* A colour mark (right-click > Folder icon & colour): the opaque version of
+   the Files view tint, since the front has no blur here. */
+.card--canvas-folder .ap-fo[data-card-color] .ap-kf .ap-kf__front {
+  background: radial-gradient(
+    70% 70% at 50% 56%,
+    color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 0%,
+    color-mix(in srgb, var(--ap-card-mark) 60%, #fff) 55%,
+    color-mix(in srgb, var(--ap-card-mark) 40%, #fff) 100%
+  );
+}
+
+/* The folder's icon (card.icon): large and faint, pressed into the upper
+   left of the frosted front, so it takes the folder's own colour. Placed in
+   the front's 404 x 262 drawing; when the folder opens on hover the front's
+   top edge drops, and the icon drops with it so it's never clipped. */
+.ap-fo__icon {
+  position: absolute;
+  left: 46px;
+  top: 80px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  color: rgba(0, 0, 0, 0.26);
+  pointer-events: none;
+  transition: transform 550ms var(--ap-fo-spring);
+}
+
+.ap-fo:hover .ap-fo__icon,
+.ap-fo:focus-within .ap-fo__icon,
+.rack-slot--hover .ap-fo__icon {
+  transform: translateY(62px);
+}
+
+.ap-fo__icon svg {
+  width: 76px;
+  height: 76px;
+}
+
+:root[data-theme="dark"] .ap-fo__icon {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* No backdrop blur on the folder's front here: a backdrop-filter inside a
+   canvas tile makes the whole window repaint (and flash) as the board moves.
+   The front is the opaque frosted grey of lite graphics instead, so the
+   tiles inside show only where they poke out above it. */
+.card--canvas-folder .ap-kf__front {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: radial-gradient(70% 70% at 50% 56%, #cacace 0%, #d6d6d9 55%, #e8e8ea 100%);
+}
+
+/* ─── A folder on a rack ───
+   No slot frame, dark backing or caption: just the folder standing on the
+   shelf. Hovering it opens it like any folder (the rack-slot--hover hooks
+   in CanvasFolderArt / HomeFiles.css), with no lift or lean. */
+.rack-slot--folder .rack-slot__frame {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.rack-slot--folder .rack-slot__media {
+  overflow: visible;
+  background: transparent;
+  border-radius: 0;
+}
+
+.rack-slot--folder .rack-slot__cap {
+  display: none;
+}
+
+.rack-slot--folder .ap-fo--board .ap-fo__tag {
+  display: none;
+}

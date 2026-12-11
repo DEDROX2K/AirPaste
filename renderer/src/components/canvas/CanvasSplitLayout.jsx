@@ -35,6 +35,7 @@ function FilePanePages({ onClose }) {
     setActiveCanvasPage,
     createCanvasPage,
     renameCanvasPage,
+    setCanvasPageIcon,
     reorderCanvasPages,
   } = useAppContext();
   return (
@@ -44,6 +45,7 @@ function FilePanePages({ onClose }) {
       onSelectPage={setActiveCanvasPage}
       createCanvasPage={createCanvasPage}
       renameCanvasPage={renameCanvasPage}
+      setCanvasPageIcon={setCanvasPageIcon}
       reorderCanvasPages={reorderCanvasPages}
       title={currentEditor.name || "Pages"}
       onClose={onClose}
@@ -67,7 +69,7 @@ function PaneLoading() {
 // remounts it (its pan, selection and LOD state carry on). The right pane
 // shows another page of this file, or another file (a linked pair).
 export default function CanvasSplitLayout({ CanvasView }) {
-  const { currentEditor, workspace, renameCanvasPage, reorderCanvasPages } = useAppContext();
+  const { currentEditor, workspace, renameCanvasPage, setCanvasPageIcon, reorderCanvasPages } = useAppContext();
   const workspaceRef = useRef(workspace);
   workspaceRef.current = workspace;
   const { tabs } = useTabs();
@@ -287,6 +289,7 @@ export default function CanvasSplitLayout({ CanvasView }) {
                     activePageId={rightPane.pageId ?? workspace.activePageId}
                     onSelectPage={handleRightPageSelect}
                     renameCanvasPage={renameCanvasPage}
+                    setCanvasPageIcon={setCanvasPageIcon}
                     reorderCanvasPages={reorderCanvasPages}
                     onClose={closeSplit}
                   />

@@ -67,7 +67,7 @@ import HomeCanvasPeek from "./home/HomeCanvasPeek";
 import { loadPeekEntries } from "../systems/home/homeTiles";
 import { getCanvasThumbnailVersion, useCanvasThumbnailRevision } from "../lib/canvasThumbnail";
 import HomeGroupCard, { GroupNameInput } from "./home/HomeGroupCard";
-import HomeFilesView from "./home/HomeFilesView";
+import HomeBoard from "./home/HomeBoard";
 import { useHomeCardDrag } from "./home/useHomeCardDrag";
 import {
   addToGroup,
@@ -91,11 +91,13 @@ const PEEK_DELAY_MS = 3000;
 
 const HOME_SIDEBAR_COLLAPSED_STORAGE_KEY = "airpaste.homeSidebarCollapsed";
 
+// Files is the default. "grid" is what a workspace that never picked a view
+// has saved, so it opens in Files too; Cards and List are explicit picks.
 function getResolvedHomeViewMode(uiState) {
   const mode = normalizeHomePreferences(uiState).viewMode;
   if (mode === "list") return "list";
-  if (mode === "files") return "files";
-  return "cards";
+  if (mode === "cards" || mode === "sheets") return "cards";
+  return "files";
 }
 
 function typeLabel(type) {
@@ -1555,6 +1557,24 @@ export default function HomeShell() {
                 <button
                   type="button"
                   role="tab"
+                  aria-label="Files view"
+                  title="Files view"
+                  aria-selected={isFilesView}
+                  aria-pressed={isFilesView}
+                  className={`ap-home-view-toggle__btn${isFilesView ? " is-active" : ""}`}
+                  onClick={() => {
+                    const nextPreferences = { ...homePreferences, viewMode: "files" };
+                    setHomeViewMode("files");
+                    setHomePreferences(nextPreferences);
+                    persistHomeContext(navigation, nextPreferences, 0, {}, "files");
+                  }}
+                >
+                  <Folder size={15} aria-hidden="true" />
+                  <span>Files</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-label="List view"
                   title="List view"
                   aria-selected={browserViewMode === "list"}
@@ -1587,24 +1607,6 @@ export default function HomeShell() {
                 >
                   <Grid2X2 size={15} aria-hidden="true" />
                   <span>Cards</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-label="Files view"
-                  title="Files view"
-                  aria-selected={isFilesView}
-                  aria-pressed={isFilesView}
-                  className={`ap-home-view-toggle__btn${isFilesView ? " is-active" : ""}`}
-                  onClick={() => {
-                    const nextPreferences = { ...homePreferences, viewMode: "files" };
-                    setHomeViewMode("files");
-                    setHomePreferences(nextPreferences);
-                    persistHomeContext(navigation, nextPreferences, 0, {}, "files");
-                  }}
-                >
-                  <Folder size={15} aria-hidden="true" />
-                  <span>Files</span>
                 </button>
               </div>
               <AppButton
@@ -1665,19 +1667,14 @@ export default function HomeShell() {
                 </div>
               )}
               {isFilesView ? (
-                <HomeFilesView
+                // A canvas of folders: every canvas file, moved around and
+                // put on racks like tiles (HomeBoard). Shows all canvases,
+                // whatever the search or section.
+                <HomeBoard
                   folderPath={folderPath}
-                  canvases={canvasItems}
+                  canvases={allCanvasItems}
                   layout={homeLayout}
-                  grouping={groupingActive}
-                  starredGroups={starredGroups}
                   onOpenCanvas={(entry) => void handleOpenEntry(entry)}
-                  onRename={(entry) => setTextDialog({ type: "rename", value: entry.name, target: entry })}
-                  onDelete={(entry) => setConfirmDialog({ target: entry })}
-                  onToggleStar={(entry) => void toggleItemStarred(entry.filePath, !entry.starred)}
-                  onRenameGroup={(group) => setTextDialog({ type: "rename-group", value: group.name, target: group })}
-                  onToggleGroupStar={(groupId) => updateHomeLayout(toggleGroupStar(homeLayout, groupId))}
-                  onUngroup={(keys, groupId) => updateHomeLayout(ungroup(homeLayout, keys, groupId))}
                 />
               ) : isCardsView ? (
                 <HomeCardsView

@@ -28,6 +28,7 @@ import {
 } from "../../tiles/rack/layout";
 import { Spring, isRackReducedMotion, takeRackDockHint } from "../../tiles/rack/rackMotion";
 import TileShell from "./TileShell";
+import TILE_TYPES from "../../tiles/tileTypes";
 import "./RackTile.css";
 
 // The rack: shelves with tiles standing on them in frames, captioned with
@@ -208,7 +209,9 @@ const RackSlot = memo(function RackSlot({
   return (
     <div
       ref={(node) => registerSlot(tile.id, node)}
-      className="rack-slot"
+      // A canvas folder (Home's board) stands bare on the shelf: no frame,
+      // and hovering opens it instead of lifting it (CanvasFolderTile.css).
+      className={`rack-slot${tile.type === TILE_TYPES.CANVAS_FOLDER ? " rack-slot--folder" : ""}`}
       role="button"
       tabIndex={0}
       aria-label={`${caption}. Drag to take it off the rack.`}
@@ -934,7 +937,9 @@ function RackTile({
       return;
     }
 
-    motion.hov.set(isOver ? 1 : 0);
+    // A folder doesn't lift on hover; it opens (the class drives that).
+    const isFolder = motion.el?.classList.contains("rack-slot--folder");
+    motion.hov.set(isOver && !isFolder ? 1 : 0);
     motion.el?.classList.toggle("rack-slot--hover", isOver);
     kick();
   }, [kick]);

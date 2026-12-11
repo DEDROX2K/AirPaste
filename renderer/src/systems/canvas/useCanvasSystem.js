@@ -57,7 +57,12 @@ export function isMouseWheelEvent(event) {
   return legacy >= 120 && legacy % 120 === 0;
 }
 
-export function useCanvasSystem({ viewport, onViewportChange }) {
+// scrollOnly (Home's board): every wheel, pinch or Ctrl+wheel scrolls up and
+// down at the board's own zoom; no zooming, no sideways pan, never above
+// the top.
+export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false }) {
+  const scrollOnlyRef = useRef(scrollOnly);
+  scrollOnlyRef.current = scrollOnly;
   const [containerElement, setContainerElement] = useState(null);
   const [gridElement, setGridElement] = useState(null);
   const [contentElement, setContentElement] = useState(null);
@@ -511,7 +516,7 @@ export function useCanvasSystem({ viewport, onViewportChange }) {
   }, [containerElement, setViewportImmediate]);
 
   const beginCanvasPan = useCallback((event) => {
-    if (event.button !== 0 && event.button !== 1) {
+    if (scrollOnlyRef.current || (event.button !== 0 && event.button !== 1)) {
       return false;
     }
 
@@ -541,6 +546,26 @@ export function useCanvasSystem({ viewport, onViewportChange }) {
 
       const vp = viewportRef.current;
       const rect = getClientRect(container);
+
+      if (scrollOnlyRef.current) {
+        const dy = normalizeWheelZoomDelta(
+          Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX,
+          event.deltaMode,
+          rect?.height ?? 800,
+        );
+        const nextViewport = { x: 0, y: Math.min(0, vp.y - dy), zoom: vp.zoom };
+        stopZoomAnimation();
+        applyRenderedViewport(nextViewport);
+        scheduleViewportCommit(nextViewport, { immediate: false });
+        if (wheelPanSettleTimeoutRef.current) {
+          window.clearTimeout(wheelPanSettleTimeoutRef.current);
+        }
+        wheelPanSettleTimeoutRef.current = window.setTimeout(() => {
+          wheelPanSettleTimeoutRef.current = 0;
+          commitPendingViewport();
+        }, VIEWPORT_COMMIT_DELAY_MS);
+        return;
+      }
 
       // Zoom around the pointer on: a mouse wheel (no modifier needed), a
       // trackpad pinch (reported as a wheel event with ctrlKey set), or

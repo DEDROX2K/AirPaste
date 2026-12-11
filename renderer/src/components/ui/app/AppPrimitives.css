@@ -264,3 +264,24 @@
 .ap-ui-button.ap-ui-button--purple:active:not(:disabled) {
   transform: scale(0.97) !important;
 }
+
+/* Tooltips (AppTooltipContent): a solid dark pill with white text, readable
+   over any canvas. */
+.ap-tooltip {
+  padding: 5px 9px;
+  border-radius: var(--ap-radius-xs, 8px);
+  background: #1f1f1d;
+  color: #ffffff;
+  font-family: var(--ap-font-body, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .ap-tooltip {
+  background: #f2f2f2;
+  color: #1f1f1d;
+}

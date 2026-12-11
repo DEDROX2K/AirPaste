@@ -274,3 +274,24 @@ describe("json-canvas multi-page round trip (regression: a second page used to b
     },
   );
 });
+
+describe("page icons", () => {
+  it("keeps every page's icon through a save and reload, the active page included", () => {
+    const document = {
+      id: "page-a",
+      name: "Board",
+      version: 17,
+      activePageId: "page-a",
+      pages: [
+        { id: "page-a", name: "Fonts", icon: "palette", viewport: { x: 0, y: 0, zoom: 1 }, tiles: [] },
+        { id: "page-b", name: "Books", icon: "book", viewport: { x: 0, y: 0, zoom: 1 }, tiles: [] },
+        { id: "page-c", name: "Misc", viewport: { x: 0, y: 0, zoom: 1 }, tiles: [] },
+      ],
+    };
+
+    const parsed = parseJsonCanvasDocument(serializeJsonCanvasDocument(document), "fallback");
+    const iconById = Object.fromEntries(parsed.pages.map((page) => [page.id, page.icon ?? null]));
+
+    expect(iconById).toEqual({ "page-a": "palette", "page-b": "book", "page-c": null });
+  });
+});

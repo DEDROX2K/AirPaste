@@ -50,7 +50,7 @@ const EXPECTED_HANDLE_CHANNELS = [
   // main/ipc/workspace.js
   "airpaste:loadWorkspace", "airpaste:createWorkspace", "airpaste:saveWorkspace",
   "airpaste:listFiles", "airpaste:getHomeData", "airpaste:getRecentItems", "airpaste:getStarredItems",
-  "airpaste:createCanvas", "airpaste:createMarkdownFile", "airpaste:createFolder",
+  "airpaste:createCanvas", "airpaste:ensureHomeBoard", "airpaste:createMarkdownFile", "airpaste:createFolder",
   "airpaste:renameFile", "airpaste:renameEntry", "airpaste:deleteFile", "airpaste:deleteEntry",
   "airpaste:markItemStarred", "airpaste:recordRecentItem", "airpaste:getItemForFilePath",
   "airpaste:loadUiState", "airpaste:readMarkdownFile", "airpaste:saveUiState", "airpaste:writeMarkdownFile",

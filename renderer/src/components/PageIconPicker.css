@@ -1,0 +1,140 @@
+/* Page icon picker (PageIconPicker.jsx): a small grid of icons beside the
+   pages panel. Pops out from the page's icon. */
+
+.page-icon-picker {
+  position: fixed;
+  z-index: 2000;
+  display: grid;
+  grid-template-columns: repeat(8, 34px);
+  gap: 2px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: var(--ap-radius-md, 18px);
+  background: var(--ap-surface-overlay, rgba(255, 255, 255, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.06),
+    0 18px 40px -14px rgba(0, 0, 0, 0.28);
+  -webkit-app-region: no-drag;
+  transform-origin: 0 12px;
+  animation: page-icon-picker-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes page-icon-picker-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+/* The app-wide button rules (SimpleUi.css, !important) would square these
+   off and repaint them, hence the specificity and !important. */
+.page-icon-picker .page-icon-picker__option {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: var(--ap-radius-xs, 8px) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ap-text-secondary, #6b6b68) !important;
+  cursor: var(--ap-cursor-pointer, pointer);
+  transition: background-color 120ms ease, color 120ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.page-icon-picker .page-icon-picker__option:hover,
+.page-icon-picker .page-icon-picker__option:focus-visible {
+  background: rgba(0, 0, 0, 0.06) !important;
+  color: var(--ap-text-primary, #1f1f1d) !important;
+  outline: none !important;
+}
+
+.page-icon-picker .page-icon-picker__option:active {
+  transform: scale(0.9) !important;
+}
+
+.page-icon-picker .page-icon-picker__option.is-selected {
+  background: #1f1f1d !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .page-icon-picker {
+  background: rgba(40, 40, 42, 0.97);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 18px 40px -14px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="dark"] .page-icon-picker .page-icon-picker__option.is-selected {
+  background: #f2f2f2 !important;
+  color: #1f1f1d !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-icon-picker {
+    animation: none;
+  }
+}
+
+/* The page's icon in the row, when it can be changed: a small button. */
+.left-pages-panel .left-pages-panel__item-icon--button {
+  display: inline-grid !important;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -4px 0 -4px -4px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: var(--ap-cursor-pointer, pointer);
+}
+
+.left-pages-panel .left-pages-panel__item-icon--button:hover:not(:disabled),
+.left-pages-panel .left-pages-panel__item-icon--button[aria-expanded="true"] {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+
+.left-pages-panel .left-pages-panel__item-icon--button:focus-visible {
+  outline: 2px solid rgba(0, 0, 0, 0.5) !important;
+  outline-offset: 0 !important;
+}
+
+/* Colour swatches (a canvas folder's colour mark), a row above the icons. */
+.page-icon-picker__colors {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.page-icon-picker .page-icon-picker__color {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--swatch, transparent) !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12) !important;
+  cursor: var(--ap-cursor-pointer, pointer);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.page-icon-picker .page-icon-picker__color:hover {
+  transform: scale(1.15) !important;
+}
+
+.page-icon-picker .page-icon-picker__color.is-selected {
+  box-shadow: 0 0 0 2px var(--ap-surface-overlay, #fff), 0 0 0 4px #1f1f1d !important;
+}
+
+/* "No colour": a white dot with a diagonal stroke. */
+.page-icon-picker .page-icon-picker__color--none {
+  background: linear-gradient(135deg, transparent 45%, #ff4d5e 45%, #ff4d5e 55%, transparent 55%), #fff !important;
+}

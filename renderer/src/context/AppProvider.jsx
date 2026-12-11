@@ -188,6 +188,7 @@ function areWorkspacePagesEqual(a = [], b = []) {
     if (
       leftPage?.id !== rightPage?.id
       || leftPage?.name !== rightPage?.name
+      || (leftPage?.icon ?? null) !== (rightPage?.icon ?? null)
       || !areObjectsEqual(leftPage?.viewport, rightPage?.viewport)
       || !areObjectsEqual(leftPage?.view, rightPage?.view)
       || !areDrawingsEqual(leftPage?.drawings, rightPage?.drawings)
@@ -445,6 +446,9 @@ export function AppProvider({ children }) {
   const fileScopeRef = useRef(null);
   const auxSaveTimeoutsRef = useRef({});
   const [auxCanvasPaths, setAuxCanvasPathsState] = useState([]);
+  // Home's board canvas (.airpaste/home-board.canvas), while Home shows it:
+  // autosaved like the canvases in a split pane or floating view.
+  const [homeBoardPath, setHomeBoardPath] = useState(null);
   const canvasClipboardRef = useRef(null);
   // The on-disk updatedAt this session last synced its in-memory copy of a
   // canvas with -- from loadCanvas, or from that canvas's own previous
@@ -1787,6 +1791,16 @@ export function AppProvider({ children }) {
       current.length === next.length && current.every((path, index) => path === next[index]) ? current : next
     ));
   }, []);
+  // Edits a loaded canvas that isn't the active tab without an undo step:
+  // Home's board adding / removing folders as canvases come and go.
+  const updateCanvasWorkspaceForPath = useCallback((targetPath, updater) => {
+    if (!targetPath) {
+      return;
+    }
+
+    updateWorkspaceState(updater, { targetPath });
+  }, [updateWorkspaceState]);
+
   const commitWorkspaceChangeForPath = useCallback((targetPath, nextWorkspace) => {
     if (!targetPath) {
       return;
@@ -2081,6 +2095,24 @@ export function AppProvider({ children }) {
     }));
   }, [updateWorkspaceState]);
 
+  // Sets a page's icon in the pages panel (a key from lib/pageIcons.js);
+  // null puts back the default.
+  const setCanvasPageIcon = useCallback((pageId, icon) => {
+    if (!pageId) {
+      return;
+    }
+
+    const nextIcon = typeof icon === "string" && icon.trim() ? icon.trim() : null;
+    updateWorkspaceState((current) => ({
+      ...current,
+      pages: current.pages.map((page) => (
+        page.id === pageId && (page.icon ?? null) !== nextIcon
+          ? { ...page, icon: nextIcon }
+          : page
+      )),
+    }));
+  }, [updateWorkspaceState]);
+
   // Undoable like any other edit (history snapshots the whole workspace).
   const deleteCanvasPage = useCallback((pageId) => {
     commitWorkspaceChange((current) => removeWorkspacePage(current, pageId));
@@ -2252,15 +2284,19 @@ export function AppProvider({ children }) {
 
   // Canvases open in a split pane or floating view (not the active tab) get
   // the same autosave, each with its own timer.
+  const autosaveAuxPaths = useMemo(
+    () => (homeBoardPath && !auxCanvasPaths.includes(homeBoardPath) ? [...auxCanvasPaths, homeBoardPath] : auxCanvasPaths),
+    [auxCanvasPaths, homeBoardPath],
+  );
   const auxCanvasPresents = useMemo(
-    () => auxCanvasPaths.map((path) => workspacesByPath[path]?.present ?? null),
-    [auxCanvasPaths, workspacesByPath],
+    () => autosaveAuxPaths.map((path) => workspacesByPath[path]?.present ?? null),
+    [autosaveAuxPaths, workspacesByPath],
   );
   useEffect(() => {
     if (!folderPath) return undefined;
     const activeCanvasPath = activeCanvasPathRef.current;
     const timeouts = auxSaveTimeoutsRef.current;
-    auxCanvasPaths.forEach((path) => {
+    autosaveAuxPaths.forEach((path) => {
       if (!path || path === activeCanvasPath || !workspacesRef.current[path]) return;
       runCanvasAutosaveCheck(path, {
         clear: () => clearTimeout(timeouts[path]),
@@ -2268,10 +2304,10 @@ export function AppProvider({ children }) {
       });
     });
     return () => {
-      auxCanvasPaths.forEach((path) => clearTimeout(timeouts[path]));
+      autosaveAuxPaths.forEach((path) => clearTimeout(timeouts[path]));
     };
     // auxCanvasPresents stands in for "one of those canvases changed".
-  }, [auxCanvasPaths, auxCanvasPresents, canvasInteractionVersion, folderPath, runCanvasAutosaveCheck]);
+  }, [autosaveAuxPaths, auxCanvasPresents, canvasInteractionVersion, folderPath, runCanvasAutosaveCheck]);
 
   // Leaving the window (another app, the OS) saves at once instead of
   // waiting out the debounce. A drag or pan that the blur cuts short commits
@@ -2290,6 +2326,8 @@ export function AppProvider({ children }) {
     runInCanvasScope,
     ensureCanvasLoaded,
     setAuxCanvasPaths,
+    setHomeBoardPath,
+    updateCanvasWorkspaceForPath,
     canvasWorkspaces: workspacesByPath,
     activeDome,
     booting,
@@ -2321,6 +2359,7 @@ export function AppProvider({ children }) {
     deleteCanvasPage,
     reorderCanvasPages,
     renameCanvasPage,
+    setCanvasPageIcon,
     createNewWorkspace,
     currentEditor,
     canRedo: workspaceHistory.future.length > 0,
@@ -2403,6 +2442,7 @@ export function AppProvider({ children }) {
     deleteCanvasPage,
     reorderCanvasPages,
     renameCanvasPage,
+    setCanvasPageIcon,
     createNewWorkspace,
     currentEditor,
     workspaceHistory.future.length,
@@ -2438,6 +2478,8 @@ export function AppProvider({ children }) {
     runInCanvasScope,
     ensureCanvasLoaded,
     setAuxCanvasPaths,
+    setHomeBoardPath,
+    updateCanvasWorkspaceForPath,
     workspacesByPath,
     saveHomeUiState,
     revealDome,

@@ -1,5 +1,6 @@
 import AmazonProductTile from "../components/tiles/AmazonProductTile";
 import ArticleLinkTile from "../components/tiles/ArticleLinkTile";
+import CanvasFolderTile from "../components/tiles/CanvasFolderTile";
 import CanvasTextTile from "../components/tiles/CanvasTextTile";
 import CalendarTile from "../components/tiles/CalendarTile";
 import ChecklistTile from "../components/tiles/ChecklistTile";
@@ -180,6 +181,12 @@ const tileRegistry = {
     displayName: "Paper Note Tile",
     status: "stable",
     Component: PaperNoteTile,
+  },
+  [TILE_TYPES.CANVAS_FOLDER]: {
+    type: TILE_TYPES.CANVAS_FOLDER,
+    displayName: "Canvas Folder Tile",
+    status: "stable",
+    Component: CanvasFolderTile,
   },
   [TILE_TYPES.NODE_GROUP]: {
     type: TILE_TYPES.NODE_GROUP,

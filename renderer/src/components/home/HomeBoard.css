@@ -1,0 +1,34 @@
+/* Home's Files view board (HomeBoard.jsx): the board canvas fills the rest
+   of Home's main column, rounded like a canvas card. */
+.ap-home-board {
+  position: relative;
+  display: flex;
+  height: max(460px, calc(100vh - 210px));
+  margin-top: 12px;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* It reads as part of Home, not a canvas: Home's own background, no dot
+   grid, no minimap, nothing drawn behind the folders. */
+.ap-home-board :is(.canvas-stage, .canvas, #canvas-board, .canvas__background-plane) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.ap-home-board :is(.canvas__grid, .canvas-minimap) {
+  display: none !important;
+}
+
+.ap-home-board > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ap-home-board__state {
+  display: grid;
+  place-items: center;
+  color: var(--ap-text-tertiary, #8a8a8a);
+  font-size: 13px;
+}

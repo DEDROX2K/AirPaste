@@ -79,7 +79,7 @@ const DEFAULT_WORKSPACE = Object.freeze({
 
 const DEFAULT_UI_STATE = Object.freeze({
   version: 3,
-  homeView: "grid",
+  homeView: "files",
   sortBy: "updatedAt",
   filter: "all",
   selectedSection: "home",
@@ -209,6 +209,7 @@ function normalizePagePayload(page, fallbackIndex = 0) {
   return {
     id: firstString(safePage.id, `page-${fallbackIndex + 1}`),
     name: firstString(safePage.name, `Page ${fallbackIndex + 1}`),
+    icon: typeof safePage.icon === "string" && safePage.icon.trim() ? safePage.icon.trim() : null,
     viewport: normalizeViewportPayload(safePage.viewport),
     tiles: Array.isArray(safePage.tiles)
       ? safePage.tiles
@@ -447,7 +448,7 @@ function normalizeUiState(uiState) {
     ...safe,
     version: DEFAULT_UI_STATE.version,
     selectedSection: ["home", "recents", "starred"].includes(safe.selectedSection) ? safe.selectedSection : "home",
-    homeView: ["grid", "list", "sheets", "cards", "files"].includes(safe.homeView) ? safe.homeView : "grid",
+    homeView: ["grid", "list", "sheets", "cards", "files"].includes(safe.homeView) ? safe.homeView : "files",
     sortBy: ["updatedAt", "name", "type"].includes(safe.sortBy) ? safe.sortBy : "updatedAt",
     filter: ["all", "canvases", "assets", "starred"].includes(safe.filter) ? safe.filter : "all",
     currentFolderPath: normalizeFolder(safe.currentFolderPath),
@@ -1210,6 +1211,37 @@ async function createCanvas(folderPath, name, targetFolderPath = "") {
   return loadCanvas(filePath);
 }
 
+// Home's Files view is a canvas of its own: one folder tile per canvas in
+// the workspace, which can be moved and put on racks like any tile. It lives
+// in the internal folder (never listed as a canvas), created empty the first
+// time. Returns its absolute path.
+const HOME_BOARD_FILE = "home-board.canvas";
+
+async function ensureHomeBoard(folderPath) {
+  const root = await ensureWorkspaceScaffold(folderPath);
+  const abs = path.join(root, INTERNAL_DIR, HOME_BOARD_FILE);
+  ensureInside(root, abs);
+
+  if (!(await exists(abs))) {
+    const boardId = randomUUID();
+    await atomicWriteJson(root, abs, serializeJsonCanvasDocument({
+      version: DEFAULT_WORKSPACE.version,
+      id: boardId,
+      name: "Home",
+      activePageId: DEFAULT_WORKSPACE.activePageId,
+      pages: DEFAULT_WORKSPACE.pages,
+      airpaste: null,
+    }, {
+      id: boardId,
+      fallbackName: "Home",
+      createdAt: nowIso(),
+      updatedAt: nowIso(),
+    }));
+  }
+
+  return abs;
+}
+
 async function renameFile(root, filePath, nextName) {
   const absRoot = await ensureWorkspaceScaffold(root);
   const rel = toWorkspaceRel(absRoot, filePath);
@@ -1908,6 +1940,7 @@ module.exports = {
   atomicWriteJson,
   atomicWriteText,
   createCanvas,
+  ensureHomeBoard,
   createMarkdownFile,
   createDome,
   createFolder,

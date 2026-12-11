@@ -21,6 +21,7 @@ const TILE_ACTION_ORDER = [
   "copy-preview-diagnostics",
   "copy-codex-report",
   "rack-style",
+  "folder-icon",
   "stack",
   "unmerge",
   "tether",
@@ -66,6 +67,8 @@ export function buildRadialMenuActions({
   stackState = null,
   // A single rack right-clicked: offers Rack style.
   showRackStyle = false,
+  // A canvas folder on Home's board right-clicked: offers Folder icon.
+  showFolderIcon = false,
   handlers,
 }) {
   const selectionCount = menu?.selectionIds?.length ?? 0;
@@ -375,6 +378,19 @@ export function buildRadialMenuActions({
         kind: "action",
         activeLabel: "G",
         onTrigger: handlers.onStack,
+      };
+    }
+
+    if (id === "folder-icon") {
+      if (!showFolderIcon) {
+        return null;
+      }
+
+      return {
+        id,
+        label: "Icon & colour",
+        kind: "action",
+        onTrigger: handlers.onOpenFolderIcon,
       };
     }
 

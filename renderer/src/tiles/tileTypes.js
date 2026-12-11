@@ -18,6 +18,8 @@ export const TILE_TYPES = Object.freeze({
   WEATHER: "weather",
   TEXT_BOX: "text-box",
   RACK: "rack",
+  // Home's Files view: one per canvas file in the workspace (HomeBoard).
+  CANVAS_FOLDER: "canvas-folder",
   MERGE_NOTE: "merge-note",
   NODE_GROUP: "node-group",
   GAME: "game",

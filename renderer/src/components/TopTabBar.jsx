@@ -118,22 +118,12 @@ function TitleBarControls({ isMac, onRequestClose }) {
   return null;
 }
 
-// Top-left: Home, Curved view (in a canvas) and Theme, as one set of
-// matching chips -- same size, fill, icon size, hover and press. Home on the
-// Home screen opens the splash; in a file it goes back to Home. The curved
-// chip is a switch: dark with a white globe while on, for the page in the
-// active canvas pane. Theme opens the theme picker under it.
-function TitlebarCluster({ isHomeActive, isCanvasActive = false, onHome }) {
-  // The page in the active canvas pane (the side last clicked in split
-  // screen) -- published by that canvas view.
-  const curveTarget = useActiveCurveTarget();
-  const isCurved = useCurvedView(curveTarget);
-  const themeAnchorRef = useRef(null);
-  const [themeOpen, setThemeOpen] = useState(false);
-  const closeTheme = useCallback(() => setThemeOpen(false), []);
-
+// Top-left: the Home chip on its own, in the same column as the collapsed
+// pages rail below it. Home on the Home screen opens the splash; in a file
+// it goes back to Home.
+function TitlebarCluster({ isHomeActive, onHome }) {
   return (
-    <div className="titlebar-cluster" role="toolbar" aria-label="Home and view">
+    <div className="titlebar-cluster" role="toolbar" aria-label="Home">
       <button
         type="button"
         className={`titlebar-chip${isHomeActive ? " is-current" : ""}`}
@@ -150,6 +140,24 @@ function TitlebarCluster({ isHomeActive, isCanvasActive = false, onHome }) {
       >
         <Home size={16} aria-hidden="true" />
       </button>
+    </div>
+  );
+}
+
+// Right end of the bar, before the window buttons: Curved view (a switch,
+// for the page in the active canvas pane; canvas only) and Theme (opens the
+// theme picker under it). Same chip build as Home.
+function TitlebarViewControls({ isCanvasActive = false }) {
+  // The page in the active canvas pane (the side last clicked in split
+  // screen) -- published by that canvas view.
+  const curveTarget = useActiveCurveTarget();
+  const isCurved = useCurvedView(curveTarget);
+  const themeAnchorRef = useRef(null);
+  const [themeOpen, setThemeOpen] = useState(false);
+  const closeTheme = useCallback(() => setThemeOpen(false), []);
+
+  return (
+    <div className="titlebar-cluster titlebar-cluster--view" role="toolbar" aria-label="View">
       {isCanvasActive ? (
         <button
           type="button"
@@ -1228,7 +1236,6 @@ export function TopTabBar({ usesCustomTitlebar, onRequestClose }) {
         {isMac && <TitleBarControls isMac={true} onRequestClose={onRequestClose} />}
         <TitlebarCluster
           isHomeActive={activeTabId === "home"}
-          isCanvasActive={currentEditor?.kind === "canvas"}
           onHome={() => void showHome()}
         />
       </div>
@@ -1312,6 +1319,7 @@ export function TopTabBar({ usesCustomTitlebar, onRequestClose }) {
       <div className="titlebar-right">
         {SHOW_TITLEBAR_EYE ? <TitlebarEye currentEditorKind={currentEditor?.kind ?? "home"} /> : null}
         <div id="titlebar-right-slot" />
+        <TitlebarViewControls isCanvasActive={currentEditor?.kind === "canvas"} />
       </div>
 
       <CanvasHistoryDialog

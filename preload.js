@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld("airpaste", {
   getStarredItems: (folderPath) => ipcRenderer.invoke("airpaste:getStarredItems", folderPath),
   createCanvas: (folderPath, name, targetFolderPath) =>
     ipcRenderer.invoke("airpaste:createCanvas", folderPath, name, targetFolderPath),
+  ensureHomeBoard: (folderPath) => ipcRenderer.invoke("airpaste:ensureHomeBoard", folderPath),
   createFolder: (folderPath, name, targetFolderPath) =>
     ipcRenderer.invoke("airpaste:createFolder", folderPath, name, targetFolderPath),
   loadCanvas: (filePath, options = null) =>

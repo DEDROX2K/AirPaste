@@ -471,6 +471,14 @@ function parseJsonCanvasDocument(raw, fallbackName = "Canvas") {
   const airpaste = isObject(raw?.airpaste) ? cloneStructuredValue(raw.airpaste) : {};
   const pageId = firstString(airpaste.pageId, raw?.id, "page-1");
   const pageName = firstString(airpaste.pageName, raw?.name, "Page 1");
+  // The active page's icon: its own field, or (files saved before it
+  // existed there) its entry in the pages stash.
+  const stashedActive = Array.isArray(airpaste.pages)
+    ? airpaste.pages.find((page) => isObject(page) && page.id === pageId)
+    : null;
+  const pageIcon = typeof airpaste.pageIcon === "string" && airpaste.pageIcon
+    ? airpaste.pageIcon
+    : (typeof stashedActive?.icon === "string" && stashedActive.icon ? stashedActive.icon : null);
   const viewport = normalizeViewport(airpaste.viewport);
   const drawings = normalizeDrawings(airpaste.drawings);
   const view = airpaste.view === null || isObject(airpaste.view) ? (cloneStructuredValue(airpaste.view) ?? null) : null;
@@ -479,6 +487,7 @@ function parseJsonCanvasDocument(raw, fallbackName = "Canvas") {
   const boardAirpaste = cloneStructuredValue(airpaste) ?? {};
   delete boardAirpaste.pageId;
   delete boardAirpaste.pageName;
+  delete boardAirpaste.pageIcon;
   delete boardAirpaste.viewport;
   delete boardAirpaste.drawings;
   delete boardAirpaste.tethers;
@@ -495,6 +504,7 @@ function parseJsonCanvasDocument(raw, fallbackName = "Canvas") {
   const activePage = {
     id: pageId,
     name: pageName,
+    icon: pageIcon,
     viewport,
     tiles,
     drawings,
@@ -557,6 +567,7 @@ function serializeJsonCanvasDocument(workspaceDocument, options = {}) {
       workspaceVersion: Number.isFinite(workspaceDocument?.version) ? workspaceDocument.version : 10,
       pageId: firstString(activePage?.id, "page-1"),
       pageName: firstString(activePage?.name, "Page 1"),
+      pageIcon: typeof activePage?.icon === "string" && activePage.icon ? activePage.icon : null,
       viewport: normalizeViewport(activePage?.viewport),
       drawings: normalizeDrawings(activePage?.drawings),
       // Tethers (pairwise tile links) have no JSON Canvas equivalent that
