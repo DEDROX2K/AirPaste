@@ -57,17 +57,47 @@
   backdrop-filter: blur(16px);
 }
 
-/* A canvas (file) is light grey; a folder keeps the brown kraft. */
-.ap-kf--file .ap-kf__back {
-  background:#858585;
+/* A canvas (file) has no grey of its own: it's mixed from the page
+   background, so it follows the app theme (lib/appTheme.js). The back is the
+   page shaded a little toward the text colour (darker on a light page,
+   lighter in dark mode); the front is frosted glass:
+   the back's colour, a blurred copy of the tiles inside (.ap-kf__frost), and
+   a veil of the page colour over them. No backdrop-filter: inside a canvas
+   tile that repaints the whole window as the board moves. */
+.ap-kf--file {
+  --kf-page: var(--ap-bg-page, #f5f5f7);
+  --kf-back: color-mix(in srgb, var(--kf-page) 87%, var(--ap-text-primary, #000));
+  --kf-veil: color-mix(in srgb, var(--kf-page) 52%, transparent);
 }
 
-.ap-kf--file .ap-kf__front {
-  background: radial-gradient(70% 70% at 50% 56%, rgba(196, 196, 200, 0.8) 0%, rgba(210, 210, 213, 0.78) 55%, rgba(232, 232, 234, 0.84) 100%);
-}
-
+.ap-kf--file .ap-kf__back,
+.ap-kf--file .ap-kf__front,
 :root[data-graphics="lite"] .ap-kf--file .ap-kf__front {
-  background: radial-gradient(70% 70% at 50% 56%, #cacace 0%, #d6d6d9 55%, #e8e8ea 100%);
+  background: var(--kf-back);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* The tiles seen through the front: the same heap as .ap-kf__in (it moves
+   with it on hover), blurred, under the veil. */
+.ap-kf__frost {
+  position: absolute;
+  inset: 0;
+  filter: blur(9px) saturate(1.2);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ap-kf__veil {
+  position: absolute;
+  inset: 0;
+  background: var(--kf-veil);
+  pointer-events: none;
+}
+
+/* Lite graphics: no blur, a thicker veil. */
+:root[data-graphics="lite"] .ap-kf__frost {
+  display: none;
 }
 
 .ap-kf__in {
@@ -281,32 +311,15 @@
   }
 }
 
-/* Colour marks (right-click a folder; lib/cardColors.js): the folder itself
-   takes the colour, a deeper back panel behind a frosted front. Comes last
-   so it also wins over the plain grey canvas folder and lite graphics. */
-.ap-fo[data-card-color] .ap-kf .ap-kf__back {
-  background: radial-gradient(
-    60% 62% at 52% 58%,
-    color-mix(in srgb, var(--ap-card-mark) 78%, #000) 0%,
-    color-mix(in srgb, var(--ap-card-mark) 88%, #000) 45%,
-    color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 100%
-  );
+/* Colour marks (right-click a folder; lib/cardColors.js): the folder takes
+   the colour, a deeper back panel behind a frosted front of the same colour.
+   Comes last so it wins over the plain theme-grey folder. */
+.ap-fo[data-card-color] .ap-kf {
+  --kf-back: color-mix(in srgb, var(--ap-card-mark) 82%, #000);
+  --kf-veil: color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 55%, #fff) 62%, transparent);
 }
 
+.ap-fo[data-card-color] .ap-kf .ap-kf__back,
 .ap-fo[data-card-color] .ap-kf .ap-kf__front {
-  background: radial-gradient(
-    70% 70% at 50% 56%,
-    color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 80%, transparent) 0%,
-    color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 60%, #fff) 78%, transparent) 55%,
-    color-mix(in srgb, color-mix(in srgb, var(--ap-card-mark) 40%, #fff) 84%, transparent) 100%
-  );
-}
-
-:root[data-graphics="lite"] .ap-fo[data-card-color] .ap-kf .ap-kf__front {
-  background: radial-gradient(
-    70% 70% at 50% 56%,
-    color-mix(in srgb, var(--ap-card-mark) 72%, #fff) 0%,
-    color-mix(in srgb, var(--ap-card-mark) 60%, #fff) 55%,
-    color-mix(in srgb, var(--ap-card-mark) 40%, #fff) 100%
-  );
+  background: var(--kf-back);
 }

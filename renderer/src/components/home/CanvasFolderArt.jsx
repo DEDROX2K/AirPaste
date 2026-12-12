@@ -77,7 +77,8 @@ function seededRandom(seed) {
 // read from the canvas file the first time the folder scrolls into view
 // (loadCanvasTileEntries caches by path + last edit). They lie in a messy,
 // overlapping heap, each at its own angle; a few poke out over the front when
-// closed, and on hover the whole heap rises out a little larger.
+// closed and the rest fill the folder, seen through its frosted front. On
+// hover the whole heap rises out a little larger.
 const MAX_FOLDER_TILES = 14;
 // The tiles' area inside the 404 x 262 folder drawing (.ap-kf__tiles), px.
 const TILE_AREA_W = 299;
@@ -96,7 +97,8 @@ function layoutFolderTiles(count, seed) {
     // Centre point: spread across the folder but crowding the middle.
     const cx = 50 + bell() * (count <= 2 ? 30 : 76);
     const left = Math.max(-4, Math.min(104 - widthPct, cx - widthPct / 2));
-    const top = 4 + Math.abs(bell()) * 44 + (i >= peeking ? 8 : 0);
+    // Peeking tiles sit high; the rest lie lower, behind the front.
+    const top = i < peeking ? 4 + Math.abs(bell()) * 30 : 26 + Math.abs(bell()) * 50;
     const rot = bell() * 56;
     const shown = i < peeking;
     return {
@@ -109,8 +111,8 @@ function layoutFolderTiles(count, seed) {
         // Out of the folder: most of the tile clears the front on hover.
         "--rise": `${(-(48 + r() * 46)).toFixed(1)}%`,
         "--nx": `${(bell() * 14).toFixed(1)}%`,
-        "--s0": shown ? 1 : 0.6,
-        "--o0": shown ? 1 : 0,
+        "--s0": shown ? 1 : 0.94,
+        "--o0": 1,
         "--d": `${shown ? Math.round(r() * 40) : 50 + Math.round((i - peeking) * 22)}ms`,
         // Shuffled stacking: the heap overlaps in no particular order, but
         // the peeking ones stay above the rest.
@@ -213,7 +215,17 @@ export function KraftFolder({ open = false, variant = "folder", children, label 
       <div className={`ap-kf${open ? " ap-kf--open" : ""}${variant === "file" ? " ap-kf--file" : ""}`}>
         <div className="ap-kf__back" />
         <div className="ap-kf__in">{children}</div>
-        <div className="ap-kf__front">{label}</div>
+        <div className="ap-kf__front">
+          {variant === "file" ? (
+            <>
+              {/* Frosted glass without backdrop-filter: the tiles again,
+                  blurred, under a veil (HomeFiles.css). */}
+              <div className="ap-kf__frost" aria-hidden="true">{children}</div>
+              <div className="ap-kf__veil" />
+            </>
+          ) : null}
+          {label}
+        </div>
       </div>
       <svg className="ap-fo__dash" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true">
         <path style={{ "--k": 0 }} d="M262 2l14-12" />
