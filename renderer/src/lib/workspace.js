@@ -736,6 +736,8 @@ function normalizeWorkspacePage(page, fallbackIndex = 0) {
     // The page's icon in the pages panel (a key from pageIcons.js); null =
     // the default canvas icon.
     icon: typeof page?.icon === "string" && page.icon.trim() ? page.icon.trim() : null,
+    // Its colour mark (a CARD_COLORS id, lib/cardColors.js); null = none.
+    color: typeof page?.color === "string" && page.color.trim() ? page.color.trim() : null,
     viewport: normalizeWorkspaceViewport(page?.viewport),
     view: normalizeWorkspaceView(page?.view),
     cards,

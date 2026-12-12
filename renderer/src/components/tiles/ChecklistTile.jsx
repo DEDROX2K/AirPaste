@@ -1,6 +1,7 @@
-import { memo, useEffect, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
+import { moveItem, useDragReorder } from "../../hooks/useDragReorder";
 import { CHECKLIST_CARD_SIZE, makeChecklistItem } from "../../tiles/checklist/model";
 import TileShell from "./TileShell";
 import "./ChecklistTile.css";
@@ -25,7 +26,7 @@ function focusAtEnd(field) {
   field.setSelectionRange(field.value.length, field.value.length);
 }
 
-// Date, time and title are single-line: Enter commits instead of breaking.
+// The title is single-line: Enter commits instead of breaking.
 function blurOnEnter(event) {
   if (event.key === "Enter") {
     event.preventDefault();
@@ -84,12 +85,59 @@ function ChecklistTile({
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
+  // An empty title collapses so the tasks move up; it comes back while it
+  // is being edited (a double-click on the tile opens it).
+  const hasTitle = typeof card.title === "string" && card.title.length > 0;
+  const [isTitleOpen, setIsTitleOpen] = useState(false);
+  const focusTitleRef = useRef(false);
+  const showTitle = hasTitle || isTitleOpen;
+
   const surfaceGesture = useTileGesture({
     card,
-    onDoubleActivate: () => focusAtEnd(titleInputRef.current),
+    onDoubleActivate: () => {
+      if (titleInputRef.current) {
+        focusAtEnd(titleInputRef.current);
+        return;
+      }
+
+      focusTitleRef.current = true;
+      setIsTitleOpen(true);
+    },
     onDragStart: onBeginDrag,
     onPressStart,
   });
+
+  useLayoutEffect(() => {
+    if (isTitleOpen && focusTitleRef.current) {
+      focusTitleRef.current = false;
+      focusAtEnd(titleInputRef.current);
+    }
+  }, [isTitleOpen]);
+
+  // Pressing the tile itself (not one of its fields) selects the tile, so it
+  // must end any text editing in it: the gesture preventDefaults the press,
+  // which would otherwise leave the caret in a field, and Delete would then
+  // erase text instead of deleting the tile.
+  const handleSurfacePointerDown = (event) => {
+    const target = event.target;
+    const isField = target instanceof HTMLElement && Boolean(target.closest("input, textarea, button"));
+
+    if (event.button === 0 && !isField) {
+      const active = document.activeElement;
+
+      if (active instanceof HTMLElement && surfaceRef.current?.contains(active)) {
+        active.blur();
+      }
+
+      const selection = window.getSelection?.();
+
+      if (selection && !selection.isCollapsed && surfaceRef.current?.contains(selection.anchorNode)) {
+        selection.removeAllRanges();
+      }
+    }
+
+    surfaceGesture.onPointerDown?.(event);
+  };
 
   useLayoutEffect(() => {
     const pendingFocus = pendingFocusRef.current;
@@ -164,6 +212,15 @@ function ChecklistTile({
   const removeItem = (itemId) => {
     updateItems(itemsRef.current.filter((item) => item.id !== itemId));
   };
+
+  // Drag a task's text up or down to move it.
+  const listRef = useRef(null);
+  useDragReorder(listRef, {
+    rowSelector: ".checklist-tile__task",
+    handleSelector: ".checklist-tile__task-text",
+    enabled: !isStaticPreview,
+    onReorder: (from, to) => updateItems(moveItem(itemsRef.current, from, to)),
+  });
 
   const appendItems = (texts) => {
     updateItems([...itemsRef.current, ...texts.map((text) => makeChecklistItem({ text }))]);
@@ -262,52 +319,38 @@ function ChecklistTile({
         className="checklist-tile"
         aria-label={card.title || "Checklist"}
         {...surfaceGesture}
+        onPointerDown={handleSurfacePointerDown}
       >
         <header className="checklist-tile__header">
           <div className="checklist-tile__header-row">
+            {/* When the checklist was made: shown, never edited. */}
             <div className="checklist-tile__meta">
-              <input
-                className="checklist-tile__date"
-                type="text"
-                value={card.dateLabel ?? ""}
-                placeholder="Date"
-                aria-label="Date"
-                spellCheck={false}
-                onPointerDown={stopInteractivePointer}
-                onChange={(event) => updateCard({ dateLabel: event.target.value })}
-                onKeyDown={blurOnEnter}
-              />
-              <input
-                className="checklist-tile__time"
-                type="text"
-                value={card.timeLabel ?? ""}
-                placeholder="Time"
-                aria-label="Time"
-                spellCheck={false}
-                onPointerDown={stopInteractivePointer}
-                onChange={(event) => updateCard({ timeLabel: event.target.value })}
-                onKeyDown={blurOnEnter}
-              />
+              {card.dateLabel ? <span className="checklist-tile__date">{card.dateLabel}</span> : null}
+              {card.timeLabel ? <span className="checklist-tile__time">{card.timeLabel}</span> : null}
             </div>
             <GripIcon />
           </div>
         </header>
 
         <section className="checklist-tile__body">
-          <textarea
-            ref={titleInputRef}
-            className="checklist-tile__title"
-            rows={1}
-            value={card.title ?? ""}
-            placeholder="Untitled"
-            aria-label="Checklist title"
-            onPointerDown={stopInteractivePointer}
-            onChange={(event) => updateCard({ title: event.target.value })}
-            onKeyDown={blurOnEnter}
-            onPaste={pasteAsSingleLine}
-          />
+          {showTitle ? (
+            <textarea
+              ref={titleInputRef}
+              className="checklist-tile__title"
+              rows={1}
+              value={card.title ?? ""}
+              placeholder="Untitled"
+              aria-label="Checklist title"
+              onPointerDown={stopInteractivePointer}
+              onChange={(event) => updateCard({ title: event.target.value })}
+              onKeyDown={blurOnEnter}
+              onPaste={pasteAsSingleLine}
+              onFocus={() => setIsTitleOpen(true)}
+              onBlur={() => setIsTitleOpen(false)}
+            />
+          ) : null}
 
-          <ul className="checklist-tile__list" aria-label="Tasks">
+          <ul ref={listRef} className="checklist-tile__list" aria-label="Tasks">
             {items.map((item) => (
               <li
                 key={item.id}

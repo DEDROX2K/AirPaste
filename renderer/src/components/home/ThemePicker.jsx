@@ -332,13 +332,21 @@ export function ThemePickerPopover({ anchorRef, open, onClose, placement = "righ
       const width = STAGE_W + 20;
       const height = STAGE_H + 20;
       // "below": hangs under the anchor, its left edge on the anchor's (the
-      // top bar's theme chip); "right": beside it, bottoms aligned.
-      const left = placement === "below"
-        ? Math.max(8, Math.min(window.innerWidth - width - 8, rect.left))
-        : Math.min(window.innerWidth - width - 8, rect.right + 12);
-      const top = placement === "below"
-        ? Math.min(window.innerHeight - height - 8, rect.bottom + 8)
-        : Math.max(8, Math.min(window.innerHeight - height - 8, rect.bottom - height));
+      // top bar's theme chip); "right": beside it, bottoms aligned; "left":
+      // beside it on the other side, tops aligned (the canvas's top-right
+      // button stack).
+      let left;
+      let top;
+      if (placement === "below") {
+        left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left));
+        top = Math.min(window.innerHeight - height - 8, rect.bottom + 8);
+      } else if (placement === "left") {
+        left = Math.max(8, rect.left - width - 10);
+        top = Math.max(8, Math.min(window.innerHeight - height - 8, rect.top));
+      } else {
+        left = Math.min(window.innerWidth - width - 8, rect.right + 12);
+        top = Math.max(8, Math.min(window.innerHeight - height - 8, rect.bottom - height));
+      }
       setPos({ left, top });
     };
     place();

@@ -1664,6 +1664,20 @@ export function useCanvasInteractionSystem({
     setFocusedTileId(null);
     suppressCanvasContextMenuRef.current = false;
 
+    // Pressing empty canvas ends text editing in a tile. The marquee below
+    // preventDefaults the press, which would otherwise leave the caret in
+    // the field: the field kept the keyboard, so Delete erased its text
+    // instead of deleting the selected tile.
+    const activeElement = document.activeElement;
+    if (
+      activeElement instanceof HTMLElement
+      && (activeElement.matches("input, textarea, select") || activeElement.isContentEditable)
+      && event.currentTarget instanceof Node
+      && event.currentTarget.contains(activeElement)
+    ) {
+      activeElement.blur();
+    }
+
     if (event.button === 2) {
       return;
     }

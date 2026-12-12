@@ -18,6 +18,7 @@ import {
 import { Canvas, Plus, Sidebar, SidebarClose, SidebarOpen, SplitColumns, Trash2, X } from "./ui/icons";
 import { useSplitView } from "../context/SplitViewContext";
 import { getPageIcon } from "../lib/pageIcons";
+import { CARD_COLORS } from "../lib/cardColors";
 import PageIconPicker from "./PageIconPicker";
 import "./LeftPagesPanel.css";
 
@@ -106,6 +107,14 @@ function IconAdd() {
 
 function IconCanvas() {
   return <Canvas size={16} aria-hidden="true" />;
+}
+
+const PAGE_COLOR_SWATCH = new Map(CARD_COLORS.map((color) => [color.id, color.swatch]));
+
+// The style that tints a page's icon with its colour mark, if it has one.
+function pageColorProps(page) {
+  const swatch = PAGE_COLOR_SWATCH.get(page.color);
+  return swatch ? { "data-page-color": page.color, style: { "--page-color": swatch } } : {};
 }
 
 // A page's icon: its own pick (lib/pageIcons.js) or the default canvas.
@@ -240,11 +249,12 @@ function PageListItem({
           ref={iconButtonRef}
           type="button"
           className="left-pages-panel__item-icon left-pages-panel__item-icon--button"
+          {...pageColorProps(page)}
           draggable={false}
-          aria-label={`Change icon for ${page.name}`}
+          aria-label={`Change icon and colour for ${page.name}`}
           aria-haspopup="dialog"
           aria-expanded={iconPickerOpen}
-          title="Change icon"
+          title="Change icon and colour"
           onClick={(event) => {
             event.stopPropagation();
             setIconPickerOpen((open) => !open);
@@ -255,7 +265,7 @@ function PageListItem({
           <PageIcon icon={page.icon} />
         </button>
       ) : (
-        <span className="left-pages-panel__item-icon" aria-hidden="true">
+        <span className="left-pages-panel__item-icon" aria-hidden="true" {...pageColorProps(page)}>
           <PageIcon icon={page.icon} />
         </span>
       )}
@@ -264,6 +274,8 @@ function PageListItem({
           anchorRef={iconButtonRef}
           value={page.icon}
           onPick={onChangeIcon}
+          colorValue={page.color ?? null}
+          onPickColor={(color) => onChangeIcon({ color })}
           onClose={() => setIconPickerOpen(false)}
         />
       ) : null}
@@ -464,13 +476,14 @@ export default function LeftPagesPanel({ isNarrowDesktop = false }) {
   const workspacePages = workspace?.pages;
   // Tile count too: deleting a page that has tiles asks first.
   const pageListKey = (workspacePages ?? [])
-    .map((page) => `${page.id}\u0000${page.name}\u0000${page.icon ?? ""}\u0000${page.cards?.length ?? 0}`)
+    .map((page) => `${page.id}\u0000${page.name}\u0000${page.icon ?? ""}\u0000${page.color ?? ""}\u0000${page.cards?.length ?? 0}`)
     .join("\u0001");
   const pages = useMemo(
     () => (workspacePages ?? []).map((page) => ({
       id: page.id,
       name: page.name,
       icon: page.icon ?? null,
+      color: page.color ?? null,
       tileCount: page.cards?.length ?? 0,
     })),
     [pageListKey], // eslint-disable-line react-hooks/exhaustive-deps
@@ -508,9 +521,9 @@ export function SplitPanePagesPanel({
   title = "Pages",
   onClose,
 }) {
-  const pageListKey = (workspacePages ?? []).map((page) => `${page.id}\u0000${page.name}\u0000${page.icon ?? ""}`).join("\u0001");
+  const pageListKey = (workspacePages ?? []).map((page) => `${page.id}\u0000${page.name}\u0000${page.icon ?? ""}\u0000${page.color ?? ""}`).join("\u0001");
   const pages = useMemo(
-    () => (workspacePages ?? []).map((page) => ({ id: page.id, name: page.name, icon: page.icon ?? null })),
+    () => (workspacePages ?? []).map((page) => ({ id: page.id, name: page.name, icon: page.icon ?? null, color: page.color ?? null })),
     [pageListKey], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const extraActions = useMemo(() => (

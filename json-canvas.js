@@ -479,6 +479,9 @@ function parseJsonCanvasDocument(raw, fallbackName = "Canvas") {
   const pageIcon = typeof airpaste.pageIcon === "string" && airpaste.pageIcon
     ? airpaste.pageIcon
     : (typeof stashedActive?.icon === "string" && stashedActive.icon ? stashedActive.icon : null);
+  const pageColor = typeof airpaste.pageColor === "string" && airpaste.pageColor
+    ? airpaste.pageColor
+    : (typeof stashedActive?.color === "string" && stashedActive.color ? stashedActive.color : null);
   const viewport = normalizeViewport(airpaste.viewport);
   const drawings = normalizeDrawings(airpaste.drawings);
   const view = airpaste.view === null || isObject(airpaste.view) ? (cloneStructuredValue(airpaste.view) ?? null) : null;
@@ -488,6 +491,7 @@ function parseJsonCanvasDocument(raw, fallbackName = "Canvas") {
   delete boardAirpaste.pageId;
   delete boardAirpaste.pageName;
   delete boardAirpaste.pageIcon;
+  delete boardAirpaste.pageColor;
   delete boardAirpaste.viewport;
   delete boardAirpaste.drawings;
   delete boardAirpaste.tethers;
@@ -505,6 +509,7 @@ function parseJsonCanvasDocument(raw, fallbackName = "Canvas") {
     id: pageId,
     name: pageName,
     icon: pageIcon,
+    color: pageColor,
     viewport,
     tiles,
     drawings,
@@ -568,6 +573,7 @@ function serializeJsonCanvasDocument(workspaceDocument, options = {}) {
       pageId: firstString(activePage?.id, "page-1"),
       pageName: firstString(activePage?.name, "Page 1"),
       pageIcon: typeof activePage?.icon === "string" && activePage.icon ? activePage.icon : null,
+      pageColor: typeof activePage?.color === "string" && activePage.color ? activePage.color : null,
       viewport: normalizeViewport(activePage?.viewport),
       drawings: normalizeDrawings(activePage?.drawings),
       // Tethers (pairwise tile links) have no JSON Canvas equivalent that

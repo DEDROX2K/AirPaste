@@ -210,6 +210,7 @@ function normalizePagePayload(page, fallbackIndex = 0) {
     id: firstString(safePage.id, `page-${fallbackIndex + 1}`),
     name: firstString(safePage.name, `Page ${fallbackIndex + 1}`),
     icon: typeof safePage.icon === "string" && safePage.icon.trim() ? safePage.icon.trim() : null,
+    color: typeof safePage.color === "string" && safePage.color.trim() ? safePage.color.trim() : null,
     viewport: normalizeViewportPayload(safePage.viewport),
     tiles: Array.isArray(safePage.tiles)
       ? safePage.tiles

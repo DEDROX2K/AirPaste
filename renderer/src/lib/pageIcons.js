@@ -59,12 +59,14 @@ import {
   Vault,
   Video,
 } from "../components/ui/icons";
+import { getCatalogIconComponent, isCatalogIconKey } from "./iconCatalog";
 
 // Icons a page can wear in the pages panel, and a canvas folder on Home's
 // board on its front, so a long list is easy to tell apart at a glance. The
 // key is what gets saved (page.icon, folder card.icon), so keys must never
 // be renamed; new ones can be added anywhere. A page with no
-// icon (or a key not listed here) shows the default canvas icon.
+// icon (or a key not listed here) shows the default canvas icon. Any icon
+// from the full catalogue (iconCatalog.js) is a "k:<name>" key.
 export const DEFAULT_PAGE_ICON = "canvas";
 
 export const PAGE_ICONS = [
@@ -132,5 +134,15 @@ export const PAGE_ICONS = [
 const ICON_BY_KEY = new globalThis.Map(PAGE_ICONS.map((entry) => [entry.key, entry]));
 
 export function getPageIcon(key) {
+  if (isCatalogIconKey(key)) {
+    return { key, label: key.slice(2).replace(/-/g, " "), Icon: getCatalogIconComponent(key) };
+  }
   return ICON_BY_KEY.get(key) ?? ICON_BY_KEY.get(DEFAULT_PAGE_ICON);
+}
+
+// The icon for a key, or null when it has none of its own (a folder shows
+// no icon then, rather than the default).
+export function findPageIcon(key) {
+  if (isCatalogIconKey(key)) return getCatalogIconComponent(key);
+  return ICON_BY_KEY.get(key)?.Icon ?? null;
 }

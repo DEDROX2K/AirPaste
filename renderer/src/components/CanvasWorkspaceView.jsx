@@ -4172,7 +4172,7 @@ export default function CanvasWorkspaceView() {
           }
         }}
         >
-          <CanvasMiniMap canvas={canvas} tiles={filteredTiles} hidden={isGridMode} />
+          <CanvasMiniMap canvas={canvas} tiles={filteredTiles} hidden={isGridMode} showTheme={!pane.isSecondary && !pane.compact && !isHomeBoard} />
           <>
             <div ref={canvas.gridRef} className="canvas__grid" />
             <DrawingCanvas

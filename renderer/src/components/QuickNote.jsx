@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAppContext } from "../context/useAppContext";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { moveItem, useDragReorder } from "../hooks/useDragReorder";
 import { desktop } from "../lib/desktop";
 import {
   QUICK_NOTE_MAX_ITEMS,
@@ -332,6 +333,15 @@ export default function QuickNote() {
     ...current,
     items: current.items.map((item) => (item.id === id ? { ...item, checked: !item.checked } : item)),
   })), [commit]);
+
+  // Drag a task's text up or down to move it. The list only exists while
+  // the panel is open, so the hook re-attaches when it opens.
+  useDragReorder(listRef, {
+    rowSelector: ".quick-note__row",
+    handleSelector: ".quick-note__input",
+    enabled: note.open && !isTooNarrow && loadedFor === folderPath,
+    onReorder: (from, to) => commit((current) => ({ ...current, items: moveItem(current.items, from, to) })),
+  });
 
   const deleteItem = useCallback((id) => commit((current) => ({
     ...current,

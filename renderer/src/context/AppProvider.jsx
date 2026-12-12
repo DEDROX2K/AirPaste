@@ -189,6 +189,7 @@ function areWorkspacePagesEqual(a = [], b = []) {
       leftPage?.id !== rightPage?.id
       || leftPage?.name !== rightPage?.name
       || (leftPage?.icon ?? null) !== (rightPage?.icon ?? null)
+      || (leftPage?.color ?? null) !== (rightPage?.color ?? null)
       || !areObjectsEqual(leftPage?.viewport, rightPage?.viewport)
       || !areObjectsEqual(leftPage?.view, rightPage?.view)
       || !areDrawingsEqual(leftPage?.drawings, rightPage?.drawings)
@@ -2097,17 +2098,23 @@ export function AppProvider({ children }) {
 
   // Sets a page's icon in the pages panel (a key from lib/pageIcons.js);
   // null puts back the default.
+  // A page's look in the pages panel: an icon key (string, or null for the
+  // default), or `{ color }` to set its colour mark (a CARD_COLORS id, or
+  // null for none). One setter for both, as both come from the one picker.
   const setCanvasPageIcon = useCallback((pageId, icon) => {
     if (!pageId) {
       return;
     }
 
-    const nextIcon = typeof icon === "string" && icon.trim() ? icon.trim() : null;
+    const isColorPatch = icon !== null && typeof icon === "object";
+    const field = isColorPatch ? "color" : "icon";
+    const rawValue = isColorPatch ? icon.color : icon;
+    const nextValue = typeof rawValue === "string" && rawValue.trim() ? rawValue.trim() : null;
     updateWorkspaceState((current) => ({
       ...current,
       pages: current.pages.map((page) => (
-        page.id === pageId && (page.icon ?? null) !== nextIcon
-          ? { ...page, icon: nextIcon }
+        page.id === pageId && (page[field] ?? null) !== nextValue
+          ? { ...page, [field]: nextValue }
           : page
       )),
     }));

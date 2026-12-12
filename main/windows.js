@@ -351,12 +351,20 @@ function moveWindowWithCursor(mainWindow) {
     }
     session.moved = true;
 
-    // Dragging a maximized window restores it under the cursor, keeping
-    // the cursor at the same fraction across the titlebar.
-    if (mainWindow.isMaximized()) {
+    // Dragging a full-screen or maximized window restores it under the
+    // cursor, keeping the cursor at the same fraction across the titlebar.
+    // A full-screen window ignores setBounds, so it has to leave full
+    // screen first (it may come back maximized, handled below).
+    const isFullScreen = mainWindow.isFullScreen();
+    if (isFullScreen || mainWindow.isMaximized()) {
       const maximizedBounds = mainWindow.getBounds();
       const ratio = (session.startCursor.x - maximizedBounds.x) / Math.max(1, maximizedBounds.width);
-      mainWindow.unmaximize();
+      if (isFullScreen) {
+        mainWindow.setFullScreen(false);
+      }
+      if (mainWindow.isMaximized()) {
+        mainWindow.unmaximize();
+      }
       const restored = mainWindow.getBounds();
       session.startBounds = {
         ...restored,

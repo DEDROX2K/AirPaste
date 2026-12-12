@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Map as MapIcon } from "./ui/icons";
+import { Map as MapIcon, Palette } from "./ui/icons";
+import { ThemePickerPopover } from "./home/ThemePicker";
 
 const MINIMAP_WIDTH = 180;
 const MINIMAP_HEIGHT = 120;
@@ -49,7 +50,33 @@ function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
 }
 
-export default function CanvasMiniMap({ canvas, tiles, hidden = false }) {
+// Theme, under the map button in the canvas's top-right stack (on Home it
+// stays in the title bar).
+function CanvasThemeButton() {
+  const anchorRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+
+  return (
+    <>
+      <button
+        ref={anchorRef}
+        type="button"
+        className={`canvas-minimap__toggle canvas-minimap__theme${open ? " is-active" : ""}`}
+        onClick={() => setOpen((current) => !current)}
+        title="Theme"
+        aria-label="Theme"
+        aria-expanded={open}
+        aria-haspopup="dialog"
+      >
+        <Palette size={16} aria-hidden="true" />
+      </button>
+      <ThemePickerPopover anchorRef={anchorRef} open={open} onClose={close} placement="left" />
+    </>
+  );
+}
+
+export default function CanvasMiniMap({ canvas, tiles, hidden = false, showTheme = false }) {
   const panelRef = useRef(null);
   const draggingRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -207,12 +234,15 @@ export default function CanvasMiniMap({ canvas, tiles, hidden = false }) {
     };
   }, [stopDragging]);
 
-  if (hidden || !mapState || tileRects.length === 0) {
+  const showMap = !hidden && Boolean(mapState) && tileRects.length > 0;
+
+  if (!showMap && !showTheme) {
     return null;
   }
 
   return (
-    <div className="canvas-minimap" aria-hidden="true">
+    <div className="canvas-minimap">
+      {showMap ? (
       <button
         type="button"
         className={`canvas-minimap__toggle${isOpen ? " is-active" : ""}`}
@@ -222,9 +252,12 @@ export default function CanvasMiniMap({ canvas, tiles, hidden = false }) {
       >
         <MapIcon size={16} aria-hidden="true" />
       </button>
-      {isOpen ? (
+      ) : null}
+      {showTheme ? <CanvasThemeButton /> : null}
+      {showMap && isOpen ? (
       <div
         ref={panelRef}
+        aria-hidden="true"
         className="canvas-minimap__panel"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

@@ -1,7 +1,7 @@
 /* Checklist tile: a white sheet (title, task list, add-input) with the
    yellow header band tucked in behind its top edge -- only a lip shows. On
-   hover (or while editing the date / time) the band slides up out from
-   behind the sheet to show its details. The band moves by transform, so the
+   hover, and while the tile is being dragged, the band slides up out from
+   behind the sheet to show its details (date and time, read-only). The band moves by transform, so the
    tile's measured height never changes on hover. Height is always auto -- the tile
    grows with its tasks and ChecklistTile writes the measured height back to
    card.height. Like PaperNoteTile, this deliberately does not use
@@ -25,10 +25,6 @@
   --checklist-box-checked: #2e2e2e;
   --checklist-divider: #e8e8e8;
   --checklist-caret: #e5a800;
-  /* Grey shadows, the same as every other tile (TilePolish.css tokens). */
-  --checklist-shadow: var(--ap-tile-shadow, 0 14px 32px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04));
-  --checklist-shadow-hover: var(--ap-tile-shadow-hover, 0 18px 42px rgba(0, 0, 0, 0.1), 0 5px 16px rgba(0, 0, 0, 0.055));
-  --checklist-shadow-selected: var(--ap-tile-shadow-selected, 0 10px 24px rgba(0, 0, 0, 0.08), 0 3px 8px rgba(0, 0, 0, 0.05));
 
   position: relative;
   box-sizing: border-box;
@@ -38,10 +34,13 @@
   caret-color: var(--checklist-caret);
   font-family: "Roboto", var(--ap-font-body, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
-  box-shadow: var(--checklist-shadow);
-  transition:
-    box-shadow 220ms var(--ap-tile-ease, ease),
-    transform 220ms var(--ap-tile-ease, ease);
+}
+
+/* No shadow of its own: resting has none, and hover / selected come from
+   the shared state layers on the card (TilePolish.css, "Standard tile
+   states"), drawn at the sheet's 24px radius. */
+.card--checklist {
+  --tile-radius: 24px;
 }
 
 .checklist-tile *,
@@ -121,9 +120,9 @@
   );
 }
 
-/* Peek out on hover, and stay out while its date / time are being edited. */
-.card--hovered:not(.card--dragging) .checklist-tile__header,
-.checklist-tile__header:focus-within {
+/* Peek out on hover, and stay out while the tile is being dragged. */
+.card--hovered .checklist-tile__header,
+.card--dragging .checklist-tile__header {
   transform: translateY(var(--checklist-header-peek));
 }
 
@@ -133,8 +132,8 @@
   transition: opacity 160ms ease;
 }
 
-.card--hovered:not(.card--dragging) .checklist-tile__header-row,
-.checklist-tile__header:focus-within .checklist-tile__header-row {
+.card--hovered .checklist-tile__header-row,
+.card--dragging .checklist-tile__header-row {
   opacity: 1;
   transition-delay: 80ms;
 }
@@ -147,6 +146,7 @@
 }
 
 .checklist-tile__header-row {
+  user-select: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -163,8 +163,7 @@
 
 .checklist-tile__date,
 .checklist-tile__time {
-  field-sizing: content;
-  min-width: 1ch;
+  display: inline-block;
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1;
@@ -173,6 +172,7 @@
 
 .checklist-tile__date {
   max-width: 240px;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -184,10 +184,6 @@
   background: var(--checklist-pill-bg);
 }
 
-.checklist-tile__date::placeholder,
-.checklist-tile__time::placeholder {
-  color: rgba(111, 84, 16, 0.45);
-}
 
 .checklist-tile__grip {
   flex: none;
@@ -226,6 +222,11 @@
   margin: 12px 0 0;
   padding: 0 0 22px;
   list-style: none;
+}
+
+/* No title (it was cleared): the tasks take its place. */
+.checklist-tile__list:first-child {
+  margin-top: 0;
 }
 
 .checklist-tile__task {

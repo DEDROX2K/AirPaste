@@ -174,6 +174,8 @@ function TitlebarViewControls({ isCanvasActive = false }) {
           </span>
         </button>
       ) : null}
+      {/* On a canvas, Theme sits under the map button instead (CanvasMiniMap). */}
+      {isCanvasActive ? null : (
       <button
         ref={themeAnchorRef}
         type="button"
@@ -186,7 +188,8 @@ function TitlebarViewControls({ isCanvasActive = false }) {
       >
         <Palette size={16} aria-hidden="true" />
       </button>
-      <ThemePickerPopover anchorRef={themeAnchorRef} open={themeOpen} onClose={closeTheme} placement="below" />
+      )}
+      <ThemePickerPopover anchorRef={themeAnchorRef} open={themeOpen && !isCanvasActive} onClose={closeTheme} placement="below" />
     </div>
   );
 }

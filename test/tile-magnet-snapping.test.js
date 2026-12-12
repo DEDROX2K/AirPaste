@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   TILE_SNAP_GAP,
-  TILE_SNAP_THRESHOLD_PX,
+  TILE_SNAP_SPACING_REACH_PX,
   easeSnapOffset,
   getSnapRectsBounds,
   resolveTileMagnetSnap,
@@ -36,17 +36,31 @@ describe("tile magnet snapping", () => {
   });
 
   it("leaves the drag alone outside the pull distance", () => {
-    const rawDelta = { x: -600 + 200 + TILE_SNAP_GAP + TILE_SNAP_THRESHOLD_PX + 20, y: -600 + 50 };
+    const rawDelta = { x: -600 + 200 + TILE_SNAP_GAP + TILE_SNAP_SPACING_REACH_PX + 20, y: -600 + 50 };
 
     expect(snap(rawDelta)).toEqual(rawDelta);
   });
 
   it("measures the pull distance in screen pixels", () => {
     // Just outside the pull at 100% is inside it at 50%.
-    const rawDelta = { x: -600 + 200 + TILE_SNAP_GAP + TILE_SNAP_THRESHOLD_PX + 4, y: -600 };
+    const rawDelta = { x: -600 + 200 + TILE_SNAP_GAP + TILE_SNAP_SPACING_REACH_PX + 4, y: -600 };
 
     expect(snap(rawDelta, 1).x).toBe(rawDelta.x);
     expect(snap(rawDelta, 0.5).x).toBe(-600 + 200 + TILE_SNAP_GAP);
+  });
+
+  it("always leaves the same gap beside a neighbour, however close it lands", () => {
+    // Touching, too close, and well past the gap: all end exactly one gap away.
+    for (const space of [0, 6, TILE_SNAP_GAP - 1, TILE_SNAP_GAP + 30]) {
+      expect(snap({ x: -600 + 200 + space, y: -600 + 40 }).x).toBe(-600 + 200 + TILE_SNAP_GAP);
+    }
+    // Same on the other side, and stacked under it.
+    expect(snap({ x: -600 - 200 - 2, y: -600 + 40 }).x).toBe(-600 - 200 - TILE_SNAP_GAP);
+    expect(snap({ x: -600 + 30, y: -600 + 200 + 3 }).y).toBe(-600 + 200 + TILE_SNAP_GAP);
+  });
+
+  it("leaves an overlapping drop alone (that merges or racks)", () => {
+    expect(snap({ x: -600 + 150, y: -600 + 40 }).x).toBe(-600 + 150);
   });
 
   it("ignores tiles far away", () => {

@@ -15,6 +15,12 @@
 // The gap between tiles placed side by side; matches the sticky "+" gap.
 export const TILE_SNAP_GAP = 24;
 export const TILE_SNAP_THRESHOLD_PX = 12;
+// Spacing: a tile in the same row (or column) as a neighbour, anywhere from
+// touching it to this far past the gap, is set exactly TILE_SNAP_GAP away.
+// The space between tiles is then always the same, never left to the hand
+// (a near-miss used to snap edge to edge, or not at all). Overlapping tiles
+// are left alone: dropping onto a tile merges or racks it.
+export const TILE_SNAP_SPACING_REACH_PX = 40;
 const TILE_SNAP_NEIGHBOURHOOD_PX = 480;
 // How fast the tile glides into (and out of) a snap: the gap left closes by
 // ~63% every TILE_SNAP_EASE_MS, so it's ~95% there after three of them.
@@ -90,7 +96,43 @@ function getAxisCandidates(moving, neighbour, axis) {
   return candidates;
 }
 
-function findAxisSnap(moving, neighbours, axis, threshold) {
+// The fixed-gap pull along one axis, or null. Wins over alignment.
+function findAxisSpacing(moving, neighbours, axis, reach) {
+  const { start, end, crossStart, crossEnd } = AXES[axis];
+  let best = null;
+
+  for (const neighbour of neighbours) {
+    if (!rangesOverlap(moving[crossStart], moving[crossEnd], neighbour[crossStart], neighbour[crossEnd])) {
+      continue;
+    }
+
+    const sides = [
+      // Moving tile after the neighbour, and before it.
+      { space: moving[start] - neighbour[end], offset: neighbour[end] + TILE_SNAP_GAP - moving[start] },
+      { space: neighbour[start] - moving[end], offset: neighbour[start] - TILE_SNAP_GAP - moving[end] },
+    ];
+
+    for (const { space, offset } of sides) {
+      if (space < 0 || space > TILE_SNAP_GAP + reach) {
+        continue;
+      }
+
+      const score = Math.abs(offset) + rectDistance(moving, neighbour) * 1e-6;
+      if (!best || score < best.score) {
+        best = { kind: "spacing", offset, score };
+      }
+    }
+  }
+
+  return best;
+}
+
+function findAxisSnap(moving, neighbours, axis, threshold, reach) {
+  const spacing = findAxisSpacing(moving, neighbours, axis, reach);
+  if (spacing) {
+    return spacing;
+  }
+
   let best = null;
 
   for (const neighbour of neighbours) {
@@ -135,8 +177,9 @@ export function resolveTileMagnetSnap({ bounds, neighbours, rawDelta, zoom }) {
   }
 
   const threshold = TILE_SNAP_THRESHOLD_PX / safeZoom;
-  const snapX = findAxisSnap(moving, nearby, "x", threshold);
-  const snapY = findAxisSnap(moving, nearby, "y", threshold);
+  const spacingReach = TILE_SNAP_SPACING_REACH_PX / safeZoom;
+  const snapX = findAxisSnap(moving, nearby, "x", threshold, spacingReach);
+  const snapY = findAxisSnap(moving, nearby, "y", threshold, spacingReach);
   return {
     x: rawDelta.x + (snapX?.offset ?? 0),
     y: rawDelta.y + (snapY?.offset ?? 0),

@@ -31,7 +31,14 @@ const ACCENT = "#0D99FF";
 const HANDLE = 8;
 const SNAP = Math.PI / 4;
 const MIN_DIST = 2.5; // screen px between captured points
-const STREAMLINE = 0.45; // input smoothing
+// Input smoothing: each point moves this share of the way back towards the
+// previous one. Kept light -- heavier smoothing trails the cursor and pulls
+// a drawn circle into a smaller, lopsided oval.
+const STREAMLINE = 0.18;
+// Up to this many points the live stroke is redrawn whole each frame, out
+// to the cursor itself, so the preview never trails the pen. Longer strokes
+// paint incrementally (cheaper, one segment behind).
+const LIVE_FULL_MAX = 1500;
 const SIMPLIFY_TOL = 0.6; // screen px, RDP on pointerup
 const LOD_ZOOM = 0.35; // below: ink as a plain polyline
 const TS = 256; // tile size, css px at its own level
@@ -464,6 +471,11 @@ export function createStrokeEngine({ root, container, callbacks }) {
     if (curve) warpTile(lv, t);
     return t;
   }
+  function tileHasStrokes(lv, tx, ty) {
+    const r = tileRect(lv, tx, ty);
+    for (const s of gridQuery(r)) if (!hidden.has(s.id) && overlaps(bbox(s), r)) return true;
+    return false;
+  }
   function renderTile(lv, t) {
     const c = t.ctx;
     const r = tileRect(lv, t.tx, t.ty);
@@ -509,7 +521,15 @@ export function createStrokeEngine({ root, container, callbacks }) {
     if (strokes.length || lv.tiles.size) {
       for (let tx = r.tx0; tx <= r.tx1; tx += 1) {
         for (let ty = r.ty0; ty <= r.ty1; ty += 1) {
-          const t = lv.tiles.get(`${tx},${ty}`) || makeTile(lv, tx, ty);
+          let t = lv.tiles.get(`${tx},${ty}`);
+          if (!t) {
+            // No stroke here: no canvas. A screen of blank tile canvases
+            // cost every pan frame compositing for nothing.
+            if (!tileHasStrokes(lv, tx, ty)) continue;
+            t = makeTile(lv, tx, ty);
+            // A stroke just handed off from the live layer waits on this.
+            if (handoff) t.urgent = true;
+          }
           t.used = frameNo;
           if (t.dirty) need.push(t);
         }
@@ -530,7 +550,7 @@ export function createStrokeEngine({ root, container, callbacks }) {
       for (let tx = r.tx0 + 1; tx < r.tx1 && complete; tx += 1) {
         for (let ty = r.ty0 + 1; ty < r.ty1; ty += 1) {
           const t = lv.tiles.get(`${tx},${ty}`);
-          if (!t || !t.ready) { complete = false; break; }
+          if (t ? !t.ready : tileHasStrokes(lv, tx, ty)) { complete = false; break; }
         }
       }
       if (complete) for (const [L, o] of levels) if (L !== curL) { o.el.remove(); levels.delete(L); }
@@ -563,19 +583,29 @@ export function createStrokeEngine({ root, container, callbacks }) {
     lctx.clearRect(0, 0, liveCv.width, liveCv.height);
   }
   function liveBegin(s) {
-    live = { s, drawn: 0, L: [0], full: false, straight: false };
+    live = { s, drawn: 0, L: [0], full: true, straight: false, tip: null };
     liveCv.style.opacity = s.tool === "hl" ? String(HL_OPACITY) : "1"; // highlighter: opaque on a faded layer
     liveClear();
   }
   function liveFullRender() {
+    // The stroke runs on to the pointer itself (the smoothed points trail
+    // it slightly), so the line is always under the pen.
+    let base = live.s;
+    const tip = live.tip;
+    if (tip && base.tool !== "line" && !live.straight) {
+      const lp = base.points[base.points.length - 1];
+      if (Math.hypot(tip[0] - lp[0], tip[1] - lp[1]) * view.z > 0.5) {
+        base = { ...base, points: [...base.points, [tip[0], tip[1], base.tool === "hl" ? 1 : lp[2]]] };
+      }
+    }
     // Curved: draw a copy already in screen px, each point through the warp.
     const s = curve
       ? {
-        ...live.s,
-        size: live.s.size * view.z,
-        points: live.s.points.map((p) => { const q = toScreen(p[0], p[1]); return [q.x, q.y, p[2]]; }),
+        ...base,
+        size: base.size * view.z,
+        points: base.points.map((p) => { const q = toScreen(p[0], p[1]); return [q.x, q.y, p[2]]; }),
       }
-      : live.s;
+      : base;
     liveClear();
     if (curve) lctx.setTransform(rdpr, 0, 0, rdpr, 0, 0);
     else lctx.setTransform(rdpr * view.z, 0, 0, rdpr * view.z, rdpr * view.x, rdpr * view.y);
@@ -784,7 +814,9 @@ export function createStrokeEngine({ root, container, callbacks }) {
       viewDirty = false;
     }
     if (live) {
-      if (curve || live.full || live.s.tool === "line" || live.straight) { liveFullRender(); live.full = false; }
+      const whole = curve || live.full || live.s.tool === "line" || live.straight
+        || live.s.points.length <= LIVE_FULL_MAX;
+      if (whole) { liveFullRender(); live.full = false; }
       else liveIncrement();
     }
     if (moving) renderMoving();
@@ -980,6 +1012,8 @@ export function createStrokeEngine({ root, container, callbacks }) {
       gesture.prev = { sx: ql.x, sy: ql.y, t: ev.timeStamp, f };
       s.points.push([sm[0], sm[1], s.tool === "hl" ? 1 : f]);
     }
+    const tip = toWorld(l.x, l.y);
+    live.tip = [tip.x, tip.y];
     kick();
   }
 

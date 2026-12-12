@@ -12668,3 +12668,15 @@ body.airpaste-thumbnail-capture .canvas-perf-overlay {
   align-items: center;
   gap: 6px;
 }
+
+/* A list row being dragged to a new place (hooks/useDragReorder.js): no
+   text selection anywhere while it moves. */
+html.ap-reordering,
+html.ap-reordering * {
+  user-select: none !important;
+  cursor: var(--ap-cursor-grabbing, grabbing) !important;
+}
+
+.is-reorder-dragging {
+  opacity: 0.92;
+}

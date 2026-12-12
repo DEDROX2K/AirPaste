@@ -2,7 +2,7 @@ import { memo, useContext } from "react";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import { HomeBoardContext } from "../home/HomeBoardContext";
 import { KraftFolder, TileContents } from "../home/CanvasFolderArt";
-import { PAGE_ICONS } from "../../lib/pageIcons";
+import { findPageIcon } from "../../lib/pageIcons";
 import { useCardColors } from "../../lib/cardColors";
 import { Star } from "../ui/icons";
 import TileShell from "./TileShell";
@@ -14,7 +14,6 @@ import "./CanvasFolderTile.css";
 // Double-click opens the canvas. Its saved state is which canvas it stands
 // for (canvasKey), the name it last showed (title), and the icon drawn on
 // its front (icon; right-click > Folder icon).
-const FOLDER_ICON_BY_KEY = new Map(PAGE_ICONS.map((entry) => [entry.key, entry.Icon]));
 function CanvasFolderTile({
   card,
   tileMeta,
@@ -30,7 +29,7 @@ function CanvasFolderTile({
   const item = board?.itemsByKey?.get(card.canvasKey) ?? null;
   const name = item?.name || card.title || "Canvas";
   const isStaticPreview = Boolean(renderHint?.isStaticPreview);
-  const FolderIcon = card.icon ? FOLDER_ICON_BY_KEY.get(card.icon) ?? null : null;
+  const FolderIcon = card.icon ? findPageIcon(card.icon) : null;
   // Its colour mark lives with the canvas (lib/cardColors.js, by the same
   // key Home's other views use), so a colour set anywhere shows here.
   const colorId = useCardColors()[card.canvasKey] ?? null;
