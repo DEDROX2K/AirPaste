@@ -32,7 +32,9 @@
   transition: filter 200ms ease, transform 350ms var(--ap-fo-spring);
 }
 
-.card--canvas-folder:is(.card--selected, .card--dragging) .ap-fo__box {
+/* Home's folders open on a tap and aren't selected; the lifted shadow
+   shows only while one is being dragged. */
+.card--canvas-folder.card--dragging .ap-fo__box {
   filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.18));
 }
 
@@ -111,6 +113,21 @@
   display: none;
 }
 
+/* Its name stays under it on the shelf, at the same on-screen size as a
+   loose folder's: undo the slot's scale and the rack's board scale. */
+.rack-slot--folder .ap-fo--board {
+  --ap-fo-tag-scale: calc(var(--canvas-zoom, 1) * var(--rack-slot-scale, 1) * var(--rack-board-scale, 1));
+}
+
 .rack-slot--folder .ap-fo--board .ap-fo__tag {
-  display: none;
+  margin-top: calc(8px / var(--ap-fo-tag-scale));
+}
+
+.rack-slot--folder .ap-fo--board .ap-fo__name {
+  font-size: calc(13px / var(--ap-fo-tag-scale));
+}
+
+.rack-slot--folder .ap-fo--board .ap-fo__star {
+  width: calc(11px / var(--ap-fo-tag-scale));
+  height: calc(11px / var(--ap-fo-tag-scale));
 }

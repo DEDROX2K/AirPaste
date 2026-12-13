@@ -10,6 +10,7 @@ import {
 } from "../../lib/perf";
 import {
   findNearestRackZone,
+  getRackBoardScale,
   findRackDropTarget,
   getRenderableTileEntries,
   getRenderableTileEntryById,
@@ -28,7 +29,8 @@ import {
   getRackSlotMetrics,
 } from "../../tiles/rack/geometry";
 import { setRackApproach, setRackDockHint } from "../../tiles/rack/rackMotion";
-import { getMergeDropTarget, getMergeGroupTileIds } from "../../tiles/merge/model";
+import { getMergeGroupTileIds } from "../../tiles/merge/model";
+import { canRackTogether } from "../../tiles/rack/rackTogether";
 import {
   easeSnapOffset,
   getSnapRectsBounds,
@@ -227,8 +229,8 @@ export function useCanvasInteractionSystem({
     setRackDropPreview(null);
   }, []);
 
-  // The tile a dragged tile would merge with at `point`: the topmost canvas
-  // tile under it (cards are in draw order), if the two can merge.
+  // The tile a dragged tile would go on a new rack with at `point`: the
+  // topmost canvas tile under it (cards are in draw order), if the two can.
   const findMergeTargetAt = useCallback((dragTileId, point) => {
     if (!point) {
       return null;
@@ -247,7 +249,8 @@ export function useCanvasInteractionSystem({
         continue;
       }
 
-      return getMergeDropTarget(cards, dragTileId, card.id) ? card.id : null;
+      const drag = cards.find((candidate) => candidate.id === dragTileId);
+      return canRackTogether(drag, card) ? card.id : null;
     }
 
     return null;
@@ -1329,9 +1332,16 @@ export function useCanvasInteractionSystem({
           commands.cancelPendingWorkspaceChange();
         }
       } else if (event && !activeRackPreview?.rackId && mergeDropPreviewRef.current?.targetTileId) {
-        const frameId = commands.mergeTiles(dragState.tileId, mergeDropPreviewRef.current.targetTileId);
+        // Dropped on another tile: the two go on a new rack. The dragged
+        // tile flies into its slot from where it was let go.
+        const rect = getDraggedVisualRect(dragState, dragState.tileId);
+        if (rect) {
+          setRackDockHint(dragState.tileId, { ...rect, vx: releaseVelocity.x, vy: releaseVelocity.y });
+        }
+        const rackId = commands.mergeTiles(dragState.tileId, mergeDropPreviewRef.current.targetTileId);
 
-        if (frameId) {
+        if (rackId) {
+          nextSelectedIds = [rackId];
           wasHandled = true;
         }
       } else if (event && activeRackPreview?.rackId) {
@@ -1425,17 +1435,23 @@ export function useCanvasInteractionSystem({
       }
 
       const tile = tileByIdRef.current[approach.tileId];
-      const target = tile ? getRackSlotMetrics(tile).approachScale : 1;
+      let rackScale = 1;
       let progress = 0;
 
       if (preview?.rackId) {
         progress = 1;
+        rackScale = getRackBoardScale(tileByIdRef.current[preview.rackId]);
       } else if (point) {
         const nearest = findNearestRackZone(racks ?? getLiveRacks(dragState), point, dragState.tileIdSet);
         progress = nearest
           ? Math.max(0, Math.min(1, 1 - (nearest.distance / RACK_APPROACH_REACH))) * RACK_APPROACH_MAX
           : 0;
+        rackScale = getRackBoardScale(nearest?.rack);
       }
+
+      // The size it will take in the rack (a rack on Home's board is drawn
+      // scaled to fill its grid spaces).
+      const target = tile ? getRackSlotMetrics(tile).approachScale * rackScale : 1;
 
       const scale = Math.round((1 + ((target - 1) * progress)) * 1000) / 1000;
 

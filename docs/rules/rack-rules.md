@@ -25,6 +25,26 @@ This doc explains them; if they disagree, fix the doc.
 | Approach scale on the dragged card | `useRackApproach` in `TileShell.jsx`, `--rack-s` in `styles.css` |
 | Membership, frame widths, centring | `addTileToRack` / `removeTileFromRack` / `syncRackChildren` in `renderer/src/lib/workspace.js` |
 
+## Making a rack by dropping
+
+- Dropping a loose tile on another loose tile puts the two on a new rack
+  (`tiles/rack/rackTogether.js`), on the canvas and on Home's board. The
+  rack stands centred where the target was, shelf at its bottom edge, and
+  is selected. Merged groups (`tiles/merge/model.js`) are no longer made
+  this way; old ones still load and can be unmerged.
+
+## On Home's board
+
+- A rack takes grid spaces by how many folders it holds: 1 → 1, 2–3 → 2,
+  4–5 → 3, and so on (`getRackGridSpan` in `lib/homeBoard.js`), never more
+  than the grid has.
+- It is drawn scaled from its top-left corner to fill exactly those spaces.
+  The scale is saved on the rack as `boardScale`; `getRackRect`, the drop
+  zone, the slot pick, the dock flight, the tear-off and the approach shrink
+  all apply it (`getRackBoardScale` in `systems/layout/tileLayout.js`).
+  Everywhere else it is 1.
+- A tap on a racked folder opens its canvas. Its name shows under it.
+
 ## What is saved, and what isn't
 
 - Saved: `tileIds` (order), each child's `parentRackId` / `rackIndex`,

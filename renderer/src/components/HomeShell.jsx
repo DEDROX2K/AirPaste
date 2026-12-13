@@ -67,6 +67,7 @@ import HomeCanvasPeek from "./home/HomeCanvasPeek";
 import { loadPeekEntries } from "../systems/home/homeTiles";
 import { getCanvasThumbnailVersion, useCanvasThumbnailRevision } from "../lib/canvasThumbnail";
 import HomeGroupCard, { GroupNameInput } from "./home/HomeGroupCard";
+import HomeFileResults from "./home/HomeFileResults";
 import HomeBoard from "./home/HomeBoard";
 import { useHomeCardDrag } from "./home/useHomeCardDrag";
 import {
@@ -1666,10 +1667,17 @@ export default function HomeShell() {
                   </div>
                 </div>
               )}
-              {isFilesView ? (
+              {isFilesView && isSearching ? (
+                // Searching: just the matching canvases, out of their racks.
+                <HomeFileResults
+                  folderPath={folderPath}
+                  canvases={canvasItems}
+                  onOpenCanvas={(entry) => void handleOpenEntry(entry)}
+                />
+              ) : isFilesView ? (
                 // A canvas of folders: every canvas file, moved around and
                 // put on racks like tiles (HomeBoard). Shows all canvases,
-                // whatever the search or section.
+                // whatever the section.
                 <HomeBoard
                   folderPath={folderPath}
                   canvases={allCanvasItems}

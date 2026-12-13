@@ -7,6 +7,10 @@
   margin-top: 12px;
   overflow: hidden;
   background: transparent;
+  /* Folders fade out softly at the top and bottom edges as they scroll
+     away, like a native scroll view, instead of being cut off. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 56px), transparent 100%);
 }
 
 /* It reads as part of Home, not a canvas: Home's own background, no dot

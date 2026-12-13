@@ -60,7 +60,6 @@ import {
 import TILE_TYPES from "../tiles/tileTypes";
 import { copyTileImageToClipboard, tileHasCopyableImage } from "../lib/copyTileImage";
 import PageIconPicker from "./PageIconPicker";
-import { rackFoldersTogether } from "../lib/homeBoard";
 import { setCardColor, useCardColors } from "../lib/cardColors";
 import {
   CANVAS_TEXT_FORMAT_PLAIN,
@@ -68,6 +67,7 @@ import {
   QUICK_TEXT_MIN_WIDTH,
   getCanvasTextLineCount,
 } from "../lib/canvasText";
+import { getBoardContentBottom } from "../lib/homeBoard";
 import { useCanvasSystem } from "../systems/canvas/useCanvasSystem";
 import { useCanvasCommands } from "../systems/commands/useCanvasCommands";
 import { useCanvasInteractionSystem } from "../systems/interactions/useCanvasInteractionSystem";
@@ -1402,10 +1402,15 @@ export default function CanvasWorkspaceView() {
     return () => clearActiveCurveTarget(curvedViewKey);
   }, [curvedViewKey, pane.isActive]);
 
+  // Home's board scrolls only as far as its last row.
+  const boardCardsRef = useRef(workspace.cards);
+  boardCardsRef.current = workspace.cards;
+  const getBoardScrollBottom = useCallback(() => getBoardContentBottom(boardCardsRef.current), []);
   const canvas = useCanvasSystem({
     viewport: workspace.viewport,
     onViewportChange: setViewport,
     scrollOnly: Boolean(pane.homeBoard),
+    getScrollBottom: pane.homeBoard ? getBoardScrollBottom : null,
   });
   const cameraIsMoving = canvas.isPanning || canvas.isZooming;
   const drawingTool = useDrawingTool({
@@ -1656,32 +1661,11 @@ export default function CanvasWorkspaceView() {
     };
   }, [commitWorkspaceChange, commitWorkspaceChangeForPath, findDropPane, paneId, setDropTargetPane]);
 
-  // Home's board: dropping a folder on another folder puts the two on a new
-  // rack (in place of merging them into a group, which the canvas does).
-  const interactionCommands = useMemo(() => {
-    if (!pane.homeBoard) return commands;
-    return {
-      ...commands,
-      mergeTiles: (dragTileId, targetTileId) => {
-        const page = getWorkspaceActivePage(paneWorkspaceRef.current);
-        const result = rackFoldersTogether(page.cards, dragTileId, targetTileId);
-        if (!result) return null;
-        commitWorkspaceChange((current) => ({
-          ...current,
-          pages: current.pages.map((candidate) => (
-            candidate.id === page.id ? { ...candidate, cards: result.cards } : candidate
-          )),
-        }));
-        return result.rackId;
-      },
-    };
-  }, [commands, commitWorkspaceChange, pane.homeBoard]);
-
   const interactions = useCanvasInteractionSystem({
     cards: workspace.cards,
     groups: workspace.groups,
     canvas,
-    commands: interactionCommands,
+    commands,
     interactionMode: drawingTool.activeTool,
     resetKey: folderPath,
     snapSettings,
@@ -2412,7 +2396,10 @@ export default function CanvasWorkspaceView() {
   }, [isCanvasMoving, setCanvasInteractionState]);
 
   const visibleWorldRect = useMemo(() => {
-    if (isGridMode) {
+    // Home's board keeps every folder mounted: it only ever holds one per
+    // canvas file, and culling them in and out as it scrolled made them
+    // blink out and reload their contents.
+    if (isGridMode || pane.homeBoard) {
       return null;
     }
 
@@ -2420,7 +2407,7 @@ export default function CanvasWorkspaceView() {
     const cullingSampleOffset = cullingTick < 0 ? 1 : 0;
 
     return canvas.getVisibleWorldRect(overscan + cullingSampleOffset);
-  }, [canvas, cullingTick, isGridMode, liveViewport.zoom]);
+  }, [canvas, cullingTick, isGridMode, liveViewport.zoom, pane.homeBoard]);
 
   const layout = useTileLayoutSystem({
     tiles: filteredTiles,

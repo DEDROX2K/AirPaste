@@ -10,10 +10,10 @@ import "./CanvasFolderTile.css";
 
 // A canvas on Home's board (HomeBoard): the folder drawing with a few of the
 // canvas's tiles peeking out, and its name below. A tile like any other: it
-// drags, snaps, selects and goes on racks through the canvas's own systems.
-// Double-click opens the canvas. Its saved state is which canvas it stands
-// for (canvasKey), the name it last showed (title), and the icon drawn on
-// its front (icon; right-click > Folder icon).
+// drags and goes on racks through the canvas's own systems. A tap opens the
+// canvas, like a file in a grid (pressing it doesn't select it). Its saved
+// state is which canvas it stands for (canvasKey), the name it last showed
+// (title), and the icon drawn on its front (icon; right-click > Folder icon).
 function CanvasFolderTile({
   card,
   tileMeta,
@@ -23,7 +23,6 @@ function CanvasFolderTile({
   onHoverChange,
   onFocusIn,
   onFocusOut,
-  onPressStart,
 }) {
   const board = useContext(HomeBoardContext);
   const item = board?.itemsByKey?.get(card.canvasKey) ?? null;
@@ -37,8 +36,7 @@ function CanvasFolderTile({
   const gesture = useTileGesture({
     card,
     onDragStart: onBeginDrag,
-    onPressStart,
-    onDoubleActivate: openCanvas,
+    onActivate: openCanvas,
   });
 
   return (
@@ -55,7 +53,7 @@ function CanvasFolderTile({
       <div
         className="ap-fo ap-fo--board"
         data-card-color={colorId ?? undefined}
-        title={isStaticPreview ? undefined : `${name} (double-click to open)`}
+        title={isStaticPreview ? undefined : name}
         {...(isStaticPreview ? {} : gesture)}
       >
         <KraftFolder

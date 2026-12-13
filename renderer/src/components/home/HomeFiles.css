@@ -323,3 +323,55 @@
 .ap-fo[data-card-color] .ap-kf .ap-kf__front {
   background: var(--kf-back);
 }
+
+/* ─── Search results in the Files view (HomeFileResults.jsx) ───
+   The matching canvases as folders in a plain grid, out of their racks. */
+.ap-home-file-results {
+  --ap-fo-spring: cubic-bezier(0.2, 0.9, 0.25, 1.15);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 84px 40px;
+  padding: 40px 6px 90px;
+}
+
+/* The app's global button styles (SimpleUi.css, !important) would paint a
+   hover fill and focus ring over the whole folder; the folder draws its own. */
+.ap-home-file-results .ap-home-file-results__item,
+.ap-home-file-results .ap-home-file-results__item:hover:not(:disabled) {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  justify-self: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+  color: inherit;
+  text-align: center;
+  cursor: var(--ap-cursor-pointer, pointer);
+}
+
+.ap-home-file-results .ap-home-file-results__item:focus-visible {
+  outline: none !important;
+}
+
+.ap-home-file-results__item:focus-visible .ap-fo__box {
+  outline: 2px solid var(--ap-accent, #3355ff);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.ap-home-file-results__item:active .ap-fo__box {
+  transform: scale(0.97);
+  transition-duration: 100ms;
+}
+
+.ap-home-file-results__empty {
+  padding: 60px 0;
+  color: var(--ap-text-tertiary, #8a8a8a);
+  font-size: 13px;
+  text-align: center;
+}

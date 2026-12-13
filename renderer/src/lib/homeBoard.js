@@ -1,6 +1,7 @@
 import {
   CANVAS_FOLDER_CARD_SIZE,
   CANVAS_FOLDER_CARD_TYPE,
+  RACK_CARD_TYPE,
   addTileToRack,
   getWorkspaceActivePage,
   normalizeCard,
@@ -24,7 +25,9 @@ import { buildHomeEntries, canvasLayoutKey } from "./homeLayout";
 // two others moves it there and the rest reflow -- and the view only
 // scrolls up and down (scaled to fit the columns, no sideways pan).
 
-const ORIGIN = Object.freeze({ x: 60, y: 60 });
+// Room above the first row for the tiles peeking out of its folders, clear
+// of the soft fade at the board's top edge (HomeBoard.css).
+const ORIGIN = Object.freeze({ x: 60, y: 110 });
 const GAP_X = 96;
 const GAP_Y = 120;
 const COLUMNS = 4;
@@ -97,29 +100,6 @@ function placeRack(cards, group, items) {
   return next.map((card) => (card.id === rack.id ? normalizeCard({ ...card, x: spot.x, y: spot.y }) : card));
 }
 
-// Drop one folder on another (Home's board): a new rack holding the two,
-// the target first, standing where the target was. Returns
-// { cards, rackId } or null when either isn't a loose folder.
-export function rackFoldersTogether(cards, dragId, targetId) {
-  const drag = cards.find((card) => card.id === dragId);
-  const target = cards.find((card) => card.id === targetId);
-  const isLooseFolder = (card) => card?.type === CANVAS_FOLDER_CARD_TYPE && !card.parentRackId;
-  if (!isLooseFolder(drag) || !isLooseFolder(target) || drag.id === target.id) return null;
-
-  const rack = createRackCard(cards, { x: 0, y: 0, zoom: 1 }, null, {});
-  let next = [...cards, rack];
-  [target.id, drag.id].forEach((tileId) => {
-    const result = addTileToRack(next, tileId, rack.id);
-    if (result) next = result.cards;
-  });
-
-  const filled = next.find((card) => card.id === rack.id);
-  next = next.map((card) => (card.id === rack.id
-    ? normalizeCard({ ...card, x: target.x, y: target.y + target.height - filled.height })
-    : card));
-  return { cards: next, rackId: rack.id };
-}
-
 function removeFolder(cards, folder) {
   let next = cards;
   if (folder.parentRackId) {
@@ -141,20 +121,55 @@ export function getBoardFit(width) {
   return { columns, zoom: Math.round((safeWidth / worldWidth) * 10000) / 10000 };
 }
 
+// How many grid spaces a rack holding `count` folders takes: one for one,
+// then one more for every two (2 and 3 take two, 4 and 5 take three...), so
+// racked folders stay a fair size. Never wider than the grid.
+export function getRackGridSpan(count, columns = COLUMNS) {
+  const span = count <= 1 ? 1 : Math.ceil((count + 1) / 2);
+  return Math.max(1, Math.min(columns, span));
+}
+
+// Width of `span` grid spaces, from the first one's left edge to the last
+// one's right edge (no gap after).
+function getSpanWidth(span) {
+  return (span * STEP_X) - GAP_X;
+}
+
+// The scale a rack is drawn at on the board so it exactly fills its grid
+// spaces (RackTile applies it; card.x / y stay its top-left corner).
+function getRackBoardScale(card, columns) {
+  const span = getRackGridSpan(card.tileIds?.length ?? 0, columns);
+  const scale = getSpanWidth(span) / Math.max(1, card.width);
+  return Math.round(Math.min(2, Math.max(0.3, scale)) * 10000) / 10000;
+}
+
+function isRack(card) {
+  return card.type === RACK_CARD_TYPE;
+}
+
+// The on-board height of a folder or rack (a rack is drawn scaled).
+function boardHeight(card) {
+  return card.height * (isRack(card) ? (card.boardScale ?? 1) : 1);
+}
+
 // Folders and racks (not tiles on a rack) flowed into rows of `columns`,
 // keeping the order they sit in: rows by where their bottoms are (a tall
 // rack and the folders beside it share a row), left to right within a row.
-// A rack takes as many columns as its width needs. Each row's items stand
-// on the same baseline.
+// A folder takes one grid space; a rack takes getRackGridSpan spaces and is
+// scaled to fill them exactly. Each row's items stand on the same baseline.
 export function layoutBoardGrid(cards, columns) {
   const placed = cards.filter((card) => !card.parentRackId);
   if (placed.length === 0) return cards;
 
+  // Racks first take the scale that fills their spaces.
+  const scales = new Map();
+  placed.filter(isRack).forEach((card) => scales.set(card.id, getRackBoardScale(card, columns)));
+
   const tolerance = CANVAS_FOLDER_CARD_SIZE.height / 2;
-  const byBottom = [...placed].sort((a, b) => (a.y + a.height) - (b.y + b.height) || a.x - b.x);
+  const byBottom = [...placed].sort((a, b) => (a.y + boardHeight(a)) - (b.y + boardHeight(b)) || a.x - b.x);
   const rows = [];
   byBottom.forEach((card) => {
-    const bottom = card.y + card.height;
+    const bottom = card.y + boardHeight(card);
     const row = rows[rows.length - 1];
     if (row && Math.abs(bottom - row.bottom) <= tolerance) {
       row.cards.push(card);
@@ -168,13 +183,14 @@ export function layoutBoardGrid(cards, columns) {
   let line = [];
   let column = 0;
   let top = ORIGIN.y;
+  const shownHeight = (card) => card.height * (scales.get(card.id) ?? 1);
   const flush = () => {
     if (line.length === 0) return;
-    const height = Math.max(...line.map((entry) => entry.card.height));
+    const height = Math.max(...line.map((entry) => shownHeight(entry.card)));
     line.forEach((entry) => {
       positions.set(entry.card.id, {
         x: ORIGIN.x + entry.column * STEP_X,
-        y: top + height - entry.card.height,
+        y: top + height - shownHeight(entry.card),
       });
     });
     top += height + GAP_Y;
@@ -182,7 +198,9 @@ export function layoutBoardGrid(cards, columns) {
     column = 0;
   };
   order.forEach((card) => {
-    const span = Math.min(columns, Math.max(1, Math.ceil((card.width + GAP_X) / STEP_X)));
+    const span = isRack(card)
+      ? getRackGridSpan(card.tileIds?.length ?? 0, columns)
+      : Math.min(columns, Math.max(1, Math.ceil((card.width + GAP_X) / STEP_X)));
     if (column > 0 && column + span > columns) flush();
     line.push({ card, column });
     column += span;
@@ -192,11 +210,23 @@ export function layoutBoardGrid(cards, columns) {
   let moved = false;
   const next = cards.map((card) => {
     const spot = positions.get(card.id);
-    if (!spot || (Math.abs(spot.x - card.x) < 0.5 && Math.abs(spot.y - card.y) < 0.5)) return card;
+    if (!spot) return card;
+    const scale = scales.get(card.id);
+    const scaleChanged = scale !== undefined && Math.abs(scale - (card.boardScale ?? 1)) > 0.0001;
+    if (!scaleChanged && Math.abs(spot.x - card.x) < 0.5 && Math.abs(spot.y - card.y) < 0.5) return card;
     moved = true;
-    return normalizeCard({ ...card, x: spot.x, y: spot.y });
+    return normalizeCard({ ...card, x: spot.x, y: spot.y, ...(scale !== undefined ? { boardScale: scale } : {}) });
   });
   return moved ? next : cards;
+}
+
+// The bottom of what's on the board, in board px (where scrolling stops).
+export function getBoardContentBottom(cards) {
+  let bottom = 0;
+  (cards ?? []).forEach((card) => {
+    if (!card.parentRackId) bottom = Math.max(bottom, card.y + boardHeight(card));
+  });
+  return bottom + ORIGIN.y;
 }
 
 // The board's view: fitted zoom, no sideways pan, never above the top.

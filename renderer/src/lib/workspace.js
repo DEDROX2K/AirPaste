@@ -1289,6 +1289,11 @@ function normalizeCardFresh(card, fallbackIndex = 0) {
       ? Math.max(RACK_MIN_SLOTS, Number.isFinite(card?.minSlots) ? card.minSlots : RACK_MIN_SLOTS)
       : null,
     plasticColor: type === RACK_CARD_TYPE ? normalizeRackPlasticColor(card?.plasticColor) : null,
+    // Home's board only: the scale a rack is drawn at so it fills the grid
+    // columns it takes (lib/homeBoard.js layoutBoardGrid). 1 elsewhere.
+    boardScale: type === RACK_CARD_TYPE && Number.isFinite(card?.boardScale) && card.boardScale > 0
+      ? card.boardScale
+      : null,
     layout: normalizeCardLayout(card?.layout),
     airpaste: card?.airpaste && typeof card.airpaste === "object"
       ? deepCloneStructuredValue(card.airpaste)

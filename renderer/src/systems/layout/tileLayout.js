@@ -134,16 +134,25 @@ export function getRootTiles(tiles, metrics = null) {
   return tiles.filter((tile) => !rackAttachedIdSet.has(tile.id));
 }
 
+// A rack on Home's board is drawn scaled from its top-left corner to fill
+// its grid spaces (card.boardScale); everywhere else it's 1.
+export function getRackBoardScale(rackTile) {
+  return Number.isFinite(rackTile?.boardScale) && rackTile.boardScale > 0 ? rackTile.boardScale : 1;
+}
+
 export function getRackRect(rackTile) {
   const size = getRackSize(rackTile);
+  const scale = getRackBoardScale(rackTile);
+  const width = size.width * scale;
+  const height = size.height * scale;
 
   return {
     left: rackTile.x,
     top: rackTile.y,
-    right: rackTile.x + size.width,
-    bottom: rackTile.y + size.height,
-    width: size.width,
-    height: size.height,
+    right: rackTile.x + width,
+    bottom: rackTile.y + height,
+    width,
+    height,
   };
 }
 
@@ -154,7 +163,7 @@ export function getRackDropRect(rackTile, pad = 0) {
   const rackRect = getRackRect(rackTile);
   const left = rackRect.left - RACK_ZONE_SIDE - pad;
   const right = rackRect.right + RACK_ZONE_SIDE + pad;
-  const top = rackRect.top + RACK_FRAME_TOP - RACK_ZONE_ABOVE - pad;
+  const top = rackRect.top + (RACK_FRAME_TOP * getRackBoardScale(rackTile)) - RACK_ZONE_ABOVE - pad;
   const bottom = rackRect.bottom + RACK_ZONE_BELOW + pad;
 
   return { left, top, right, bottom, width: right - left, height: bottom - top };
@@ -410,9 +419,11 @@ export function findRackDropTarget({
     const distance = Math.hypot(pointerWorldPoint.x - rackCenterX, pointerWorldPoint.y - (rackRect.top + rackRect.height / 2));
 
     if (distance < bestDistance) {
+      // In the rack's own (unscaled) units.
+      const scale = getRackBoardScale(tile);
       const drop = getRackDropSlot(getDropSpec(tile, candidateDragTileIdSet), {
-        x: (Number.isFinite(centerX) ? centerX : pointerWorldPoint.x) - rackCenterX,
-        y: pointerWorldPoint.y - rackRect.top,
+        x: ((Number.isFinite(centerX) ? centerX : pointerWorldPoint.x) - rackCenterX) / scale,
+        y: (pointerWorldPoint.y - rackRect.top) / scale,
       });
       bestTarget = {
         rackId: tile.id,

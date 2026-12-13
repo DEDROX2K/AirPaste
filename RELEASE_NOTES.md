@@ -1,6 +1,6 @@
-# AirPaste v1.0.0 Beta 7
+# AirPaste v1.0.0 Beta 8
 
-Version `1.0.0-beta.7` · Windows and macOS · December 2026
+Version `1.0.0-beta.8` · Windows and macOS · December 2026
 
 ## Listing
 
@@ -15,7 +15,19 @@ AirPaste is a local-first desktop canvas for everything you save. Paste links, i
 
 **Keywords:** AirPaste, infinite canvas, visual bookmarks, link saver, moodboard, whiteboard, sticky notes, research board, inspiration board, spatial notes, local-first, offline, desktop app, productivity
 
-## New in Beta 7
+## New in Beta 8
+
+- **A Files view you arrange.** Home's Files view is a grid of folders you can drag into any order. Tap a folder to open it. It scrolls like a native list, with soft fades at the edges, and stops at the last row.
+- **Racks by dropping.** Drop one file on another to put them on a rack, on Home and on any canvas (this replaces the old merged groups). On Home a rack takes grid spaces as it fills: one file takes one space, two or three take two, four or five take three, so racked files stay a good size. Files on a rack keep their names, and a tap opens them.
+- **Search finds racked files.** Searching in the Files view shows just the matching canvases, out of their racks.
+- **Any icon, any colour.** A big icon picker with search and categories (over 1,400 icons) for pages and folders, and pages can now have a colour too.
+- **Smoother drawing.** Pen strokes follow the cursor with no lag, circles stay round, a dot appears the moment you press, and canvases with drawings pan faster.
+- **Checklists.** Drag a task's text up or down to reorder it, in checklist tiles and the quick note. A checklist tile deletes cleanly, its date can't be edited by accident, an empty heading makes room for the tasks, and it uses the standard tile shadow.
+- **Tidier snapping.** Magnetic snap always leaves the same gap between tiles.
+- **Frosted folders.** Folders have a see-through frosted front again, and take on your app theme's colour.
+- **Also:** the Theme button sits under the map button on a canvas, and the window can be dragged by its top bar in full screen.
+
+## Beta 7
 
 - **Video tile.** Drop an mp4, mov, m4v, webm or ogv file onto a canvas and it plays in place: play and pause, seek, mute and full screen. The tile keeps the video's shape when you resize it.
 - **Icons everywhere.** A new two-tone icon set (Kubai Icons) that animates on hover. Menus, dialogs and tile buttons that were text only now carry icons, and every item in the Create menu has its own.

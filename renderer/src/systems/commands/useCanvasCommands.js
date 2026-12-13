@@ -48,7 +48,8 @@ import { getImageTileSize } from "../import/imageSizing";
 import { getDropSpreadCenters } from "../import/dropTileLayout";
 import { getRenderableTileEntries } from "../layout/tileLayout";
 import { moveStackCards, stackCards, unstackCards } from "../stack/tileStack";
-import { mergeCards, unmergeGroup } from "../../tiles/merge/model";
+import { unmergeGroup } from "../../tiles/merge/model";
+import { rackTilesTogether } from "../../tiles/rack/rackTogether";
 import { LINK_CARD_SIZE } from "../../tiles/link/model";
 import { getArticleModePatch, getStandardLinkTileSize } from "../../tiles/link/articleView";
 import { getWebclipHeight } from "../../tiles/link/webclipCrop";
@@ -1082,27 +1083,29 @@ export function useCanvasCommands({
     return true;
   }, [commitWorkspaceChange]);
 
-  // Merged groups (tiles/merge/model.js): a tile dropped on another snaps
-  // into a group with it (or joins the group it's in); Unmerge splits one.
+  // A tile dropped on another: the two go on a new rack
+  // (tiles/rack/rackTogether.js). Merged groups (tiles/merge/model.js) are
+  // no longer made this way; Unmerge still splits an old one. Returns the
+  // new rack's id, or null.
   const mergeTiles = useCallback((dragTileId, targetTileId) => {
-    let frameId = null;
+    let rackId = null;
 
     commitWorkspaceChange((current) => updateCurrentActivePage(current, (page) => {
-      const result = mergeCards(page.cards, dragTileId, targetTileId);
+      const result = rackTilesTogether(page.cards, dragTileId, targetTileId);
 
       if (!result) {
         return page;
       }
 
-      frameId = result.frameId;
+      rackId = result.rackId;
       return { ...page, cards: result.cards };
     }));
 
-    if (frameId) {
-      log("success", "Merged tiles", { frameId, dragTileId, targetTileId });
+    if (rackId) {
+      log("success", "Racked tiles together", { rackId, dragTileId, targetTileId });
     }
 
-    return frameId;
+    return rackId;
   }, [commitWorkspaceChange, log]);
 
   const unmergeTiles = useCallback((frameId) => {

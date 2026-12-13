@@ -59,10 +59,13 @@ export function isMouseWheelEvent(event) {
 
 // scrollOnly (Home's board): every wheel, pinch or Ctrl+wheel scrolls up and
 // down at the board's own zoom; no zooming, no sideways pan, never above
-// the top.
-export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false }) {
+// the top, and never past the bottom of what's there (getScrollBottom: the
+// bottom of the content in world px).
+export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false, getScrollBottom = null }) {
   const scrollOnlyRef = useRef(scrollOnly);
   scrollOnlyRef.current = scrollOnly;
+  const getScrollBottomRef = useRef(getScrollBottom);
+  getScrollBottomRef.current = getScrollBottom;
   const [containerElement, setContainerElement] = useState(null);
   const [gridElement, setGridElement] = useState(null);
   const [contentElement, setContentElement] = useState(null);
@@ -553,7 +556,11 @@ export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false
           event.deltaMode,
           rect?.height ?? 800,
         );
-        const nextViewport = { x: 0, y: Math.min(0, vp.y - dy), zoom: vp.zoom };
+        const contentBottom = getScrollBottomRef.current?.();
+        const minY = Number.isFinite(contentBottom) && rect
+          ? Math.min(0, rect.height - (contentBottom * vp.zoom))
+          : -Infinity;
+        const nextViewport = { x: 0, y: Math.min(0, Math.max(minY, vp.y - dy)), zoom: vp.zoom };
         stopZoomAnimation();
         applyRenderedViewport(nextViewport);
         scheduleViewportCommit(nextViewport, { immediate: false });

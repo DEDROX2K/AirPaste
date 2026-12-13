@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTileAppContext } from "../../context/TileAppContext";
 import { useTileGesture } from "../../systems/interactions/useTileGesture";
 import {
@@ -27,6 +27,8 @@ import {
   normalizeRackTiers,
 } from "../../tiles/rack/layout";
 import { Spring, isRackReducedMotion, takeRackDockHint } from "../../tiles/rack/rackMotion";
+import { getRackBoardScale } from "../../systems/layout/tileLayout";
+import { HomeBoardContext } from "../home/HomeBoardContext";
 import TileShell from "./TileShell";
 import TILE_TYPES from "../../tiles/tileTypes";
 import "./RackTile.css";
@@ -243,6 +245,7 @@ const RackSlot = memo(function RackSlot({
                   width: `${tile.width}px`,
                   height: `${tile.height}px`,
                   transform: `translateX(${contentOffsetX.toFixed(2)}px) scale(${metrics.scale.toFixed(4)})`,
+                  "--rack-slot-scale": metrics.scale,
                 }}
               >
                 {renderTilePreview?.(tile)}
@@ -463,6 +466,7 @@ function RackTile({
   const materialId = normalizeRackMaterial(card.material);
   const material = RACK_MATERIALS[materialId];
   const frameStyle = normalizeRackFrameStyle(card.frameStyle);
+  const boardScale = getRackBoardScale(card);
   const gapIndex = Number.isFinite(rackState?.slotPreviewIndex) ? rackState.slotPreviewIndex : null;
   const gapWidth = gapIndex === null ? 0 : (rackState?.gapWidth ?? 0);
   const gapTier = gapIndex === null ? null : (Number.isFinite(rackState?.gapTier) ? rackState.gapTier : null);
@@ -503,7 +507,15 @@ function RackTile({
 
   const restLayout = useMemo(() => getRackLayout(spec), [spec]);
 
-  propsRef.current = { card, childTiles, metricsById, onBeginDrag, layout };
+  // Home's board: a tap on a racked folder opens its canvas, like a tap on
+  // a loose one.
+  const homeBoard = useContext(HomeBoardContext);
+  const openSlot = useCallback((tile) => {
+    if (tile?.type !== TILE_TYPES.CANVAS_FOLDER || !homeBoard?.openCanvas) return;
+    const item = homeBoard.itemsByKey?.get(tile.canvasKey);
+    if (item) homeBoard.openCanvas(item);
+  }, [homeBoard]);
+  propsRef.current = { card, childTiles, metricsById, onBeginDrag, layout, openSlot };
 
   const rackGesture = useTileGesture({
     card,
@@ -759,11 +771,13 @@ function RackTile({
         if (hint && hint.width > 0) {
           // Fly in from where it was on screen, at the size it was, with
           // its momentum; frame and caption grow in on the way.
+          // (In the rack's own units: on Home's board it's drawn scaled.)
+          const boardScale = getRackBoardScale(currentCard);
           const contentWidth = tile.width * tileMetrics.scale;
           const contentOffsetX = (tileMetrics.imageWidth - contentWidth) / 2;
-          const startScale = hint.width / contentWidth;
-          const localX = hint.x - currentCard.x - ((SLOT_FRAME_PADDING + contentOffsetX) * startScale);
-          const localY = hint.y - currentCard.y - (SLOT_FRAME_PADDING * startScale);
+          const startScale = hint.width / (contentWidth * boardScale);
+          const localX = ((hint.x - currentCard.x) / boardScale) - ((SLOT_FRAME_PADDING + contentOffsetX) * startScale);
+          const localY = ((hint.y - currentCard.y) / boardScale) - (SLOT_FRAME_PADDING * startScale);
 
           motion.x.snap(localX - engine.centerX);
           motion.y.snap(localY);
@@ -1014,7 +1028,7 @@ function RackTile({
         propsRef.current.onBeginDrag?.(tile, upEvent, { clientX: held.startX, clientY: held.startY }, {
           fx,
           fy,
-          scale: metrics.scale,
+          scale: metrics.scale * getRackBoardScale(propsRef.current.card),
         });
         return;
       }
@@ -1029,6 +1043,8 @@ function RackTile({
         motion.landing = true;
         motion.landT = performance.now();
         motion.dockT = 0;
+      } else if (upEvent?.type === "pointerup") {
+        propsRef.current.openSlot?.(tile);
       }
 
       kick();
@@ -1123,6 +1139,14 @@ function RackTile({
         aria-label={`${title} rack`}
         style={{
           height: `${restLayout.height}px`,
+          // Home's board: drawn at its own size, scaled to fill its grid
+          // spaces (the tile box around it is already the scaled size).
+          ...(boardScale !== 1 ? {
+            width: `${card.width}px`,
+            transform: `scale(${boardScale})`,
+            transformOrigin: "0 0",
+          } : {}),
+          "--rack-board-scale": boardScale,
           "--rack-rail-hi": material.rail[0],
           "--rack-rail-lo": material.rail[1],
           "--rack-name-ink": material.ink,

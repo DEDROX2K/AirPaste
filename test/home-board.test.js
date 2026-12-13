@@ -59,7 +59,7 @@ describe("Home board grid", () => {
 
 describe("racks on Home's board", () => {
   it("dropping one folder on another puts both on a new rack", async () => {
-    const { rackFoldersTogether } = await import("../renderer/src/lib/homeBoard.js");
+    const { rackTilesTogether: rackFoldersTogether } = await import("../renderer/src/tiles/rack/rackTogether.js");
     const { normalizeCard } = await import("../renderer/src/lib/workspace.js");
     const folder = (id, x) => normalizeCard({ id, type: "canvas-folder", canvasKey: id, x, y: 60 });
     const result = rackFoldersTogether([folder("a", 60), folder("b", 800)], "b", "a");
@@ -67,6 +67,26 @@ describe("racks on Home's board", () => {
     expect(rack.type).toBe("rack");
     expect(rack.tileIds).toEqual(["a", "b"]);
     expect(rackFoldersTogether(result.cards, "a", "b")).toBeNull();
+  });
+
+  it("a rack takes 1 space for 1 folder, then one more for every two", async () => {
+    const { getRackGridSpan } = await import("../renderer/src/lib/homeBoard.js");
+    expect([1, 2, 3, 4, 5, 6, 7].map((count) => getRackGridSpan(count, 6))).toEqual([1, 2, 2, 3, 3, 4, 4]);
+    expect(getRackGridSpan(9, 3)).toBe(3);
+  });
+
+  it("lays a rack out across its spaces, scaled to fill them", async () => {
+    const { layoutBoardGrid } = await import("../renderer/src/lib/homeBoard.js");
+    const { rackTilesTogether } = await import("../renderer/src/tiles/rack/rackTogether.js");
+    const { normalizeCard } = await import("../renderer/src/lib/workspace.js");
+    const folder = (id, x) => normalizeCard({ id, type: "canvas-folder", canvasKey: id, x, y: 60 });
+    const { cards } = rackTilesTogether([folder("a", 60), folder("b", 800), folder("c", 1600)], "b", "a");
+    const laid = layoutBoardGrid(cards, 4);
+    const rack = laid.find((card) => card.type === "rack");
+    const loose = laid.find((card) => card.id === "c");
+    // Two folders take two spaces: the next folder starts in the third.
+    expect(rack.boardScale).toBeGreaterThan(1);
+    expect(loose.x).toBeCloseTo(rack.x + (rack.width * rack.boardScale) + 96, 0);
   });
 
   it("fits the grid to the window: wider windows get more columns", async () => {

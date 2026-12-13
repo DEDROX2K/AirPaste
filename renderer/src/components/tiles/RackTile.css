@@ -167,6 +167,18 @@
   pointer-events: auto;
 }
 
+/* The rack isn't a box: no rectangle shadow from the shared tile states.
+   Selected or dragged, the rack itself (shelf and what stands on it) casts
+   a soft shadow that follows its shape. */
+.card--rack::before,
+.card--rack::after {
+  display: none;
+}
+
+.card--rack:is(.card--selected, .card--dragging) .rack {
+  filter: drop-shadow(0 calc(8px / var(--canvas-zoom, 1)) calc(14px / var(--canvas-zoom, 1)) rgb(0 0 0 / 0.22));
+}
+
 /* Selected: an outline traced on the shelf itself. */
 .card--selected .rack__shelf-path {
   stroke: var(--ap-accent, #8fb4ff);
