@@ -1,0 +1,232 @@
+/* PDF tile. A white title pill sits over a grey frame; the frame holds the
+   first page (minimized) or every page (expanded), and an expanded tile has
+   a second white Minimize pill hanging under the frame. Layout numbers
+   mirror tiles/file/pdfFile.js (header 46, frame from 26, page inset 11 and
+   32 under the pill, dock 38). Hover/selected shadows are the standard tile
+   states, painted on the frame because the tile is not a rectangle. */
+
+.card--pdf {
+  --pdf-ink: #000000;
+  --pdf-pill: #ffffff;
+  --pdf-frame: #c3c3c37a;
+  --pdf-radius: var(--ap-radius-lg, 22px);
+}
+
+/* The frame draws the standard shadows (the tile's box is not its shape). */
+.card.card--pdf::before,
+.card.card--pdf::after {
+  content: none;
+}
+
+.pdf-tile {
+  position: relative;
+  width: 100%;
+  /* The card has no height of its own: every child is absolute. */
+  height: var(--tile-height, 100%);
+  color: var(--pdf-ink);
+  font-family: "Inter", var(--ap-font-body, system-ui, sans-serif);
+  user-select: none;
+}
+
+/* The frame: from 26px down, to the bottom (above the dock when expanded).
+   It carries the standard hover / selected shadows; the body inside is the
+   frosted grey that clips the pages while the tile grows or shrinks. */
+.pdf-tile__frame {
+  position: absolute;
+  inset: 26px 0 0;
+  border-radius: var(--pdf-radius);
+}
+
+.pdf-tile--expanded .pdf-tile__frame {
+  bottom: 38px;
+}
+
+.pdf-tile__frame::before,
+.pdf-tile__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity var(--tile-state-duration, 160ms) ease;
+}
+
+.pdf-tile__frame::before {
+  box-shadow: var(--tile-shadow-hover);
+  opacity: var(--tile-hover-on, 0);
+}
+
+.pdf-tile__frame::after {
+  box-shadow: var(--tile-shadow-selected);
+  opacity: var(--tile-selected-on, 0);
+}
+
+.pdf-tile__body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 32px 11px 11px;
+  border-radius: var(--pdf-radius);
+  /* Frosted grey: the canvas shows through, softly blurred. */
+  background: var(--pdf-frame);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Never blur while the tile moves (a live backdrop-filter makes the canvas
+   repaint every drag frame), or when it is drawn simplified. */
+.card--dragging .pdf-tile__body,
+.card--simplified .pdf-tile__body {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Expand / Minimize glide: the height, the frame's bottom edge, the pages
+   fading in and the dock rising in. Off while a width resize is live. */
+.pdf-tile--gliding {
+  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pdf-tile--gliding .pdf-tile__frame {
+  transition: bottom 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pdf-tile-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pdf-tile-dock-in {
+  from { opacity: 0; translate: -50% 14px; }
+  to { opacity: 1; translate: -50% 0; }
+}
+
+.pdf-tile--gliding .pdf-tile__sheet {
+  animation: pdf-tile-fade-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pdf-tile__toggle--dock {
+  animation: pdf-tile-dock-in 360ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-tile--gliding,
+  .pdf-tile--gliding .pdf-tile__frame { transition: none; }
+  .pdf-tile--gliding .pdf-tile__sheet,
+  .pdf-tile__toggle--dock { animation: none; }
+}
+
+/* White title pill over the top of the frame. */
+.pdf-tile__header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 46px;
+  padding: 0 6px 0 18px;
+  border-radius: 999px;
+  background: var(--pdf-pill);
+}
+
+.pdf-tile__title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Expand / Minimize: just the icon. The header one sits bare on the pill;
+   the dock one is the white pill under the frame. */
+.pdf-tile__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+.pdf-tile__toggle[aria-pressed="true"] {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.pdf-tile__toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px !important;
+  background: transparent;
+  color: var(--pdf-ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, scale 140ms ease;
+}
+
+.pdf-tile__toggle:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.07) !important;
+}
+
+.pdf-tile__toggle:active {
+  scale: 0.94;
+}
+
+.pdf-tile__toggle--dock {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  z-index: 1;
+  width: 64px;
+  background: var(--pdf-pill);
+}
+
+.pdf-tile__toggle--dock:hover:not(:disabled) {
+  background: #f1f1f1 !important;
+}
+
+/* Pages. */
+.pdf-tile__pages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pdf-tile__sheet {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ap-radius-xs, 12px);
+  background: #ffffff;
+}
+
+.pdf-page,
+.pdf-page__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-page__canvas--cover {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.pdf-page__canvas--fill {
+  object-fit: fill;
+}
+
+.pdf-tile__error {
+  display: grid;
+  place-items: center;
+  border-radius: var(--ap-radius-xs, 12px);
+  background: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.7;
+}

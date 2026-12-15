@@ -52,12 +52,12 @@ describe("normalizeCard", () => {
   it("normalizes a file card, deriving the title from the file name when no title is set", () => {
     const card = normalizeCard({
       type: "file",
-      file: { relativePath: "assets/report.pdf", fileName: "report.pdf", extension: "pdf", sizeBytes: 100 },
+      file: { relativePath: "assets/scene.blend", fileName: "scene.blend", extension: "blend", sizeBytes: 100 },
     });
 
     expect(card.type).toBe("file");
-    expect(card.title).toBe("report.pdf");
-    expect(card.file).toMatchObject({ relativePath: "assets/report.pdf", fileName: "report.pdf" });
+    expect(card.title).toBe("scene.blend");
+    expect(card.file).toMatchObject({ relativePath: "assets/scene.blend", fileName: "scene.blend" });
     expect(card.width).toBe(344);
     // The default file design keeps 610 x 415 proportions.
     expect(card.height).toBe(234);

@@ -307,6 +307,29 @@ html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__toggle.is-ac
   opacity: 1;
 }
 
+/* Performance: the same chip as the others, icon only, with a small dot
+   that shows the frame rate (green / amber / red). */
+html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__perf {
+  position: relative;
+}
+
+.canvas-minimap__perf-slot:empty {
+  display: none;
+}
+
+.canvas-minimap__perf-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34c759;
+}
+
+.canvas-minimap__perf--warn .canvas-minimap__perf-dot { background: #ff9f0a; }
+.canvas-minimap__perf--bad .canvas-minimap__perf-dot { background: #ff3b30; }
+
 html .app-shell--ready .app-window .canvas-minimap .canvas-minimap__panel {
   border-radius: var(--ap-radius-sm);
 }

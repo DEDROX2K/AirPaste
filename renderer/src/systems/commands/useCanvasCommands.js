@@ -39,6 +39,9 @@ import {
   FOLDER_STICKY_DEFAULT_WIDTH,
   STICKY_DESIGN_CODE_FILE,
   STICKY_DESIGN_FOLDER,
+  STICKY_DESIGN_NOTE,
+  NOTE_STICKY_DEFAULT_WIDTH,
+  getNoteStickyMinHeight,
   getCodeFileHeight,
   getFolderStickyMinHeight,
   getLastStickyColor,
@@ -748,6 +751,15 @@ export function useCanvasCommands({
     height: getFolderStickyMinHeight(FOLDER_STICKY_DEFAULT_WIDTH),
     ...options,
     sticky: { design: STICKY_DESIGN_FOLDER, color: undefined, ...options?.sticky },
+  }), [createSticky]);
+
+  // A sticky in the soft "note" design (right-click > Add sticky note); like
+  // the others it picks its own colour.
+  const createNoteSticky = useCallback((preferredCenter = null, options = {}) => createSticky(preferredCenter, {
+    width: NOTE_STICKY_DEFAULT_WIDTH,
+    height: getNoteStickyMinHeight(NOTE_STICKY_DEFAULT_WIDTH),
+    ...options,
+    sticky: { design: STICKY_DESIGN_NOTE, color: undefined, ...options?.sticky },
   }), [createSticky]);
 
   // A sticky in the "code-file" design; its colour is its language.
@@ -1809,6 +1821,7 @@ export function useCanvasCommands({
     createSticky,
     createFolderSticky,
     createCodeFileSticky,
+    createNoteSticky,
     createPaperNote,
     addNoteFromVault,
     convertTextCardToFile,
@@ -1869,6 +1882,7 @@ export function useCanvasCommands({
     createSticky,
     createFolderSticky,
     createCodeFileSticky,
+    createNoteSticky,
     createPaperNote,
     addNoteFromVault,
     convertTextCardToFile,

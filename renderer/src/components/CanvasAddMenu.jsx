@@ -35,7 +35,8 @@ const MENU_SECTIONS = [
     items: [
       { key: "text-card", label: "Quick text", icon: "text", command: "createTextCard" },
       { key: "label", label: "Label", icon: "label", command: "createLabel" },
-      { key: "sticky", label: "Sticky note", icon: "sticky", command: "createSticky" },
+      { key: "note-sticky", label: "Sticky note", icon: "sticky", command: "createNoteSticky" },
+      { key: "sticky", label: "Square sticky", icon: "sticky", command: "createSticky" },
       { key: "folder-sticky", label: "Folder note", icon: "folder", command: "createFolderSticky" },
       { key: "code-file-sticky", label: "Code file", icon: "code-file", command: "createCodeFileSticky" },
       { key: "paper-note", label: "Paper note", icon: "paper-note", command: "createPaperNote" },

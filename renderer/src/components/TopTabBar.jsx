@@ -126,7 +126,7 @@ function TitlebarCluster({ isHomeActive, onHome }) {
     <div className="titlebar-cluster" role="toolbar" aria-label="Home">
       <button
         type="button"
-        className={`titlebar-chip${isHomeActive ? " is-current" : ""}`}
+        className={`titlebar-chip titlebar-chip--home${isHomeActive ? " is-current" : ""}`}
         onClick={() => {
           if (isHomeActive) {
             openLaunchSplash();
@@ -138,7 +138,7 @@ function TitlebarCluster({ isHomeActive, onHome }) {
         aria-label="Home"
         aria-current={isHomeActive ? "page" : undefined}
       >
-        <Home size={16} aria-hidden="true" />
+        <Home size={28} aria-hidden="true" />
       </button>
     </div>
   );

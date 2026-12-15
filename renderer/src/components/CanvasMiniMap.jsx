@@ -254,6 +254,8 @@ export default function CanvasMiniMap({ canvas, tiles, hidden = false, showTheme
       </button>
       ) : null}
       {showTheme ? <CanvasThemeButton /> : null}
+      {/* The performance toggle (CanvasPerformanceOverlay) portals in here. */}
+      {showTheme ? <div className="canvas-minimap__perf-slot" data-perf-slot /> : null}
       {showMap && isOpen ? (
       <div
         ref={panelRef}

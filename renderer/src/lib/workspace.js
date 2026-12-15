@@ -164,14 +164,23 @@ import {
   normalizeVideoAspectRatio,
 } from "../tiles/file/videoFile";
 import {
+  clampPdfTileWidth,
+  getPdfTileHeight,
+  isPdfFileExtension,
+  normalizePdfPageAspects,
+} from "../tiles/file/pdfFile";
+import {
   STICKY_DESIGN_CODE_FILE,
   STICKY_DESIGN_FOLDER,
+  STICKY_DESIGN_NOTE,
   clampCodeFileWidth,
   clampFolderStickyWidth,
+  clampNoteStickyWidth,
   clampStickySize,
   getCodeFileHeight,
   getCodeFileLanguageIdForExtension,
   getFolderStickyMinHeight,
+  getNoteStickyMinHeight,
 } from "../tiles/sticky/model";
 import {
   PAPER_NOTE_CARD_SIZE,
@@ -1084,25 +1093,40 @@ function normalizeCardFresh(card, fallbackIndex = 0) {
   // An imported coding file (.html, .css, ...) shows as a code-file card too.
   const isCodeFileCard = (isLocalSticky && canvasText.sticky.design === STICKY_DESIGN_CODE_FILE)
     || (type === FILE_CARD_TYPE && getCodeFileLanguageIdForExtension(file?.extension) !== null);
-  const stickySize = isLocalSticky && !isFolderSticky && !isCodeFileCard
+  // A note sticky keeps its width; its height follows its text (at least the
+  // height of an empty one).
+  const isNoteSticky = isLocalSticky && canvasText.sticky.design === STICKY_DESIGN_NOTE;
+  const stickySize = isLocalSticky && !isFolderSticky && !isCodeFileCard && !isNoteSticky
     ? clampStickySize(Number.isFinite(card?.width) ? card.width : size.width)
     : null;
   // An imported video plays in the video tile, at the video's proportions.
   const isVideoFileCard = type === FILE_CARD_TYPE && !isCodeFileCard && isVideoFileExtension(file?.extension);
   const videoAspectRatio = isVideoFileCard ? normalizeVideoAspectRatio(card?.videoAspectRatio) : null;
+  // An imported PDF shows in the PDF tile: minimized, or expanded to every page.
+  const isPdfFileCard = type === FILE_CARD_TYPE && !isCodeFileCard && !isVideoFileCard && isPdfFileExtension(file?.extension);
+  const pdfPages = isPdfFileCard ? normalizePdfPageAspects(card?.pdfPages) : [];
+  const pdfExpanded = isPdfFileCard && card?.pdfExpanded === true;
   // Every other imported file uses the default file design.
-  const isDefaultFileCard = type === FILE_CARD_TYPE && !isCodeFileCard && !isVideoFileCard;
+  const isDefaultFileCard = type === FILE_CARD_TYPE && !isCodeFileCard && !isVideoFileCard && !isPdfFileCard;
   // Sizes of the stickies (and files) that aren't square, by design.
   const designStickyWidth = isFolderSticky
     ? clampFolderStickyWidth(card?.width)
+    : isNoteSticky ? clampNoteStickyWidth(card?.width)
     : isCodeFileCard ? clampCodeFileWidth(card?.width)
     : isDefaultFileCard ? clampDefaultFileWidth(card?.width)
-    : isVideoFileCard ? clampVideoTileWidth(card?.width) : null;
+    : isVideoFileCard ? clampVideoTileWidth(card?.width)
+    : isPdfFileCard ? clampPdfTileWidth(card?.width) : null;
   const designStickyHeight = isFolderSticky
     ? Math.max(getFolderStickyMinHeight(designStickyWidth), Number.isFinite(card?.height) ? card.height : 0)
+    : isNoteSticky
+      ? Math.max(
+        getNoteStickyMinHeight(designStickyWidth, canvasText.sticky.fontSize),
+        Number.isFinite(card?.height) ? card.height : 0,
+      )
     : isCodeFileCard ? getCodeFileHeight(designStickyWidth)
     : isDefaultFileCard ? getDefaultFileHeight(designStickyWidth)
-    : isVideoFileCard ? getVideoTileHeight(designStickyWidth, videoAspectRatio) : null;
+    : isVideoFileCard ? getVideoTileHeight(designStickyWidth, videoAspectRatio)
+    : isPdfFileCard ? getPdfTileHeight(designStickyWidth, pdfPages, pdfExpanded) : null;
   const paperNoteTitle = type === PAPER_NOTE_CARD_TYPE ? normalizePaperNoteTitle(card?.title) : "";
   const paperNoteSubtitle = type === PAPER_NOTE_CARD_TYPE ? normalizePaperNoteSubtitle(card?.subtitle) : "";
   const paperNoteText = type === PAPER_NOTE_CARD_TYPE ? normalizePaperNoteText(card?.text) : "";
@@ -1261,6 +1285,12 @@ function normalizeCardFresh(card, fallbackIndex = 0) {
     fileColor: isDefaultFileCard ? normalizeFileColor(card?.fileColor) : null,
     // A video file's width / height, once its metadata has loaded.
     videoAspectRatio,
+    // A PDF file's page proportions (width / height each) once it has been
+    // read, and whether the tile shows every page.
+    pdfPages: isPdfFileCard ? pdfPages : [],
+    pdfExpanded,
+    // Expanded PDF pages drawn sharp (true) or compressed (false, default).
+    pdfHiRes: isPdfFileCard && card?.pdfHiRes === true,
     productAsin: type === AMAZON_PRODUCT_CARD_TYPE ? String(card?.productAsin ?? "") : "",
     productPrice: type === AMAZON_PRODUCT_CARD_TYPE ? String(card?.productPrice ?? "") : "",
     productDomain: type === AMAZON_PRODUCT_CARD_TYPE ? String(card?.productDomain ?? "") : "",

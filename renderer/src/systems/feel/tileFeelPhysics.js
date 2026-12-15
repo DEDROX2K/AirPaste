@@ -158,6 +158,10 @@ export function isFeelAtRest(feel) {
 // The CSS the card consumes: --feel-x / --feel-y (px offset, in the card's
 // own translate) and --feel-transform (perspective tilt, stretch along the
 // drag direction, lift scale and roll).
+// The tilt, roll and stretch along the drag direction are switched off for
+// now (the numbers are still computed, so turning them back on is a flag).
+const FEEL_TILT_ENABLED = false;
+
 export function getFeelStyle(feel, { flat = false } = {}) {
   const lift = feel.lift.x;
   const scale = 1 + lift * FEEL.LIFT_SCALE;
@@ -167,7 +171,7 @@ export function getFeelStyle(feel, { flat = false } = {}) {
 
   // The perspective tilt is a 3D transform, the heaviest thing here for a GPU:
   // only a lone tile gets it. Several tiles moving together stay flat (2D).
-  if (!flat) {
+  if (FEEL_TILT_ENABLED && !flat) {
     parts.push(`perspective(${FEEL.PERSPECTIVE}px)`);
 
     if (Math.abs(feel.rx.x) > 0.001 || Math.abs(feel.ry.x) > 0.001) {
@@ -175,13 +179,13 @@ export function getFeelStyle(feel, { flat = false } = {}) {
     }
   }
 
-  if (Math.abs(feel.rot.x) > 0.001) {
+  if (FEEL_TILT_ENABLED && Math.abs(feel.rot.x) > 0.001) {
     parts.push(`rotate(${feel.rot.x.toFixed(3)}deg)`);
   }
 
   parts.push(`scale(${scale.toFixed(4)})`);
 
-  if (stretch > 0.0003) {
+  if (FEEL_TILT_ENABLED && stretch > 0.0003) {
     parts.push(
       `rotate(${angleDeg.toFixed(1)}deg)`,
       `scale(${(1 + stretch).toFixed(4)}, ${(1 - stretch * 0.6).toFixed(4)})`,

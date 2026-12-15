@@ -18,10 +18,12 @@ import StickyNoteTile from "../components/tiles/StickyNoteTile";
 import NotedLinkTile from "../components/tiles/NotedLinkTile";
 import StickyCodeFileTile from "../components/tiles/StickyCodeFileTile";
 import StickyFolderTile from "../components/tiles/StickyFolderTile";
+import StickyRoundTile from "../components/tiles/StickyRoundTile";
 import StickyTile from "../components/tiles/StickyTile";
 import TableTile from "../components/tiles/TableTile";
 import TextBoxTile from "../components/tiles/TextBoxTile";
 import VideoTile from "../components/tiles/VideoTile";
+import PdfTile from "../components/tiles/PdfTile";
 import WeatherTile from "../components/tiles/WeatherTile";
 import XPostTile from "../components/tiles/XPostTile";
 import XProfileTile from "../components/tiles/XProfileTile";
@@ -33,8 +35,9 @@ import {
 import TILE_TYPES from "./tileTypes";
 import validateTileRegistry from "./validateTileRegistry";
 import { isLinkNoteOpen } from "./link/notedLink";
+import { isPdfFileCard } from "./file/pdfFile";
 import { isVideoFileCard } from "./file/videoFile";
-import { STICKY_DESIGN_CODE_FILE, STICKY_DESIGN_FOLDER, getFileCardCodeLanguageId } from "./sticky/model";
+import { STICKY_DESIGN_CODE_FILE, STICKY_DESIGN_FOLDER, STICKY_DESIGN_NOTE, getFileCardCodeLanguageId } from "./sticky/model";
 
 function createPlaceholderTile(displayName) {
   function PlaceholderTile() {
@@ -222,6 +225,7 @@ if (import.meta.env.DEV) {
 const STICKY_DESIGN_COMPONENTS = {
   [STICKY_DESIGN_FOLDER]: StickyFolderTile,
   [STICKY_DESIGN_CODE_FILE]: StickyCodeFileTile,
+  [STICKY_DESIGN_NOTE]: StickyRoundTile,
 };
 
 // Resolves the component for an actual card instance, not just its type:
@@ -260,6 +264,15 @@ export function getTileRegistration(cardOrType) {
       ...tileRegistry[tileType],
       displayName: "Video Tile",
       Component: VideoTile,
+    };
+  }
+
+  // An imported PDF shows in the PDF tile (minimized, or every page).
+  if (tileType === TILE_TYPES.FILE && isPdfFileCard(cardOrType)) {
+    return {
+      ...tileRegistry[tileType],
+      displayName: "PDF Tile",
+      Component: PdfTile,
     };
   }
 

@@ -35,6 +35,7 @@ A tile feature is not complete until:
 | Implemented | Files & Navigation | File Tile | `file` | Local file reference with an open action. | `renderer/src/components/tiles/FileTile.jsx` | `renderer/src/lib/workspace.js` | No direct Add menu entry. | No seeded examples yet | No dedicated diagnostics. | Created from file import flows. |
 | Implemented | Link & Media | Link Tile | `link` | Bookmark, preview, and media reference tile for web links. | `renderer/src/components/tiles/LinkTile.jsx` | `renderer/src/lib/workspace.js` | No direct Add menu entry. Usually created from paste/import. | Yes | Dedicated preview diagnostics and Codex copy report in DEV/testing flows. | Stable core tile type. |
 | Implemented | Link & Media | Video Tile | `file` | Imported video file (.mp4, .m4v, .webm, .mov, .ogv) played in place: first frame + play button, then a slim control bar (play/pause, seek, time, mute, fullscreen). | `renderer/src/components/tiles/VideoTile.jsx` | `renderer/src/tiles/file/videoFile.js`, `renderer/src/lib/workspace.js` | No. Created by dropping a video file. | No seeded examples yet | No dedicated diagnostics. | Implemented as `type: "file"` with a video extension; takes the video's aspect ratio (`videoAspectRatio`). |
+| Implemented | Link & Media | PDF Tile | `file` | Imported PDF (.pdf), minimized by default: title pill with Expand over the first page; expanded: every page stacked (portrait or landscape) with Minimize at the top and again under the frame. | `renderer/src/components/tiles/PdfTile.jsx` | `renderer/src/tiles/file/pdfFile.js`, `renderer/src/lib/workspace.js` | No. Created by dropping a PDF file. | No seeded examples yet | No dedicated diagnostics. | Implemented as `type: "file"` with a pdf extension; pages drawn with pdf.js (lazy chunk) and only while near the viewport. Height is derived from width, page proportions (`pdfPages`) and `pdfExpanded`. |
 | Implemented | Link & Media | Image Tile | `link` | Imported image tile rendered through the link tile system. | `renderer/src/components/tiles/LinkTile.jsx` | `renderer/src/lib/workspace.js` | No direct Add menu entry. Created through import/paste flows. | No seeded examples yet | No dedicated image-only copy report. Uses clean serializable link payload. | Implemented as `type: "link"` plus `contentKind: "image"`, not as a separate type id. |
 | Implemented | Commerce | Product Tile | `amazon-product` | Product tile for shop links: Amazon, eBay and any page with product data. | `renderer/src/components/tiles/AmazonProductTile.jsx` | `renderer/src/lib/workspace.js` | No | No seeded examples yet | No dedicated copy report documented. | Specialized link-like tile. |
 | Implemented | Organisation | Merged Tiles | `merge-note` | Frame + short note around tiles dropped on each other. | `renderer/src/components/tiles/MergeNoteTile.jsx` | `renderer/src/tiles/merge/model.js` | No | No seeded examples yet | No dedicated copy report documented. | Created by dropping a tile on another; not added directly. |
@@ -50,6 +51,7 @@ A tile feature is not complete until:
 | Implemented | Tracking & Productivity | Deadline Countdown Tile | `deadline` | Live countdown to a deadline or launch. | `renderer/src/components/tiles/DeadlineTile.jsx` | `renderer/src/lib/workspace.js` | Yes | Yes | Dedicated deadline diagnostics and Codex copy report in DEV/testing flows. | Rewritten with a cleaner dashboard-style layout. |
 | Implemented | Tracking & Productivity | Progress Bar Tile | `progress` | Progress indicator, optionally linked to checklist completion. | `renderer/src/components/tiles/ProgressTile.jsx` | `renderer/src/lib/workspace.js` | No | No | Dedicated progress diagnostics and Codex copy report in DEV/testing flows. | Legacy hidden tile kept for workspace compatibility. |
 | Implemented | Layout & Containment | Rack Tile | `rack` | Shelf that holds tiles in captioned frames, with spring drag on/off. | `renderer/src/components/tiles/RackTile.jsx` | `renderer/src/lib/workspace.js` | Yes | No seeded examples yet | No dedicated diagnostics/copy report yet. State is serializable. | Stable container tile. |
+| Implemented | Notes & Writing | Sticky Note Tile (note design) | `canvas-text` | Soft rounded sticky: flat colour, squircle corners, dark brown text that reflows with the width. The height follows the text like a checklist. | `renderer/src/components/tiles/StickyRoundTile.jsx` | `renderer/src/tiles/sticky/model.js`, `renderer/src/lib/workspace.js` | Yes ("Sticky note"), and the canvas right-click menu ("Add sticky note"). | No seeded examples yet | No dedicated diagnostics. | A local sticky (`variant: "sticky"`) with `sticky.design: "note"`. Other designs: classic ("Square sticky"), folder, code-file. |
 | Implemented | Notes & Writing | Paper Note Tile | `paper-note` | Vertical notebook-paper note with an immersive fullscreen write mode, Obsidian-style live preview (lists, tasks, code, highlight), slash menu and selection toolbar. | `renderer/src/components/tiles/PaperNoteTile.jsx` | `renderer/src/lib/workspace.js`, `renderer/src/tiles/paperNote/model.js` | Yes | Yes | No dedicated diagnostics/copy report yet. State is serializable. | Canvas preview is read-only and renders the same markdown tree as the editor; all editing happens in the fullscreen overlay. Extra stacked pages are a decorative pagination cue, not separate tiles. |
 | Planned | Structure & Systems | Node Group Tile | `node-group` | Future grouping/system wrapper for related tiles. | Placeholder in `renderer/src/tiles/tileRegistry.js` | Not normalized in active workspace model yet | No | No | None | Registry placeholder only. |
 | Planned | Interactive | Game Tile | `game` | Future embedded interactive/game surface. | Placeholder in `renderer/src/tiles/tileRegistry.js` | Not normalized in active workspace model yet | No | No | None | Registry placeholder only. |
@@ -123,6 +125,7 @@ A tile feature is not complete until:
   - Created through image import/paste flows
   - Renders as an image-first tile with no bookmark action strip
   - Keeps image asset metadata in the tile payload
+  - Selected (single), it shows the standard resize frame: corner handles and left/right dots resize it with its proportions kept (`tiles/link/imageResize.js`); stickers and noted images don't
 - Data model:
 ```js
 {
@@ -185,6 +188,33 @@ A tile feature is not complete until:
 - Known limitations:
   - Plays what Chromium can decode: H.264/AAC .mp4 and .mov, VP8/VP9/AV1 .webm, Theora .ogv. Other codecs show "Can't play this video".
   - Playback state (position) isn't saved.
+
+## PDF Tile
+
+- Type ID: `file` (a file card whose extension is `pdf`)
+- Category: Link & Media
+- Status: Implemented
+- Purpose: Show an imported PDF on the canvas, small by default and fully readable on demand.
+- User-facing UX:
+  - Created by dropping a PDF file
+  - Minimized (default): a white title pill with an Expand button over a grey frame holding the first page (portrait pages crop to a square, landscape ones show up to 3:2)
+  - Expand: every page stacks in the frame, portrait or landscape, and the tile grows downward; a Minimize button sits in the pill and a second one hangs under the frame
+  - Side handles change the width; the height always follows from the pages
+  - Expanded, an icon button in the pill switches pages between compressed (default, light) and hi-res (sharp when zoomed in); saved as `pdfHiRes`
+  - Expand / Minimize glides (the height eases, pages fade in, the bottom Minimize rises in)
+  - The grey frame is frosted (`#c3c3c37a` with a blur); the blur is switched off while the tile is dragged
+  - Pages are only painted while near the viewport
+- Data model:
+```js
+{
+  type: "file",
+  title: "Pitch.pdf",
+  file: { relativePath: "docs/Pitch.pdf", fileName: "Pitch.pdf", extension: "pdf" },
+  pdfExpanded: false,          // saved state
+  pdfHiRes: false,             // expanded pages drawn hi-res
+  pdfPages: [1.294, 1.294],    // width / height of each page, saved once the file has been read
+}
+```
 
 ## Merged Tiles (`merge-note`)
 
@@ -708,6 +738,14 @@ A tile feature is not complete until:
 - Future improvements:
   - Add QA seeds for empty, partially filled, and full rack states.
   - Add rack-specific diagnostics if slot bugs become common.
+
+## Sticky Note Tile (note design)
+
+- Type: `canvas-text`, `variant: "sticky"`, `sticky.design: "note"` (`StickyRoundTile`).
+- Summoned from the canvas right-click menu ("Add sticky note"), or the Create menu. It starts selected and ready to type.
+- Look: flat colour (orange default, yellow, pink, lilac, blue, green) with big squircle corners and dark brown text. Selected, it shows four dots on its corners instead of a frame.
+- Text: the shared `NoteTextEditor` / `NoteTextView`. Click a selected note or double-click to type; Esc or clicking away saves.
+- Size: dragging a corner dot changes the width only (220-960); the text reflows and the height follows it (never shorter than three empty lines), written back to `card.height` like the checklist. Text size (S/M/L) is in the floating toolbar and does not scale with the width.
 
 ## Paper Note Tile
 

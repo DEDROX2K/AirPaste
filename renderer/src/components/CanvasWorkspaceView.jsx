@@ -47,6 +47,7 @@ import { GITHUB_REPO_CARD_TYPE } from "../tiles/github/model";
 import { X_POST_CARD_TYPE, X_PROFILE_CARD_TYPE } from "../tiles/x/model";
 import { getAdjacentStickyPosition, getFileCardCodeLanguageId, normalizeStickyStyle } from "../tiles/sticky/model";
 import { OPEN_FILE_COLOR_EVENT } from "../tiles/file/defaultFileDesign";
+import { isPdfFileCard } from "../tiles/file/pdfFile";
 import { isVideoFileCard } from "../tiles/file/videoFile";
 import { OPEN_RACK_STYLE_EVENT } from "../tiles/rack/model";
 import {
@@ -868,7 +869,7 @@ function CanvasPerformanceOverlay({
   // "open" / "closing" (warping back into the icon) / "closed".
   const [phase, setPhase] = useState(() => (dock.expanded ? "open" : "closed"));
   const [isDragging, setIsDragging] = useState(false);
-  // The titlebar mounts in the same commit, so look the slot up after it.
+  // The closed toggle lives under Theme in the minimap stack (CanvasMiniMap).
   const [titlebarSlot, setTitlebarSlot] = useState(null);
   const dragStateRef = useRef(null);
   const closeTimerRef = useRef(0);
@@ -962,9 +963,16 @@ function CanvasPerformanceOverlay({
 
   useEffect(() => () => window.clearTimeout(closeTimerRef.current), []);
 
+  // The stack can mount after this (tiles arriving, panes opening), so look
+  // the slot up again after every render; it only sets state when it changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    setTitlebarSlot(document.getElementById("titlebar-right-slot"));
-  }, []);
+    const slot = document.querySelector("[data-perf-slot]");
+
+    if (slot !== titlebarSlot) {
+      setTitlebarSlot(slot);
+    }
+  });
 
   // Dragging works from the icon and the panel header. The anchor is the
   // top-right corner (right/top from the window edges), so the panel opens
@@ -1130,13 +1138,13 @@ function CanvasPerformanceOverlay({
     return createPortal(
       <button
         type="button"
-        className={`titlebar-perf-toggle titlebar-perf-toggle--${fpsTone}`}
+        className={`canvas-minimap__toggle canvas-minimap__perf canvas-minimap__perf--${fpsTone}`}
         aria-label={`Performance: ${Math.round(snapshot.fps)} fps. Open panel`}
-        title="Performance"
+        title={`Performance: ${Math.round(snapshot.fps)} fps`}
         onClick={openPanel}
       >
-        <Gauge size={14} aria-hidden="true" />
-        <span className="titlebar-perf-toggle__fps">{Math.round(snapshot.fps)}</span>
+        <Gauge size={16} aria-hidden="true" />
+        <span className="canvas-minimap__perf-dot" aria-hidden="true" />
       </button>,
       titlebarSlot,
     );
@@ -2273,8 +2281,8 @@ export default function CanvasWorkspaceView() {
     quickTextDraftNodeRef.current = node;
     writeQuickTextDraft(node, quickTextDraftRef.current);
   }, []);
-  const beginStickyCreation = useStableCallback((worldPoint, options = {}) => {
-    const sticky = commands.createSticky(worldPoint, options);
+  const beginStickyCreation = useStableCallback((worldPoint, options = {}, create = commands.createSticky) => {
+    const sticky = create(worldPoint, options);
 
     if (!sticky) {
       return false;
@@ -2294,6 +2302,10 @@ export default function CanvasWorkspaceView() {
       { width: card.width, height: card.height, sticky: { color, fontSize } },
     );
   });
+  // The soft "note" sticky from the right-click menu: same flow, ready to type.
+  const beginNoteStickyCreation = useStableCallback((worldPoint) => (
+    beginStickyCreation(worldPoint, {}, commands.createNoteSticky)
+  ));
   const beginChecklistCreation = useCallback((worldPoint) => {
     const checklist = commands.createChecklist(worldPoint);
 
@@ -3444,7 +3456,8 @@ export default function CanvasWorkspaceView() {
   // An imported file in the default design (not a coding file).
   const isDefaultFileContextTile = activeContextTile?.type === TILE_TYPES.FILE
     && getFileCardCodeLanguageId(activeContextTile) === null
-    && !isVideoFileCard(activeContextTile);
+    && !isVideoFileCard(activeContextTile)
+    && !isPdfFileCard(activeContextTile);
   const isCounterContextTile = activeContextTile?.type === COUNTER_CARD_TYPE;
   const isDeadlineContextTile = activeContextTile?.type === DEADLINE_CARD_TYPE;
   const isProgressContextTile = activeContextTile?.type === PROGRESS_CARD_TYPE;
@@ -3541,6 +3554,14 @@ export default function CanvasWorkspaceView() {
 
     return beginTextBoxCreation(radialMenu.worldPoint);
   }, [beginTextBoxCreation, radialMenu]);
+
+  const handleRadialCreateStickyNote = useCallback(() => {
+    if (!radialMenu?.worldPoint) {
+      return false;
+    }
+
+    return beginNoteStickyCreation(radialMenu.worldPoint);
+  }, [beginNoteStickyCreation, radialMenu]);
 
   const handleRadialCreateChecklist = useCallback(() => {
     if (!radialMenu?.worldPoint) {
@@ -3893,6 +3914,7 @@ export default function CanvasWorkspaceView() {
       onOpenFolderIcon: handleOpenFolderIcon,
       onCreateLink: handleRadialLink,
       onCreateText: handleRadialText,
+      onCreateStickyNote: handleRadialCreateStickyNote,
       onCreateChecklist: handleRadialCreateChecklist,
       onCreatePaperNote: handleRadialCreatePaperNote,
       onEditText: handleRadialEditText,
@@ -3916,6 +3938,7 @@ export default function CanvasWorkspaceView() {
     handleOpenFolderIcon,
     contextRack,
     handleRadialText,
+    handleRadialCreateStickyNote,
     handleRadialCreateChecklist,
     handleRadialCreatePaperNote,
     handleRadialEditText,

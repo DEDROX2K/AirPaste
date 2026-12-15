@@ -1,3 +1,4 @@
+import { IMAGE_RESIZE_HANDLES, getImageResizeBox, getImageTileRatio } from "../../tiles/link/imageResize";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   canRefreshLinkPreviewCard,
@@ -300,6 +301,8 @@ function LinkTile({
   // Cropping a webclip previews here and commits once on release.
   const { card, tileMeta, updateLive, commitLive } = useLiveTileGeometry(committedCard, committedTileMeta);
   const cropDragRef = useRef(null);
+  const imageResizeRef = useRef(null);
+  const [isImageResizing, setIsImageResizing] = useState(false);
   const [isCropping, setIsCropping] = useState(false);
   const [loadingGif] = useState(pickLoadingGif);
   const [hasImageError, setHasImageError] = useState(false);
@@ -494,6 +497,68 @@ function LinkTile({
     window.addEventListener("pointerup", finishCrop, true);
     window.addEventListener("pointercancel", finishCrop, true);
     window.addEventListener("blur", finishCrop);
+  };
+
+  // A pasted / dropped picture resizes from its frame handles, proportions
+  // kept; the drag previews live and commits once on release.
+  const showImageHandles = isImageTile
+    && !isStickerTile
+    && card.note?.open !== true
+    && renderHint?.isStaticPreview !== true
+    && ((isSingleSelected && !isDragging) || isImageResizing);
+
+  const handleImageResizePointerDown = (handle, event) => {
+    if (event.button !== 0) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const zoom = Math.max(0.05, viewportZoom ?? 1);
+    const start = { x: card.x, y: card.y, width: card.width, height: card.height };
+    const ratio = getImageTileRatio(card);
+    imageResizeRef.current = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY };
+    setIsImageResizing(true);
+    setCanvasInteractionState?.(true);
+
+    const handleMove = (moveEvent) => {
+      const state = imageResizeRef.current;
+
+      if (!state || state.pointerId !== moveEvent.pointerId) {
+        return;
+      }
+
+      updateLive(getImageResizeBox(
+        start,
+        handle,
+        (moveEvent.clientX - state.clientX) / zoom,
+        (moveEvent.clientY - state.clientY) / zoom,
+        ratio,
+      ));
+    };
+
+    const finish = (finishEvent) => {
+      const state = imageResizeRef.current;
+
+      if (!state || (finishEvent?.pointerId !== undefined && state.pointerId !== finishEvent.pointerId)) {
+        return;
+      }
+
+      imageResizeRef.current = null;
+      commitLive();
+      setIsImageResizing(false);
+      setCanvasInteractionState?.(false);
+      window.removeEventListener("pointermove", handleMove, true);
+      window.removeEventListener("pointerup", finish, true);
+      window.removeEventListener("pointercancel", finish, true);
+      window.removeEventListener("blur", finish);
+    };
+
+    window.addEventListener("pointermove", handleMove, true);
+    window.addEventListener("pointerup", finish, true);
+    window.addEventListener("pointercancel", finish, true);
+    window.addEventListener("blur", finish);
   };
 
   const handleCopyLinkQuickAction = async () => {
@@ -861,6 +926,16 @@ function LinkTile({
               {mediaMarkup}
             </div>
           )}
+
+          {showImageHandles ? <span className="ap-resize-frame" aria-hidden="true" /> : null}
+          {showImageHandles ? IMAGE_RESIZE_HANDLES.map((handle) => (
+            <span
+              key={handle.key}
+              className={`ap-resize-handle ap-resize-handle--${handle.key}`}
+              aria-hidden="true"
+              onPointerDown={(event) => handleImageResizePointerDown(handle, event)}
+            />
+          )) : null}
 
           {showCropHandle ? (
             <div

@@ -3,6 +3,7 @@ const CANVAS_ACTION_ORDER = [
   "snapping",
   "magnet-snapping",
   "text",
+  "sticky-note",
   "checklist",
   "paper-note",
   "rack",
@@ -295,6 +296,16 @@ export function buildRadialMenuActions({
         kind: "action",
         activeLabel: "Enter",
         onTrigger: handlers.onEditText,
+      };
+    }
+
+    if (id === "sticky-note") {
+      return {
+        id,
+        label: "Add sticky note",
+        kind: "action",
+        activeLabel: "Note",
+        onTrigger: handlers.onCreateStickyNote,
       };
     }
 

@@ -9,6 +9,8 @@ import { createCanvasTextCard } from "@/tiles/canvasText/model.js";
 import {
   clampCodeFileWidth,
   clampFolderStickyWidth,
+  clampNoteStickyWidth,
+  getNoteStickyMinHeight,
   describeCodeFilePath,
   getFileCardCodeLanguageId,
   clampStickySize,
@@ -24,6 +26,7 @@ import { buildRadialMenuActions } from "@/systems/interactions/radialMenuActions
 import FileTile from "@/components/tiles/FileTile";
 import StickyCodeFileTile from "@/components/tiles/StickyCodeFileTile";
 import StickyFolderTile from "@/components/tiles/StickyFolderTile";
+import StickyRoundTile from "@/components/tiles/StickyRoundTile";
 import StickyTile from "@/components/tiles/StickyTile";
 import StickyNoteTile from "@/components/tiles/StickyNoteTile";
 
@@ -193,5 +196,36 @@ describe("code-file sticky design", () => {
   it("renders with the code-file tile", () => {
     expect(getTileRegistration({ type: "canvas-text", variant: "sticky", source: "local", sticky: { design: "code-file" } }).Component)
       .toBe(StickyCodeFileTile);
+  });
+});
+
+describe("note sticky design", () => {
+  it("checks colour against its own palette and defaults to orange", () => {
+    expect(normalizeStickyStyle({ design: "note" })).toMatchObject({ design: "note", color: "orange", fontSize: "m" });
+    expect(normalizeStickyStyle({ design: "note", color: "yellow" }).color).toBe("yellow");
+    expect(normalizeStickyStyle({ design: "note", color: "maroon" }).color).toBe("orange");
+  });
+
+  it("keeps width between 220 and 960 and is never shorter than an empty note", () => {
+    expect([100, 480, 2000, Number.NaN].map(clampNoteStickyWidth)).toEqual([220, 480, 960, 480]);
+    const minHeight = getNoteStickyMinHeight(480);
+    expect(normalizeCard({ type: "canvas-text", variant: "sticky", sticky: { design: "note" }, width: 480, height: 10 }))
+      .toMatchObject({ width: 480, height: minHeight });
+    // The height follows the text, so a taller measured height is kept.
+    expect(normalizeCard({ type: "canvas-text", variant: "sticky", sticky: { design: "note" }, width: 480, height: 700 }))
+      .toMatchObject({ width: 480, height: 700 });
+  });
+
+  it("renders with the note tile", () => {
+    expect(getTileRegistration({ type: "canvas-text", variant: "sticky", source: "local", sticky: { design: "note" } }).Component)
+      .toBe(StickyRoundTile);
+  });
+
+  it("is offered on the canvas right-click menu", () => {
+    const labels = buildRadialMenuActions({
+      menu: { kind: "canvas", selectionIds: [] },
+      handlers: { onCreateStickyNote: () => true },
+    }).filter(Boolean).map((action) => action.label);
+    expect(labels).toContain("Add sticky note");
   });
 });

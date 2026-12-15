@@ -39,7 +39,35 @@ export const STICKY_DESIGN_FOLDER = "folder";
 // the extension (click to change language) and a button that shows the
 // linked file in Explorer. Fixed proportions; scales with its width.
 export const STICKY_DESIGN_CODE_FILE = "code-file";
-export const STICKY_DESIGNS = Object.freeze([STICKY_DESIGN_CLASSIC, STICKY_DESIGN_FOLDER, STICKY_DESIGN_CODE_FILE]);
+// A soft, rounded sticky: a flat colour with big squircle corners. Resize
+// changes its width; the text reflows and the height follows it, like a
+// checklist. Summoned from the canvas right-click menu.
+export const STICKY_DESIGN_NOTE = "note";
+export const STICKY_DESIGNS = Object.freeze([
+  STICKY_DESIGN_CLASSIC,
+  STICKY_DESIGN_FOLDER,
+  STICKY_DESIGN_CODE_FILE,
+  STICKY_DESIGN_NOTE,
+]);
+
+export const NOTE_STICKY_DEFAULT_WIDTH = 480;
+export const NOTE_STICKY_MIN_WIDTH = 220;
+export const NOTE_STICKY_MAX_WIDTH = 960;
+export const NOTE_STICKY_LINE_HEIGHT = 1.36;
+// Rows an empty note keeps (so it never collapses to a sliver).
+const NOTE_STICKY_MIN_LINES = 3;
+
+// `hex` is the note; the ink is the same dark brown on every colour.
+export const NOTE_STICKY_COLORS = Object.freeze([
+  { id: "orange", name: "Orange", hex: "#FF7043" },
+  { id: "yellow", name: "Yellow", hex: "#FFD600" },
+  { id: "pink", name: "Pink", hex: "#FF8FB8" },
+  { id: "lilac", name: "Lilac", hex: "#C4A6FF" },
+  { id: "blue", name: "Blue", hex: "#79C2FF" },
+  { id: "green", name: "Green", hex: "#8EDB7A" },
+]);
+// Text size in px (it reflows with the width rather than scaling with it).
+export const NOTE_STICKY_FONT_SIZES = Object.freeze({ s: 20, m: 26, l: 38 });
 
 // Folder notes are measured at 640px wide and scale with their width
 // (k = width / 640). The tab rises 104px above the sheet, which is at least
@@ -112,6 +140,7 @@ const STICKY_DESIGN_OPTIONS = Object.freeze({
   [STICKY_DESIGN_FOLDER]: { colors: FOLDER_STICKY_COLORS, fontSizes: FOLDER_STICKY_FONT_SIZES, defaultColor: "maroon" },
   // One fixed text size: the name and extension fill the card.
   [STICKY_DESIGN_CODE_FILE]: { colors: CODE_FILE_LANGUAGES, fontSizes: { m: 64 }, defaultColor: "html" },
+  [STICKY_DESIGN_NOTE]: { colors: NOTE_STICKY_COLORS, fontSizes: NOTE_STICKY_FONT_SIZES, defaultColor: "orange" },
 });
 
 const DEFAULT_COLOR = "yellow";
@@ -139,6 +168,29 @@ export function getFolderStickyMinHeight(width) {
 
 export function getFolderStickyColorHex(colorId) {
   return (FOLDER_STICKY_COLORS.find((color) => color.id === colorId) ?? FOLDER_STICKY_COLORS[0]).hex;
+}
+
+export function clampNoteStickyWidth(width) {
+  return Math.round(Math.max(
+    NOTE_STICKY_MIN_WIDTH,
+    Math.min(NOTE_STICKY_MAX_WIDTH, Number.isFinite(width) ? width : NOTE_STICKY_DEFAULT_WIDTH),
+  ));
+}
+
+// The space around the text; it grows with the note, within limits.
+export function getNoteStickyPadding(width) {
+  return Math.round(Math.max(26, Math.min(62, width * 0.115)));
+}
+
+export function getNoteStickyColorHex(colorId) {
+  return (NOTE_STICKY_COLORS.find((color) => color.id === colorId) ?? NOTE_STICKY_COLORS[0]).hex;
+}
+
+// The shortest a note of this width can be: padding plus a few empty lines.
+export function getNoteStickyMinHeight(width, fontSizeId = "m") {
+  const fontSize = NOTE_STICKY_FONT_SIZES[fontSizeId] ?? NOTE_STICKY_FONT_SIZES.m;
+
+  return Math.ceil((getNoteStickyPadding(width) * 2) + (fontSize * NOTE_STICKY_LINE_HEIGHT * NOTE_STICKY_MIN_LINES));
 }
 
 export function clampCodeFileWidth(width) {

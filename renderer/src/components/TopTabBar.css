@@ -589,6 +589,7 @@
   position: relative;
   display: block;
   width: 62px;
+  border-radius: 999px !important;
 }
 
 .titlebar-chip__knob {
@@ -599,11 +600,11 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
-  background: #ffffff;
-  color: rgba(0, 0, 0, 0.5);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.16);
+  color: rgba(0, 0, 0, 0.62);
+  box-shadow: none;
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease, background-color 180ms ease;
 }
 
 .titlebar-cluster .titlebar-chip--switch .titlebar-chip__knob svg {
@@ -611,9 +612,12 @@
   height: 14px;
 }
 
+/* On: a dark track with a glowing yellow knob. */
 .titlebar-chip--switch.is-on .titlebar-chip__knob {
   transform: translateX(26px);
+  background: #ffda27;
   color: #2b2b2d;
+  box-shadow: 0 0 10px rgba(255, 218, 39, 0.55);
 }
 
 /* The press squeezes the knob, not the whole track. */
@@ -633,6 +637,24 @@
   .titlebar-chip__knob {
     transition: none;
   }
+}
+
+/* Home: no chip, just a larger logo. */
+.titlebar-cluster .titlebar-chip.titlebar-chip--home {
+  width: 40px;
+  height: 40px;
+  background: transparent !important;
+}
+
+.titlebar-cluster .titlebar-chip.titlebar-chip--home:hover:not(:disabled) {
+  background: transparent !important;
+  color: var(--chip-ink-hover) !important;
+  transform: scale(1.08) !important;
+}
+
+.titlebar-cluster .titlebar-chip.titlebar-chip--home svg {
+  width: 28px;
+  height: 28px;
 }
 
 /* Home while on the Home screen: the icon at full strength. */
@@ -990,29 +1012,6 @@
   width: 13px;
   height: 13px;
 }
-
-/* Performance toggle (CanvasPerformanceOverlay, closed state). Picks up the
-   standard titlebar button chrome from #titlebar-right-slot below. */
-.titlebar-perf-toggle {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  font-variant-numeric: tabular-nums;
-}
-
-.titlebar-perf-toggle svg {
-  width: 14px;
-  height: 14px;
-}
-
-.titlebar-perf-toggle__fps {
-  min-width: 2ch;
-  text-align: right;
-}
-
-.titlebar-perf-toggle--good .titlebar-perf-toggle__fps { color: #248a3d; }
-.titlebar-perf-toggle--warn .titlebar-perf-toggle__fps { color: #b25000; }
-.titlebar-perf-toggle--bad .titlebar-perf-toggle__fps { color: #d70015; }
 
 /* Right side controls */
 #titlebar-right-slot {
