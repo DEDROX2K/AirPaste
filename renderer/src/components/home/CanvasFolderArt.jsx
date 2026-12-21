@@ -148,7 +148,7 @@ function useInView(ref) {
 // a drawn face with a picture (a link with no preview image would be an
 // empty card).
 function canShowInFolder(entry, folderPath) {
-  if (peekTileShot(folderPath, entry.card?.id)?.url) return true;
+  if (peekTileShot(folderPath, entry.canvasFilePath, entry.card)?.url) return true;
   return isSerendipityCard(entry.card) && hasFolderFace(entry);
 }
 
@@ -169,12 +169,12 @@ export function TileContents({ item, folderPath }) {
   }, [inView, item]);
 
   const tileIds = useMemo(() => allEntries?.map((entry) => entry.card.id) ?? null, [allEntries]);
-  const shotsReady = useTileShotsReady(folderPath, tileIds);
+  const shotsReady = useTileShotsReady(folderPath, item.filePath, tileIds);
   const entries = useMemo(() => {
     if (!allEntries || !shotsReady) return null;
     // Screenshots first: they look like the real thing.
     const usable = allEntries.filter((entry) => canShowInFolder(entry, folderPath));
-    const withShot = usable.filter((entry) => peekTileShot(folderPath, entry.card.id)?.url);
+    const withShot = usable.filter((entry) => peekTileShot(folderPath, entry.canvasFilePath, entry.card)?.url);
     const drawn = usable.filter((entry) => !withShot.includes(entry));
     return [...withShot, ...drawn].slice(0, MAX_FOLDER_TILES);
   }, [allEntries, folderPath, shotsReady]);

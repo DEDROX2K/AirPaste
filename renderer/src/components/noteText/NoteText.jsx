@@ -8,7 +8,7 @@ import "./NoteText.css";
 //   <NoteTextView text=... />      read-only render (tile not being edited)
 //   <NoteTextEditor initialText=... onChange onExit />   live editor
 //
-// The editor pulls in CodeMirror, one of the heaviest dependencies in the
+// The editor pulls in Milkdown, one of the heaviest dependencies in the
 // canvas bundle, so it loads on first use; until then it shows the read-only
 // render of the same text, which looks identical with no caret.
 

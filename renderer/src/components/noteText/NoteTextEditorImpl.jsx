@@ -1,122 +1,82 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView } from "@codemirror/view";
-import {
-  filterSlashItems,
-  formatShortcut,
-  isFormatActive,
-  lineBlockType,
-  runSlashItem,
-  slashMenuField,
-  toggleCodeBlock,
-  toggleInline,
-  toggleLink,
-} from "../../lib/noteText/commands";
-import { FORMAT_SHORTCUTS, buildNoteTextExtensions, isSourceMode } from "../../lib/noteText/extensions";
-import { CheckboxEmpty, Code, CodeBlock, Heading, Heading1, Highlighter, Link2, List, ListOrdered, Minus, Pilcrow, TextSize } from "../ui/icons";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { Crepe } from "@milkdown/crepe";
+import { editorViewCtx, remarkStringifyOptionsCtx } from "@milkdown/kit/core";
+import { TextSelection } from "@milkdown/kit/prose/state";
+import "@milkdown/crepe/theme/common/style.css";
+import "@milkdown/crepe/theme/frame.css";
+import { fromEditorMarkdown, toEditorMarkdown } from "../../lib/noteText/editorMarkdown";
+import { buildNoteToolbar, inlineMarkPlugins, stringifyHandlers } from "./inlineMarks";
 import { takeEditEntrySelection } from "../../systems/interactions/editEntryPoint";
 import "./NoteText.css";
 
 // THE text editor for every note in the app (see
-// docs/rules/text-editing-rules.md). Owns the CodeMirror view, the "/" block
-// menu and the selection toolbar; the host tile owns everything around it
-// (its title field, its chrome, when to save). Loaded lazily through
-// NoteText.jsx -- import NoteTextEditor from there, not this file.
+// docs/rules/text-editing-rules.md): Milkdown's Crepe editor. Type markdown
+// and it renders as you go; a floating toolbar on selection, "/" for blocks,
+// lists, checkboxes, quotes, tables and code. The value in and out is one
+// markdown string. The host tile owns everything around it (its title field,
+// its chrome, when to save). Loaded lazily through NoteText.jsx -- import
+// NoteTextEditor from there, not this file.
 
-// Keeps focus (and the selection) in the editor when a menu/toolbar button
-// is pressed -- which is also why the menus never trigger an onExit blur.
-function keepEditorFocus(event) {
-  event.preventDefault();
+const { Feature } = Crepe;
+
+// Notes are plain writing: no maths, no image blocks, no top bar, no AI bar,
+// and code blocks are plain monospace panels (Crepe's default embeds a whole
+// CodeMirror per block, with line numbers and a language picker).
+const DISABLED_FEATURES = Object.fromEntries(
+  [Feature.Latex, Feature.ImageBlock, Feature.TopBar, Feature.AI, Feature.CodeMirror].filter(Boolean).map((feature) => [feature, false]),
+);
+
+// Crepe's floating popups, while shown.
+const POPUP_OPEN = [".milkdown-slash-menu", ".milkdown-link-edit", ".milkdown-link-preview"]
+  .map((selector) => `${selector}[data-show="true"]`)
+  .join(",");
+
+// Plain text of the document with a map from each character back to its
+// ProseMirror position, so a word found in the rendered note can be selected.
+function buildTextMap(doc) {
+  let text = "";
+  const positions = [];
+  let first = true;
+  doc.descendants((node, pos) => {
+    if (node.isTextblock) {
+      if (!first) {
+        text += "\n";
+        positions.push(pos);
+      }
+      first = false;
+    }
+    if (node.isText) {
+      for (let index = 0; index < node.text.length; index += 1) {
+        positions.push(pos + index);
+      }
+      text += node.text;
+    }
+    return true;
+  });
+  positions.push(doc.content.size);
+  return { text, positions };
 }
 
-const SLASH_ICONS = {
-  task: <CheckboxEmpty size={20} aria-hidden="true" />,
-  list: <List size={20} aria-hidden="true" />,
-  ordered: <ListOrdered size={20} aria-hidden="true" />,
-  h1: <Heading1 size={20} aria-hidden="true" />,
-  h2: <Heading size={20} aria-hidden="true" />,
-  h3: <TextSize size={20} aria-hidden="true" />,
-  body: <Pilcrow size={20} aria-hidden="true" />,
-  code: <CodeBlock size={20} aria-hidden="true" />,
-  divider: <Minus size={20} aria-hidden="true" />,
-};
-
-const TOOLBAR_BUTTONS = [
-  { id: "highlight", label: "Highlight", icon: <Highlighter size={20} aria-hidden="true" />, run: toggleInline("highlight") },
-  { id: "bold", label: "Bold", glyph: "B", run: toggleInline("bold") },
-  { id: "italic", label: "Italic", glyph: "I", run: toggleInline("italic") },
-  { id: "underline", label: "Underline", glyph: "U", run: toggleInline("underline") },
-  { id: "strike", label: "Strikethrough", glyph: "S", run: toggleInline("strike") },
-  { id: "code", label: "Code span", icon: <Code size={20} aria-hidden="true" />, run: toggleInline("code") },
-  { id: "codeBlock", label: "Code block", icon: <CodeBlock size={20} aria-hidden="true" />, run: toggleCodeBlock },
-  { id: "link", label: "Link", icon: <Link2 size={20} aria-hidden="true" />, run: toggleLink },
-];
-
-const SLASH_MENU_WIDTH = 272;
-const SLASH_MENU_MAX_HEIGHT = 420;
-const TOOLBAR_GAP = 10;
-const TOOLBAR_HEIGHT = 48;
-const TOOLBAR_HALF_WIDTH = 190;
-const EMPTY_UI = Object.freeze({ slash: null, toolbar: null, sourceMode: false });
-
-// Reads everything the floating UI needs from the editor (positions included)
-// inside CodeMirror's measure phase, so it never forces a layout mid-update.
-// Positions are viewport coordinates, so this works at any canvas zoom.
-function measureEditorUi(view) {
-  const { state } = view;
-  const menu = state.field(slashMenuField, false);
-  const selection = state.selection.main;
-  const next = { slash: null, toolbar: null, sourceMode: isSourceMode(view) };
-
-  if (menu) {
-    const coords = view.coordsAtPos(menu.from);
-    if (coords) {
-      const line = state.doc.lineAt(menu.from);
-      const spaceBelow = window.innerHeight - coords.bottom;
-      next.slash = {
-        items: filterSlashItems(menu.query),
-        index: menu.index,
-        current: lineBlockType(state.doc.sliceString(line.from, menu.from)),
-        left: Math.max(16, Math.min(coords.left - 24, window.innerWidth - SLASH_MENU_WIDTH - 16)),
-        ...(spaceBelow > SLASH_MENU_MAX_HEIGHT || spaceBelow > coords.top
-          ? { top: coords.bottom + 8 }
-          : { bottom: window.innerHeight - coords.top + 8 }),
-      };
-    }
-  } else if (!selection.empty && view.hasFocus) {
-    const start = view.coordsAtPos(selection.from, 1);
-    const end = view.coordsAtPos(selection.to, -1);
-    if (start && end) {
-      const sameLine = Math.abs(start.top - end.top) < 4;
-      const contentRect = view.contentDOM.getBoundingClientRect();
-      const centre = sameLine ? (start.left + end.right) / 2 : (contentRect.left + contentRect.right) / 2;
-      const halfWidth = TOOLBAR_HALF_WIDTH + 16;
-      const above = Math.min(start.top, end.top) - TOOLBAR_GAP;
-      const fitsAbove = above - TOOLBAR_HEIGHT > 8;
-      next.toolbar = {
-        x: Math.max(halfWidth, Math.min(centre, window.innerWidth - halfWidth)),
-        y: fitsAbove ? above : Math.max(start.bottom, end.bottom) + TOOLBAR_GAP,
-        placement: fitsAbove ? "above" : "below",
-        active: Object.fromEntries(TOOLBAR_BUTTONS.map((button) => [button.id, isFormatActive(state, button.id)])),
-      };
-    }
+function resolveSelection(doc, where) {
+  const start = TextSelection.atStart(doc);
+  const end = TextSelection.atEnd(doc);
+  if (where === "all") {
+    return TextSelection.create(doc, start.from, end.to);
   }
-  return next;
+  if (where === "start") {
+    return start;
+  }
+  if (where && typeof where === "object") {
+    const clamp = (value) => Math.max(0, Math.min(doc.content.size, Number(value) || 0));
+    const anchor = clamp(where.anchor);
+    return TextSelection.between(doc.resolve(anchor), doc.resolve(clamp(where.head ?? anchor)));
+  }
+  return end;
 }
 
-function resolveInitialSelection(initialSelection, length) {
-  if (initialSelection === "all") {
-    return EditorSelection.single(0, length);
-  }
-  if (initialSelection === "start") {
-    return EditorSelection.cursor(0);
-  }
-  if (initialSelection && typeof initialSelection === "object") {
-    const clamp = (value) => Math.max(0, Math.min(length, Number(value) || 0));
-    return EditorSelection.single(clamp(initialSelection.anchor), clamp(initialSelection.head ?? initialSelection.anchor));
-  }
-  return EditorSelection.cursor(length);
+function readSelection(view) {
+  const { anchor, head } = view.state.selection;
+  return { anchor, head };
 }
 
 const NoteTextEditorImpl = forwardRef(function NoteTextEditorImpl({
@@ -133,195 +93,198 @@ const NoteTextEditorImpl = forwardRef(function NoteTextEditorImpl({
   onUiStateChange,
 }, ref) {
   const hostRef = useRef(null);
+  const crepeRef = useRef(null);
   const viewRef = useRef(null);
-  const [ui, setUi] = useState(EMPTY_UI);
   const callbacksRef = useRef({});
   callbacksRef.current = { onChange, onExit, onReady, onUiStateChange };
   // Read once at mount: the editor is uncontrolled after that.
   const mountPropsRef = useRef({ initialText, replacementText, initialSelection, placeholder, autoFocus });
 
-  useImperativeHandle(ref, () => ({
-    get view() {
-      return viewRef.current;
-    },
-    getText() {
-      return viewRef.current?.state.doc.toString() ?? "";
-    },
-    focus(where = "end") {
-      const view = viewRef.current;
-      if (!view) {
-        return;
-      }
-      view.focus();
-      view.dispatch({ selection: resolveInitialSelection(where, view.state.doc.length), scrollIntoView: true });
-    },
-  }), []);
+  // What tiles get to see of the editor (never the editor library itself).
+  const handleRef = useRef(null);
+  if (!handleRef.current) {
+    handleRef.current = {
+      get view() {
+        return viewRef.current;
+      },
+      get contentHeight() {
+        return viewRef.current?.dom.scrollHeight ?? 0;
+      },
+      getText() {
+        return crepeRef.current ? fromEditorMarkdown(crepeRef.current.getMarkdown()) : "";
+      },
+      getSelection() {
+        return viewRef.current ? readSelection(viewRef.current) : null;
+      },
+      focus(where = "end") {
+        const view = viewRef.current;
+        if (!view) {
+          return;
+        }
+        view.focus();
+        view.dispatch(view.state.tr.setSelection(resolveSelection(view.state.doc, where)).scrollIntoView());
+      },
+    };
+  }
+
+  useImperativeHandle(ref, () => handleRef.current, []);
 
   useEffect(() => {
     const { initialText: text, replacementText: replacement, initialSelection: selection, placeholder: hint, autoFocus: focusOnMount } = mountPropsRef.current;
-    const doc = typeof replacement === "string" ? replacement : text;
-    const requestUi = (view) => {
-      view.requestMeasure({
-        key: "note-text-ui",
-        read: measureEditorUi,
-        write: (next) => {
-          setUi(next);
-          callbacksRef.current.onUiStateChange?.(next);
-        },
-      });
-    };
+    const host = hostRef.current;
+    const handle = handleRef.current;
+    const startText = typeof replacement === "string" ? replacement : text;
+    let lastText = startText;
+    let disposed = false;
+    let frame = 0;
+    let removeListeners = () => {};
 
-    const view = new EditorView({
-      state: EditorState.create({
-        doc,
-        extensions: buildNoteTextExtensions({
-          placeholder: hint,
-          onDocChange: (nextText) => callbacksRef.current.onChange?.(nextText, viewRef.current),
-          onExit: (reason) => callbacksRef.current.onExit?.({ reason }),
-          onUiChange: requestUi,
-        }),
-      }),
-      parent: hostRef.current,
+    const crepe = new Crepe({
+      root: host,
+      defaultValue: toEditorMarkdown(startText),
+      features: DISABLED_FEATURES,
+      featureConfigs: {
+        ...(Feature.Placeholder ? { [Feature.Placeholder]: { text: hint, mode: "doc" } } : {}),
+        [Feature.Toolbar]: { buildToolbar: buildNoteToolbar },
+      },
     });
-    viewRef.current = view;
-
-    // Focus leaving the editor = the user is done, unless it only moved
-    // within it. The host decides what a blur to its own title field means.
-    const handleFocusOut = (event) => {
-      if (event.relatedTarget instanceof Node && view.dom.contains(event.relatedTarget)) {
+    crepeRef.current = crepe;
+    // Dividers are written as --- (Milkdown's default is ***).
+    crepe.editor.config((ctx) => {
+      ctx.update(remarkStringifyOptionsCtx, (options) => ({
+        ...options,
+        rule: "-",
+        handlers: { ...options.handlers, ...stringifyHandlers },
+      }));
+    });
+    // ==highlight== and <u>underline</u> as editor marks.
+    crepe.editor.use(inlineMarkPlugins);
+    let initialDoc = null;
+    const publish = (markdown) => {
+      if (markdown === lastText) {
         return;
       }
-      callbacksRef.current.onExit?.({ reason: "blur", relatedTarget: event.relatedTarget ?? null });
+      lastText = markdown;
+      callbacksRef.current.onChange?.(markdown, handle);
     };
-    view.dom.addEventListener("focusout", handleFocusOut);
-
-    // Floating UI is anchored to viewport coordinates: any scroll hides the
-    // selection toolbar, while the slash menu follows its line (typing near
-    // the bottom scrolls the caret into view, which mustn't close the menu).
-    const handleScroll = () => {
-      if (view.state.field(slashMenuField, false)) {
-        requestUi(view);
-      } else {
-        setUi((current) => (current.toolbar ? { ...current, toolbar: null } : current));
+    // Milkdown reports edits debounced (about 200 ms). A host saves the draft
+    // it got from onChange when the note exits, so anything typed in that
+    // window is pushed out synchronously before every exit and on unmount.
+    // Only when the document really changed: looking at a note must never
+    // rewrite it (the serialiser normalises some markdown).
+    const flush = () => {
+      const view = viewRef.current;
+      if (view && initialDoc && !view.state.doc.eq(initialDoc)) {
+        publish(fromEditorMarkdown(crepe.getMarkdown()));
       }
     };
-    window.addEventListener("scroll", handleScroll, true);
+    crepe.on((listener) => {
+      listener.markdownUpdated((_ctx, markdown) => publish(fromEditorMarkdown(markdown)));
+    });
 
-    let frame = 0;
-    if (focusOnMount) {
-      frame = requestAnimationFrame(() => {
-        view.focus();
-        // Editing started by double-clicking a word: that word is selected.
-        const entry = typeof replacement !== "string" && selection === "end"
-          ? takeEditEntrySelection(hostRef.current, view.state.doc.toString())
-          : null;
-        view.dispatch({
-          selection: typeof replacement === "string"
-            ? EditorSelection.cursor(view.state.doc.length)
-            : entry
-              ? resolveInitialSelection(entry, view.state.doc.length)
-              : resolveInitialSelection(selection, view.state.doc.length),
-          scrollIntoView: true,
+    crepe.create().then(() => {
+      if (disposed) {
+        void crepe.destroy();
+        return;
+      }
+      const view = crepe.editor.action((ctx) => ctx.get(editorViewCtx));
+      viewRef.current = view;
+      initialDoc = view.state.doc;
+      // Spellcheck squiggles only while the note is being written.
+      view.dom.spellcheck = false;
+
+      // Esc or Mod+Enter finishes editing -- unless the key belongs to one
+      // of the editor's popups ("/" menu, link editor): Esc closes that
+      // first. Capture phase, so the popup state is read before the editor
+      // reacts to the key (it marks Esc as handled either way).
+      const handleKeyDown = (event) => {
+        if (event.isComposing || host.querySelector(POPUP_OPEN)) {
+          return;
+        }
+        if (event.key === "Escape" || (event.key === "Enter" && (event.ctrlKey || event.metaKey))) {
+          event.preventDefault();
+          event.stopPropagation();
+          flush();
+          callbacksRef.current.onExit?.({ reason: "escape" });
+        }
+      };
+
+      // Focus leaving the editor = the user is done, unless it only moved
+      // within it (its own toolbar, menus and link popup live inside the
+      // host). The host tile decides what a blur to its own title field means.
+      const handleFocusIn = () => {
+        view.dom.spellcheck = true;
+      };
+      const handleFocusOut = (event) => {
+        if (event.relatedTarget instanceof Node && host.contains(event.relatedTarget)) {
+          return;
+        }
+        view.dom.spellcheck = false;
+        flush();
+        callbacksRef.current.onExit?.({ reason: "blur", relatedTarget: event.relatedTarget ?? null });
+      };
+
+      // The "/" menu open/closed, for hosts that make room for it.
+      let slashOpen = false;
+      const reportUi = () => {
+        const menu = host.querySelector(".milkdown-slash-menu");
+        const open = Boolean(menu && menu.dataset.show === "true");
+        if (open !== slashOpen) {
+          slashOpen = open;
+          callbacksRef.current.onUiStateChange?.({ slash: open });
+        }
+      };
+      const observer = new MutationObserver(reportUi);
+      observer.observe(host, { subtree: true, attributes: true, attributeFilter: ["data-show"], childList: true });
+
+      host.addEventListener("keydown", handleKeyDown, true);
+      view.dom.addEventListener("focusin", handleFocusIn);
+      view.dom.addEventListener("focusout", handleFocusOut);
+      removeListeners = () => {
+        observer.disconnect();
+        host.removeEventListener("keydown", handleKeyDown, true);
+        view.dom.removeEventListener("focusin", handleFocusIn);
+        view.dom.removeEventListener("focusout", handleFocusOut);
+      };
+
+      if (focusOnMount) {
+        frame = requestAnimationFrame(() => {
+          if (disposed) {
+            return;
+          }
+          view.focus();
+          let where = selection;
+          if (typeof replacement === "string") {
+            where = "end";
+          } else if (selection === "end") {
+            // Editing started by double-clicking a word: that word is selected.
+            const { text: plain, positions } = buildTextMap(view.state.doc);
+            const entry = takeEditEntrySelection(host, plain);
+            if (entry) {
+              where = { anchor: positions[entry.anchor] ?? 0, head: positions[entry.head] ?? positions[entry.anchor] ?? 0 };
+            }
+          }
+          view.dispatch(view.state.tr.setSelection(resolveSelection(view.state.doc, where)).scrollIntoView());
         });
-      });
-    }
-    callbacksRef.current.onReady?.(view);
+      }
+      callbacksRef.current.onReady?.(handle);
+    });
 
     return () => {
+      flush();
+      disposed = true;
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", handleScroll, true);
-      view.dom.removeEventListener("focusout", handleFocusOut);
-      view.destroy();
+      removeListeners();
+      // A create() still in flight destroys itself when it lands.
+      if (viewRef.current) {
+        void crepe.destroy();
+      }
       viewRef.current = null;
+      crepeRef.current = null;
     };
   }, []);
 
-  const runToolbarButton = (button) => {
-    const view = viewRef.current;
-    if (view) {
-      button.run(view);
-      view.focus();
-    }
-  };
-
-  const runSlash = (item) => {
-    const view = viewRef.current;
-    if (view) {
-      runSlashItem(view, item);
-    }
-  };
-
-  const { slash, toolbar } = ui;
-
-  return (
-    <>
-      <div ref={hostRef} className={`note-text${className ? ` ${className}` : ""}`} style={style} />
-
-      {slash ? createPortal(
-        <div
-          className="note-text-menu nt-slash"
-          role="listbox"
-          aria-label="Insert block"
-          style={{ left: slash.left, top: slash.top, bottom: slash.bottom }}
-          onMouseDown={keepEditorFocus}
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          {slash.items.map((item, index) => {
-            const previous = slash.items[index - 1];
-            const isCurrent = item.id === slash.current;
-            return (
-              <div key={item.id}>
-                {previous && previous.group !== item.group ? <div className="nt-slash__separator" role="separator" /> : null}
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={index === slash.index}
-                  className={`nt-slash__item${index === slash.index ? " nt-slash__item--selected" : ""}${isCurrent ? " nt-slash__item--current" : ""}`}
-                  onClick={() => runSlash(item)}
-                >
-                  <span className="nt-slash__lead">
-                    {SLASH_ICONS[item.icon ?? item.id] ?? (item.index ? <span className="nt-slash__index">{item.index}</span> : null)}
-                  </span>
-                  <span className="nt-slash__label">{item.label}</span>
-                  <span className="nt-slash__hint">{item.shortcut ? formatShortcut(item.shortcut) : item.hint}</span>
-                </button>
-              </div>
-            );
-          })}
-        </div>,
-        document.body,
-      ) : null}
-
-      {toolbar ? createPortal(
-        <div
-          className={`note-text-menu nt-toolbar nt-toolbar--${toolbar.placement}`}
-          role="toolbar"
-          aria-label="Format selection"
-          style={{ left: toolbar.x, top: toolbar.y }}
-          onMouseDown={keepEditorFocus}
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          {TOOLBAR_BUTTONS.map((button) => (
-            <button
-              key={button.id}
-              type="button"
-              className={`nt-toolbar__button${toolbar.active[button.id] ? " nt-toolbar__button--active" : ""}`}
-              aria-label={button.label}
-              aria-pressed={Boolean(toolbar.active[button.id])}
-              onClick={() => runToolbarButton(button)}
-            >
-              {button.icon ?? <span className={`nt-toolbar__glyph nt-toolbar__glyph--${button.id}`}>{button.glyph}</span>}
-              <span className="nt-toolbar__tip" aria-hidden="true">
-                {button.label}
-                {FORMAT_SHORTCUTS[button.id] ? <span className="nt-toolbar__tip-key">{formatShortcut(FORMAT_SHORTCUTS[button.id])}</span> : null}
-              </span>
-            </button>
-          ))}
-        </div>,
-        document.body,
-      ) : null}
-    </>
-  );
+  return <div ref={hostRef} className={`note-text note-text--editor${className ? ` ${className}` : ""}`} style={style} />;
 });
 
 export default NoteTextEditorImpl;

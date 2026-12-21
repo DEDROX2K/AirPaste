@@ -1,13 +1,13 @@
 # Text Editing Rules
 
 Every place in AirPaste where someone **writes a note** edits and displays text
-the same way: the Paper Note editor. This is the rule book for building or
+the same way: the shared Milkdown note editor. This is the rule book for building or
 changing any tile with note text. Follow it instead of re-specifying the
 behaviour per tile.
 
 > TL;DR: body text is markdown, edited with `<NoteTextEditor>` and displayed
 > with `<NoteTextView>`. Don't build a textarea, a contentEditable or another
-> CodeMirror setup for note text. Need something the shared editor doesn't do?
+> editor setup for note text. Need something the shared editor doesn't do?
 > Add it to the shared editor so every note gets it.
 
 ## 1. What counts as "note text"
@@ -49,7 +49,7 @@ import { NoteTextEditor, NoteTextView } from "../noteText/NoteText";
   initialSelection="end"                // "end" | "start" | "all" | { anchor, head }
   autoFocus                             // default true
   placeholder="Start typing..."
-  onChange={(text, view) => { draftRef.current = text; }}
+  onChange={(text, editor) => { draftRef.current = text; }}
   onExit={({ reason, relatedTarget }) => { /* save + leave edit mode */ }}
 />
 ```
@@ -61,17 +61,26 @@ import { NoteTextEditor, NoteTextView } from "../noteText/NoteText";
   blur). Guard with an `exitedRef`, as the sticky tiles do.
 - Keep the draft in a ref (or state) from `onChange` and save it in your exit
   handler. Never read text back out of the DOM.
-- `NoteTextEditor` lazy-loads CodeMirror; while loading it shows the
+- `NoteTextEditor` lazy-loads Milkdown (Crepe); while loading it shows the
   `NoteTextView` of the same text. Don't import `NoteTextEditorImpl` directly
   unless your component is itself lazy-loaded (as `PaperNoteFullscreenEditor` is).
+- The ref / `onChange` / `onReady` handle is `{ getText(), getSelection() ->
+  {anchor, head}, contentHeight, focus(where), view }`. Use `getSelection` and
+  `contentHeight`; `view` is the ProseMirror view and is only for the editor
+  itself. Selections are ProseMirror positions: keep them opaque and only hand
+  them back as `initialSelection`.
+- `onChange` is called with the stored markdown (see section 3), debounced
+  by Milkdown (~200 ms). Before every `onExit` and on unmount the editor
+  flushes the latest text first, so the draft you saved from `onChange` is
+  never behind. A note that was only looked at is never reported as changed.
 - The host element's `font-size`, `line-height`, `color` and `text-align` set
   the look. Everything inside is em-based and derives its colours from
   `currentColor`.
 
 Source:
-- `renderer/src/components/noteText/`: `NoteText.jsx` (public API), `NoteTextEditorImpl.jsx` (editor + slash menu + toolbar), `NoteText.css`
-- `renderer/src/lib/noteText/`: `markdown.js` (dialect), `livePreview.js` (decorations), `commands.js` (formatting, slash menu), `extensions.js` (keymap), `render.jsx` (read-only render)
-- Tests: `test/note-text.test.js`, `test/note-text-editor-mount.test.js`
+- `renderer/src/components/noteText/`: `NoteText.jsx` (public API), `NoteTextEditorImpl.jsx` (Crepe editor), `NoteText.css`
+- `renderer/src/lib/noteText/`: `editorMarkdown.js` (stored note <-> editor markdown), `markdown.js` (dialect), `render.jsx` (read-only render)
+- Tests: `test/note-text.test.js` (read-only render), `test/note-text-editor-markdown.test.js`, `test/note-text-editor-mount.test.js`
 
 ## 3. Storage
 
@@ -79,49 +88,55 @@ Source:
   file's content). No HTML, no rich-text JSON, no per-tile schema.
 - Dialect: CommonMark + GFM (tasks, strikethrough, tables, autolinks) +
   `==highlight==` + `<u>underline</u>`. Defined once in
-  `lib/noteText/markdown.js`; the editor and the read-only render both use it.
+  `lib/noteText/markdown.js`; the read-only render uses it.
+- The editor works in its own markdown, and `lib/noteText/editorMarkdown.js`
+  translates at the boundary so the saved file stays in the dialect above: a
+  blank line is a visible line (the editor's empty paragraphs are `<br />`
+  there, never saved), `==highlight==` keeps its unescaped form. Fenced code
+  is never touched. Don't read `crepe.getMarkdown()` directly; use the handle.
+- Milkdown normalises some markup on the first edit (a blank line is added
+  before a list or quote that had none, `***` dividers are written `---`,
+  `[[x]]` is escaped). Equivalent markdown, same rendering.
 - Whole-note styles (a sticky's colour, font size, alignment, whole-note
   bold) are separate card fields, not markdown. They style the container.
 
 ## 4. Behaviour every note shares
 
-All of this comes from the shared editor. Don't re-implement it or turn it
-off per tile.
+All of this comes from the shared editor (Milkdown Crepe). Don't re-implement
+it or turn it off per tile.
 
-**Live preview (Obsidian-style)**
-- Block markup (`#`, `>`, `- `, `1. `, `- [ ]`, `---`, code fences) is hidden
-  unless the caret is on that line (fences: inside that block).
-- Inline markup (`**`, `*`, `~~`, `==`, `<u>`, `` ` ``, `[..](..)`) is hidden
-  unless the caret touches that span. Nested emphasis works.
-- Bullets, numbers and checkboxes render with a hanging indent per depth.
-  Clicking a checkbox toggles the source (undoable) without moving the caret.
+**Live rendering**: markdown renders as you type (`#`, `-`, `1.`, `- [ ]`,
+`>`, ````, `---`, `**bold**`, `*italic*`, `~~strike~~`, `\`code\``, links). Clicking
+a checkbox toggles it. Lists hang-indent per depth.
 
 **Keys** (Mod = Cmd on macOS, Ctrl on Windows/Linux)
 
 | Key | Does |
 |---|---|
 | Mod+B / Mod+I / Mod+U | bold / italic / underline the selection (toggle) |
-| Shift+Mod+X / Shift+Mod+H | strikethrough / highlight |
-| Mod+Alt+C / Shift+Mod+C | code span / code block |
+| Shift+Mod+H | highlight the selection (toggle; typing `==text==` works too) |
 | Mod+K | link |
-| Mod+T / Mod+L / Shift+Mod+L / Mod+4 | task / bullet list / numbered list / body text |
 | Enter | continue a list; on an empty item, leave the list |
-| Tab / Shift+Tab | nest / un-nest a list item (to the parent's content column) |
-| `/` at the start of a line | block menu (filters as you type, arrows + Enter, Esc closes) |
-| Esc or Mod+Enter | finish editing (`onExit({ reason: "escape" })`) |
-| Mod+E | raw source mode (debugging) |
+| Tab / Shift+Tab | nest / un-nest a list item |
+| `/` on an empty line | block menu (filters as you type, arrows + Enter) |
+| Esc | closes an open popup (block menu, link editor) first; otherwise finishes editing |
+| Mod+Enter | finish editing (`onExit({ reason: "escape" })`) |
 
-Inside a note, Mod+B/I/U always format **the selection**. Whole-note
+Inside a note, Mod+B/I always format **the selection**. Whole-note
 formatting belongs on the tile's own toolbar, never on these keys.
 
-**Selection toolbar**: shows above a non-empty selection (highlight, B, I, U,
-S, code span, code block, link, with active states). It hides on blur or
-scroll.
+**Selection toolbar**: shows above a non-empty selection (bold, italic,
+strikethrough, highlight, underline, code, link).
 
-**Spellcheck**: squiggles only on the line being written. Every other line,
-and every line while the note isn't focused, opts out.
+**Highlight and underline** are editor marks defined in `inlineMarks.js`
+(parse, render, serialise, toolbar, shortcuts), stored as `==x==` and `<u>x</u>`.
 
-**Cursor**: the native I-beam over writable text, a pointer over checkboxes.
+**Not in the editor**: images, maths, code-block syntax highlighting and
+raw-source mode are off on purpose: notes are plain writing.
+
+**Spellcheck**: on only while the note has focus.
+
+**Cursor**: the native I-beam over writable text.
 
 ## 5. Title fields
 
@@ -135,17 +150,17 @@ with these rules everywhere:
 
 ## 6. Don'ts
 
-- Don't add a `<textarea>`, `contentEditable` or `new EditorView(...)` for note text.
+- Don't add a `<textarea>`, a `contentEditable` or another editor instance for note text.
 - Don't render note markdown any other way than `NoteTextView` / `renderNoteMarkdown`.
 - Don't fork the shared CSS. Restyle with the `--nt-*` tokens on your tile's
   root (see the Paper Note's tokens in `PaperNoteTile.css`), plus the host's
-  font and colour.
+  font and colour. Crepe's own `--crepe-*` tokens are set once in `NoteText.css`.
 - Don't bind the editor's shortcuts to anything else inside a note.
-- Don't turn spellcheck on for a whole note.
+- Don't turn spellcheck on for a note that isn't being written.
 
 ## 7. Changing the standard
 
 Change the shared editor, not a tile, so every note changes together:
-1. Behaviour goes in `lib/noteText/*` and needs a test in `test/note-text.test.js`.
+1. Behaviour goes in `NoteTextEditorImpl.jsx` / `lib/noteText/*` and needs a test in `test/note-text-editor-*.test.js`.
 2. Look goes in `components/noteText/NoteText.css`.
 3. Update this file (sections 4–5) in the same change.

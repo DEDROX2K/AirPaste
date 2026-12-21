@@ -22,7 +22,6 @@ function stopPointer(event) {
 export default function PaperNoteFullscreenEditor({ card, startRect, onSave, onClosed }) {
   const [phase, setPhase] = useState("opening");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sourceMode, setSourceMode] = useState(false);
   const sheetRef = useRef(null);
   const editorRef = useRef(null);
   const titleInputRef = useRef(null);
@@ -148,7 +147,6 @@ export default function PaperNoteFullscreenEditor({ card, startRect, onSave, onC
 
   const handleUiStateChange = useCallback((ui) => {
     setMenuOpen(Boolean(ui.slash));
-    setSourceMode(ui.sourceMode);
   }, []);
 
   const isExpanded = phase === "expanded";
@@ -182,7 +180,6 @@ export default function PaperNoteFullscreenEditor({ card, startRect, onSave, onC
             {dateLabel ? (
               <div className="paper-note-fullscreen__date">
                 {dateLabel}
-                {sourceMode ? <span className="paper-note-fullscreen__mode">Source</span> : null}
               </div>
             ) : null}
             <input
@@ -211,7 +208,7 @@ export default function PaperNoteFullscreenEditor({ card, startRect, onSave, onC
             />
             <div className="paper-note-fullscreen__editor">
               {/* Mounted only once expanded: animating a focused, blinking
-                  CodeMirror through the grow/shrink is wasted work. */}
+                  editor through the grow/shrink is wasted work. */}
               {isExpanded ? (
                 <NoteTextEditorImpl
                   ref={editorRef}

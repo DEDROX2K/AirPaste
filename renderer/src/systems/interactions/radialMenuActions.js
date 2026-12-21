@@ -1,5 +1,6 @@
 const CANVAS_ACTION_ORDER = [
   "refresh-failed-previews",
+  "update-home-previews",
   "snapping",
   "magnet-snapping",
   "text",
@@ -70,6 +71,8 @@ export function buildRadialMenuActions({
   showRackStyle = false,
   // A canvas folder on Home's board right-clicked: offers Folder icon.
   showFolderIcon = false,
+  // Offers "Update Home previews" (screenshots of tiles not yet seen).
+  showHomePreviews = false,
   handlers,
 }) {
   const selectionCount = menu?.selectionIds?.length ?? 0;
@@ -101,6 +104,19 @@ export function buildRadialMenuActions({
         isDisabled: failedPreviewRefreshCount === 0,
         activeLabel: failedPreviewRefreshCount > 0 ? `${failedPreviewRefreshCount} recoverable` : "",
         onTrigger: handlers.onRefreshFailedPreviews,
+      };
+    }
+
+    if (id === "update-home-previews") {
+      if (!showHomePreviews) {
+        return null;
+      }
+
+      return {
+        id,
+        label: "Update Home previews",
+        kind: "action",
+        onTrigger: handlers.onUpdateHomePreviews,
       };
     }
 

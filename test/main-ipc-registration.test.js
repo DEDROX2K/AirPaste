@@ -54,7 +54,7 @@ const EXPECTED_HANDLE_CHANNELS = [
   "airpaste:renameFile", "airpaste:renameEntry", "airpaste:deleteFile", "airpaste:deleteEntry",
   "airpaste:markItemStarred", "airpaste:recordRecentItem", "airpaste:getItemForFilePath",
   "airpaste:loadUiState", "airpaste:readMarkdownFile", "airpaste:saveUiState", "airpaste:writeMarkdownFile",
-  "airpaste:loadCanvas", "airpaste:saveCanvas",
+  "airpaste:loadCanvas", "airpaste:loadCanvasPreview", "airpaste:saveCanvas",
   "airpaste:listCanvasHistory", "airpaste:restoreCanvasHistoryEntry",
   // main/ipc/assets.js
   "airpaste:importImageAsset", "airpaste:resolveAssetUrl", "airpaste:captureCanvasThumbnail",

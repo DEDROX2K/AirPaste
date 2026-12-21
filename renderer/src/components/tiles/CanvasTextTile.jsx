@@ -312,15 +312,15 @@ function CanvasTextTile({
     return Number.isInteger(anchor) && Number.isInteger(head) ? { anchor, head } : "end";
   })();
 
-  const handleEditorChange = useCallback((nextText, view) => {
+  const handleEditorChange = useCallback((nextText, editor) => {
     setDraftText(nextText);
     window.requestAnimationFrame(() => {
-      refreshCardHeight(view?.contentHeight ?? 0);
+      refreshCardHeight(editor?.contentHeight ?? 0);
     });
   }, [refreshCardHeight]);
 
-  const handleEditorReady = useCallback((view) => {
-    window.requestAnimationFrame(() => refreshCardHeight(view.contentHeight));
+  const handleEditorReady = useCallback((editor) => {
+    window.requestAnimationFrame(() => refreshCardHeight(editor.contentHeight));
   }, [refreshCardHeight]);
 
   // Esc / Mod+Enter, or focus leaving the editor (except to this tile's own
@@ -455,12 +455,12 @@ function CanvasTextTile({
                     initialText={card.text ?? ""}
                     replacementText={textBoxEditorState?.replacementText}
                     initialSelection={editorInitialSelection}
-                    onChange={(nextText, view) => {
-                      if (view) {
-                        const { anchor, head } = view.state.selection.main;
-                        lastEditorSelectionRef.current = { anchor, head, scrollTop: 0 };
+                    onChange={(nextText, editor) => {
+                      const selection = editor?.getSelection();
+                      if (selection) {
+                        lastEditorSelectionRef.current = { ...selection, scrollTop: 0 };
                       }
-                      handleEditorChange(nextText, view);
+                      handleEditorChange(nextText, editor);
                     }}
                     onReady={handleEditorReady}
                     onExit={handleEditorExit}

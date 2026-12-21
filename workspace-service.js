@@ -970,6 +970,18 @@ async function restoreCanvasHistoryEntry(filePath, entryId) {
   return loadCanvas(abs);
 }
 
+function canvasRawToWorkspace(raw, abs) {
+  return isJsonCanvasDocument(raw) || isJsonCanvasPath(abs)
+    ? parseJsonCanvasDocument(raw, stripCanvasSuffix(path.basename(abs)))
+    : {
+      version: Number.isFinite(raw.version) ? raw.version : UNVERSIONED_WORKSPACE_FALLBACK_VERSION,
+      name: firstString(raw.name, stripCanvasSuffix(path.basename(abs)), "Canvas"),
+      activePageId: firstString(raw.activePageId, DEFAULT_WORKSPACE.activePageId),
+      pages: normalizeCanvasPages(raw),
+      airpaste: isObject(raw.airpaste) ? cloneStructuredValue(raw.airpaste) : null,
+    };
+}
+
 async function loadCanvas(filePath, options = null) {
   const abs = path.resolve(filePath);
   if (!isCanvasPath(abs)) {
@@ -985,16 +997,7 @@ async function loadCanvas(filePath, options = null) {
   const raw = await readJson(abs, path.basename(abs));
   const stat = await fs.stat(abs);
   const rel = toWorkspaceRel(root, abs);
-
-  const workspace = isJsonCanvasDocument(raw) || isJsonCanvasPath(abs)
-    ? parseJsonCanvasDocument(raw, stripCanvasSuffix(path.basename(abs)))
-    : {
-      version: Number.isFinite(raw.version) ? raw.version : UNVERSIONED_WORKSPACE_FALLBACK_VERSION,
-      name: firstString(raw.name, stripCanvasSuffix(path.basename(abs)), "Canvas"),
-      activePageId: firstString(raw.activePageId, DEFAULT_WORKSPACE.activePageId),
-      pages: normalizeCanvasPages(raw),
-      airpaste: isObject(raw.airpaste) ? cloneStructuredValue(raw.airpaste) : null,
-    };
+  const workspace = canvasRawToWorkspace(raw, abs);
 
   // Serendipity reads every canvas just to shuffle its tiles; that browsing
   // shouldn't reorder the user's Recents.
@@ -1012,6 +1015,152 @@ async function loadCanvas(filePath, options = null) {
     updatedAt: stat.mtime.toISOString(),
     workspace,
   };
+}
+
+// ---- Canvas previews (Home's folders and reel) -------------------------
+// A folder only needs a handful of tiles, but a canvas file can be tens of
+// MB (link tiles keep their preview picture inline as a data: URL). So the
+// folders read a slim copy: every tile, minus oversized fields, capped by a
+// total picture budget. It is cached in memory and on disk (.airpaste/
+// folder-previews, keyed by the canvas's size + mtime), so a canvas is only
+// ever parsed in full once per edit, and never on the UI's critical path.
+const PREVIEW_FIELD_LIMIT = 150 * 1024; // any field bigger than this is dropped...
+const PREVIEW_IMAGE_LIMIT = 400 * 1024; // ...unless it's a picture this size or less
+const PREVIEW_IMAGE_BUDGET = 6 * 1024 * 1024; // all kept pictures together, per canvas
+const PREVIEW_VERSION = 1;
+const PREVIEW_CONCURRENCY = 2;
+const previewMemory = new Map(); // abs -> { sig, preview }
+const previewInflight = new Map(); // abs -> Promise
+const previewQueue = [];
+let previewActive = 0;
+
+function runPreviewJob(job) {
+  return new Promise((resolve, reject) => {
+    previewQueue.push({ job, resolve, reject });
+    pumpPreviewQueue();
+  });
+}
+
+function pumpPreviewQueue() {
+  while (previewActive < PREVIEW_CONCURRENCY && previewQueue.length > 0) {
+    const next = previewQueue.shift();
+    previewActive += 1;
+    Promise.resolve()
+      .then(next.job)
+      .then(next.resolve, next.reject)
+      .finally(() => {
+        previewActive -= 1;
+        pumpPreviewQueue();
+      });
+  }
+}
+
+function slimPreviewTile(tile, budget) {
+  if (!isObject(tile)) return tile;
+  const slim = {};
+  for (const [key, value] of Object.entries(tile)) {
+    if (typeof value === "string") {
+      if (value.length <= PREVIEW_FIELD_LIMIT) {
+        slim[key] = value;
+      } else if (value.startsWith("data:") && value.length <= PREVIEW_IMAGE_LIMIT && budget.left >= value.length) {
+        budget.left -= value.length;
+        slim[key] = value;
+      }
+    } else if (value && typeof value === "object") {
+      // Cheap size check without serialising every small field.
+      const text = JSON.stringify(value);
+      if (text.length <= PREVIEW_FIELD_LIMIT) slim[key] = value;
+    } else {
+      slim[key] = value;
+    }
+  }
+  return slim;
+}
+
+function slimWorkspaceForPreview(workspace) {
+  const budget = { left: PREVIEW_IMAGE_BUDGET };
+  return {
+    version: workspace.version,
+    name: workspace.name,
+    activePageId: workspace.activePageId,
+    pages: (workspace.pages ?? []).map((page) => ({
+      id: page.id,
+      name: page.name,
+      viewport: page.viewport,
+      tiles: (page.tiles ?? page.cards ?? [])
+        .filter((tile) => !tile?.parentRackId)
+        .map((tile) => slimPreviewTile(tile, budget)),
+    })),
+  };
+}
+
+function previewCachePath(root, abs) {
+  const key = createHash("sha1").update(toWorkspaceRel(root, abs)).digest("hex").slice(0, 24);
+  return path.join(root, INTERNAL_DIR, "folder-previews", key + ".json");
+}
+
+async function buildCanvasPreview(abs, stat) {
+  const root = await workspaceRootFromFile(abs);
+  if (!root) return null;
+  ensureInside(root, abs);
+  const sig = stat.size + ":" + Math.round(stat.mtimeMs);
+  const cacheFile = previewCachePath(root, abs);
+
+  try {
+    const cached = JSON.parse(await fs.readFile(cacheFile, "utf8"));
+    if (cached?.v === PREVIEW_VERSION && cached.sig === sig && cached.preview) return cached.preview;
+  } catch {
+    // No usable cache entry: build it below.
+  }
+
+  const raw = await readJson(abs, path.basename(abs));
+  const workspace = slimWorkspaceForPreview(canvasRawToWorkspace(raw, abs));
+  const preview = {
+    filePath: abs,
+    name: workspace.name,
+    updatedAt: stat.mtime.toISOString(),
+    workspace,
+  };
+
+  try {
+    await fs.mkdir(path.dirname(cacheFile), { recursive: true });
+    const tmp = cacheFile + "." + process.pid + ".tmp";
+    await fs.writeFile(tmp, JSON.stringify({ v: PREVIEW_VERSION, sig, preview }));
+    await fs.rename(tmp, cacheFile);
+  } catch {
+    // A read-only or synced folder that won't take the cache still gets the preview.
+  }
+  return preview;
+}
+
+// Read-only and off the workspace queue (saves never wait behind it). Same
+// shape as loadCanvas's result, with a slim workspace; null if unreadable.
+async function loadCanvasPreview(filePath) {
+  const abs = path.resolve(filePath);
+  if (!isCanvasPath(abs)) return null;
+
+  let stat;
+  try {
+    stat = await fs.stat(abs);
+  } catch {
+    return null;
+  }
+  const sig = stat.size + ":" + Math.round(stat.mtimeMs);
+  const memory = previewMemory.get(abs);
+  if (memory?.sig === sig) return memory.preview;
+
+  const inflightKey = abs + "|" + sig;
+  if (!previewInflight.has(inflightKey)) {
+    const pending = runPreviewJob(() => buildCanvasPreview(abs, stat))
+      .then((preview) => {
+        if (preview) previewMemory.set(abs, { sig, preview });
+        return preview;
+      })
+      .catch(() => null)
+      .finally(() => previewInflight.delete(inflightKey));
+    previewInflight.set(inflightKey, pending);
+  }
+  return previewInflight.get(inflightKey);
 }
 
 // abs canvas path -> updatedAt of the last background write made by the app
@@ -1959,6 +2108,7 @@ module.exports = {
   listCanvasHistory,
   listFiles,
   loadCanvas,
+  loadCanvasPreview,
   loadUiState,
   loadWorkspace,
   markItemStarred,

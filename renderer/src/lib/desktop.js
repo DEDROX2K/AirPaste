@@ -93,6 +93,9 @@ export const desktop = {
     getRecentItems: (...args) => airpasteBridge.getRecentItems?.(...args) ?? Promise.resolve([]),
     getStarredItems: (...args) => airpasteBridge.getStarredItems?.(...args) ?? Promise.resolve([]),
     loadCanvas: (...args) => airpasteBridge.loadCanvas?.(...args) ?? Promise.resolve(null),
+    loadCanvasPreview: (filePath) => airpasteBridge.loadCanvasPreview?.(filePath)
+      ?? airpasteBridge.loadCanvas?.(filePath, { recordRecent: false })
+      ?? Promise.resolve(null),
     saveCanvas: (filePath, data, options = null) =>
       airpasteBridge.saveCanvas?.(filePath, data, options) ?? Promise.resolve(null),
     listCanvasHistory: (...args) => airpasteBridge.listCanvasHistory?.(...args) ?? Promise.resolve([]),

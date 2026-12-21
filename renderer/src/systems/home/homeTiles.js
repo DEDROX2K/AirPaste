@@ -5,7 +5,7 @@ import { normalizeWorkspace } from "../../lib/workspace";
 
 // Tiles for Home: the reel of random tiles along the top, and the peek of a
 // canvas's tiles when its row or card is hovered. Canvases are read from disk
-// on demand and cached by path + last edit, so going back to Home doesn't
+// on demand (a slim preview copy, not the whole file: loadCanvasPreview) and cached by path + last edit, so going back to Home doesn't
 // reread files that haven't changed.
 
 const REEL_CANVAS_LIMIT = 8;
@@ -47,7 +47,7 @@ export function loadCanvasTileEntries(item) {
   const key = cacheKey(item);
 
   if (!cache.has(key)) {
-    const pending = desktop.workspace.loadCanvas(item.filePath, { recordRecent: false })
+    const pending = desktop.workspace.loadCanvasPreview(item.filePath)
       .then((doc) => (doc?.workspace ? collectTileEntries(doc, item) : []))
       .catch(() => {
         cache.delete(key);

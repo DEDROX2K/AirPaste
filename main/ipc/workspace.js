@@ -100,6 +100,9 @@ function registerIpc() {
     return withWorkspaceQueue(queueKey, () => workspaceService.loadCanvas(filePath, options));
   });
 
+  // Read-only slim copy for Home's folders: not queued behind saves.
+  ipcMain.handle("airpaste:loadCanvasPreview", (_event, filePath) => workspaceService.loadCanvasPreview(filePath));
+
   ipcMain.handle("airpaste:saveCanvas", async (_event, filePath, data, options = null) => {
     const queueKey = await resolveWorkspaceQueueKeyForFile(filePath);
     try {

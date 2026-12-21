@@ -36,47 +36,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Editor chrome: CodeMirror blends into the host ---------- */
-
-.note-text-editor.cm-editor {
-  outline: none;
-  background: transparent;
-  color: inherit;
-}
-
-.note-text-editor .cm-scroller {
-  font-family: inherit;
-  line-height: inherit;
-  overflow: visible;
-}
-
-.note-text-editor .cm-content {
-  padding: 0;
-  font-family: inherit;
-  font-size: inherit;
-  line-height: inherit;
-  text-align: inherit;
-  caret-color: var(--nt-caret);
-}
-
-.note-text-editor .cm-line {
-  padding: 0;
-}
-
-.note-text-editor .cm-placeholder {
-  color: var(--nt-faint);
-}
-
-/* final-overrides.css forces the arrow cursor app-wide with !important;
-   writing surfaces get the native I-beam. */
-.note-text .note-text-editor .cm-content {
-  cursor: text !important;
-}
-
-.note-text .note-text-editor .nt-marker--task {
-  cursor: var(--ap-cursor-pointer, pointer) !important;
-}
-
 /* ---------- Inline (both renderers) ---------- */
 
 .note-text .nt-bold {
@@ -270,251 +229,174 @@
   background: linear-gradient(var(--nt-rule), var(--nt-rule)) center / 100% 1px no-repeat;
 }
 
-/* ---------- Editor line decorations (mirror the blocks above) ---------- */
 
-.note-text-editor .cm-line.nt-line-heading {
+/* ---------- Editor (Milkdown / Crepe) ----------
+   Crepe ships a full-page theme (big padding, its own fonts and colours).
+   Here it blends into the host instead: the host's font, size, colour and
+   alignment win, and Crepe's colour tokens derive from currentColor so the
+   same editor reads on white paper, a yellow sticky or a dark folder sheet.
+   The floating toolbar and "/" menu are Crepe's, kept light like the old
+   menus whatever the note. */
+
+.note-text--editor {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: currentColor;
+  --crepe-color-surface: #ffffff;
+  --crepe-color-surface-low: #f5f5f7;
+  --crepe-color-on-surface: #1d1d1f;
+  --crepe-color-on-surface-variant: #6e6e73;
+  --crepe-color-outline: #86868b;
+  --crepe-color-primary: var(--nt-link);
+  --crepe-color-secondary: #e8e8ed;
+  --crepe-color-on-secondary: #1d1d1f;
+  --crepe-color-inverse: #1d1d1f;
+  --crepe-color-on-inverse: #ffffff;
+  --crepe-color-hover: #f5f5f7;
+  --crepe-color-selected: #e8e8ed;
+  --crepe-color-inline-area: var(--nt-fill);
+  --crepe-color-inline-code: var(--nt-code-ink);
+  --crepe-font-title: inherit;
+  --crepe-font-default: inherit;
+  --crepe-font-code: var(--nt-mono);
+  --crepe-shadow-1: 0 10px 30px -8px rgba(0, 0, 0, 0.35);
+  --crepe-shadow-2: 0 12px 32px -8px rgba(0, 0, 0, 0.22);
+}
+
+.note-text--editor .milkdown {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.note-text--editor .milkdown .ProseMirror {
+  padding: 0;
+  outline: none;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  color: inherit;
+  caret-color: var(--nt-caret);
+  /* final-overrides.css forces the arrow cursor app-wide with !important;
+     writing surfaces get the native I-beam. */
+  cursor: text !important;
+}
+
+/* One blank line between blocks, exactly what the read-only view draws for
+   a blank line (.nt-gap is 1lh). */
+.note-text--editor .milkdown .ProseMirror > * {
+  margin: 0;
+}
+
+.note-text--editor .milkdown .ProseMirror > * + * {
+  margin-top: 1lh;
+}
+
+.note-text--editor .milkdown .ProseMirror p {
+  padding: 0;
+  font: inherit;
+  line-height: inherit;
+}
+
+.note-text--editor .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) {
+  padding: 0;
+  font-family: inherit;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.35;
 }
 
-.note-text-editor .cm-line.nt-line-heading-1 { font-size: 1.5em; }
-.note-text-editor .cm-line.nt-line-heading-2 { font-size: 1.3em; }
-.note-text-editor .cm-line.nt-line-heading-3 { font-size: 1.15em; }
-.note-text-editor .cm-line:is(.nt-line-heading-4, .nt-line-heading-5, .nt-line-heading-6) { font-size: 1.05em; }
+.note-text--editor .milkdown .ProseMirror h1 { font-size: 1.5em; }
+.note-text--editor .milkdown .ProseMirror h2 { font-size: 1.3em; }
+.note-text--editor .milkdown .ProseMirror h3 { font-size: 1.15em; }
+.note-text--editor .milkdown .ProseMirror :is(h4, h5, h6) { font-size: 1.05em; }
 
-.note-text-editor .cm-line.nt-line-setext-underline {
-  line-height: 0.4;
+.note-text--editor .milkdown .ProseMirror a {
+  color: var(--nt-link);
+  text-decoration: none;
 }
 
-.note-text-editor .cm-line.nt-line-li {
-  padding-left: calc(var(--nt-li-step) + (var(--nt-li-depth, 1) - 1) * var(--nt-li-nest));
-  text-indent: calc(-1 * (var(--nt-li-step) + (var(--nt-li-depth, 1) - 1) * var(--nt-li-nest)));
-  text-align: left;
-}
-
-.note-text-editor .cm-line.nt-line-task-done {
-  color: var(--nt-faint);
-  text-decoration: line-through;
-}
-
-.note-text-editor .cm-line.nt-line-quote {
+.note-text--editor .milkdown .ProseMirror blockquote {
+  padding: 0 0 0 0.85em;
   border-left: 3px solid var(--nt-rule);
-  padding-left: 0.85em;
   color: var(--nt-muted);
-  text-align: left;
 }
 
-.note-text-editor .cm-line.nt-line-codeblock {
-  padding: 0 0.85em;
-  background: var(--nt-fill);
-  font-family: var(--nt-mono);
-  font-size: 0.86em;
-  line-height: 1.55;
-  text-align: left;
+.note-text--editor .milkdown .ProseMirror blockquote::before {
+  display: none;
 }
 
-.note-text-editor .cm-line.nt-line-codeblock-start {
-  border-radius: var(--ap-radius-sm) var(--ap-radius-sm) 0 0;
-}
-
-.note-text-editor .cm-line.nt-line-codeblock-end {
-  border-radius: 0 0 var(--ap-radius-sm) var(--ap-radius-sm);
-}
-
-.note-text-editor .cm-line.nt-line-codeblock-fence {
-  line-height: 0.6;
-}
-
-.note-text-editor .cm-line.nt-line-table {
-  font-family: var(--nt-mono);
-  font-size: 0.86em;
-  text-align: left;
-}
-
-.note-text-editor .cm-line.nt-line-hr {
+.note-text--editor .milkdown .ProseMirror hr {
+  height: 1lh;
+  border: none;
   background: linear-gradient(var(--nt-rule), var(--nt-rule)) center / 100% 1px no-repeat;
 }
 
-/* ---------- Floating menus (portaled to <body>) ----------
-   Selectors start with .note-text-menu to out-rank SimpleUi.css's global
-   !important button rules. Menus are always light, whatever the note. */
-
-.note-text-menu {
-  color: #1d1d1f;
-  font-family: var(--ap-font-body, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif);
-  -webkit-font-smoothing: antialiased;
+.note-text--editor .milkdown .ProseMirror code {
+  font-family: var(--nt-mono);
+  font-size: 0.88em;
 }
 
-.note-text-menu.nt-slash {
-  position: fixed;
+.note-text--editor .milkdown .ProseMirror ::selection {
+  background: color-mix(in srgb, var(--nt-caret) 28%, transparent);
+}
+
+/* Placeholder reads like the read-only view's placeholder. */
+.note-text--editor .milkdown .ProseMirror .crepe-placeholder::before,
+.note-text--editor .milkdown .ProseMirror p[data-placeholder]::before {
+  color: var(--nt-faint);
+}
+
+/* Crepe's floating UI keeps its own look but must out-rank SimpleUi.css's
+   global !important button rules and always sit above the canvas. */
+.note-text--editor .milkdown :is(.milkdown-toolbar, .milkdown-slash-menu, .milkdown-link-edit, .milkdown-link-preview, .milkdown-block-handle) {
   z-index: 1000;
-  box-sizing: border-box;
-  width: 272px;
-  max-height: 420px;
-  overflow-y: auto;
-  padding: 10px;
-  border-radius: var(--ap-radius-lg);
-  background: #f5f5f7;
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.06),
-    0 12px 32px -8px rgba(0, 0, 0, 0.22),
-    0 30px 60px -20px rgba(0, 0, 0, 0.18);
-  animation: nt-pop-in 140ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.note-text-menu .nt-slash__separator {
-  height: 1px;
-  margin: 6px 10px;
-  background: rgba(60, 60, 67, 0.12);
+/* Lists: Crepe's 32px label column becomes one text line tall, so rows sit
+   as tight as the read-only view's. */
+.note-text--editor .milkdown .milkdown-list-item-block li {
+  gap: 0.35em;
 }
 
-.note-text-menu .nt-slash__item {
-  display: grid !important;
-  grid-template-columns: 28px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 38px;
-  padding: 0 10px !important;
-  border: none !important;
-  border-radius: var(--ap-radius-sm) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: #1d1d1f !important;
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: var(--ap-cursor-pointer, pointer) !important;
+.note-text--editor .milkdown .milkdown-list-item-block li .label-wrapper {
+  height: 1lh;
+  width: 1.4em;
+  color: var(--nt-muted);
 }
 
-.note-text-menu .nt-slash__item--selected,
-.note-text-menu .nt-slash__item:hover:not(:disabled) {
-  background: rgba(0, 0, 0, 0.055) !important;
+.note-text--editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  fill: var(--nt-muted);
 }
 
-.note-text-menu .nt-slash__item--current {
-  color: #aeaeb2 !important;
+.note-text--editor .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  height: 1lh;
+  width: 1.4em;
+  padding: 0;
+  line-height: inherit;
+  font-variant-numeric: tabular-nums;
 }
 
-.note-text-menu .nt-slash__label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.note-text-menu .nt-slash__lead {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.note-text-menu .nt-slash__index,
-.note-text-menu .nt-slash__glyph {
+/* Code blocks: one soft monospace panel, like the read-only view's. */
+.note-text--editor .milkdown .ProseMirror pre {
+  padding: 0.6em 0.85em;
+  border-radius: var(--ap-radius-sm);
+  background: var(--nt-fill);
+  color: inherit;
   font-family: var(--nt-mono);
-  font-weight: 700;
-  font-size: 13px;
+  font-size: 0.86em;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.note-text-menu .nt-slash__hint {
-  font-family: var(--nt-mono);
-  font-size: 12px;
-  color: #86868b;
-  white-space: nowrap;
+.note-text--editor .milkdown .ProseMirror pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
 }
 
-.note-text-menu .nt-slash__item--current .nt-slash__hint {
-  color: #aeaeb2;
-}
-
-.note-text-menu.nt-toolbar {
-  position: fixed;
-  z-index: 1000;
-  display: flex;
-  gap: 2px;
-  padding: 5px;
-  border-radius: var(--ap-radius-md);
-  background: #1d1d1f;
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45);
-  transform: translate(-50%, -100%);
-  animation: nt-pop-in 120ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.note-text-menu.nt-toolbar--below {
-  transform: translate(-50%, 0);
-}
-
-.note-text-menu .nt-toolbar__button {
-  position: relative;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 0 !important;
-  border: none !important;
-  border-radius: var(--ap-radius-sm) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: rgba(255, 255, 255, 0.86) !important;
-  cursor: var(--ap-cursor-pointer, pointer) !important;
-}
-
-.note-text-menu .nt-toolbar__button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #ffffff !important;
-}
-
-.note-text-menu .nt-toolbar__button--active,
-.note-text-menu .nt-toolbar__button--active:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18) !important;
-  color: #ffffff !important;
-}
-
-.note-text-menu .nt-toolbar__glyph {
-  font-size: 17px;
-  line-height: 1;
-}
-
-.note-text-menu .nt-toolbar__glyph--bold { font-weight: 800; }
-.note-text-menu .nt-toolbar__glyph--italic { font-style: italic; font-family: Georgia, "Times New Roman", serif; }
-.note-text-menu .nt-toolbar__glyph--underline { text-decoration: underline; text-underline-offset: 3px; }
-.note-text-menu .nt-toolbar__glyph--strike { text-decoration: line-through; }
-
-.note-text-menu .nt-toolbar__tip {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  display: flex;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: var(--ap-radius-xs);
-  background: #f5f5f7;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-  color: #1d1d1f;
-  font-family: var(--nt-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease 250ms;
-}
-
-.note-text-menu .nt-toolbar__tip-key {
-  color: #aeaeb2;
-  text-transform: none;
-}
-
-.note-text-menu .nt-toolbar__button:hover .nt-toolbar__tip {
-  opacity: 1;
-}
-
-@keyframes nt-pop-in {
-  from {
-    opacity: 0;
-    scale: 0.97;
-  }
+.note-text--editor .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  width: 1.05em;
+  height: 1.05em;
 }

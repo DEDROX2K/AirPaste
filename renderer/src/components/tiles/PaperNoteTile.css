@@ -371,25 +371,16 @@
   cursor: text !important;
 }
 
-/* The slash menu dims the page behind it. */
-.paper-note-fullscreen__scroll {
+/* The slash menu dims the page around it. (The menu sits inside the scroll
+   area, so only the fields above the body are dimmed, never the whole area.) */
+.paper-note-fullscreen__date,
+.paper-note-fullscreen__title-input,
+.paper-note-fullscreen__subtitle-input {
   transition: opacity 180ms ease;
 }
 
-.paper-note-fullscreen__sheet--menu-open .paper-note-fullscreen__scroll {
+.paper-note-fullscreen__sheet--menu-open :is(.paper-note-fullscreen__date, .paper-note-fullscreen__title-input, .paper-note-fullscreen__subtitle-input) {
   opacity: 0.45;
-}
-
-.paper-note-fullscreen__mode {
-  margin-left: 8px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--pn-fill);
-  font-family: var(--pn-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pn-secondary);
 }
 
 /* ---------- Canvas body (rendered by NoteTextView) ---------- */

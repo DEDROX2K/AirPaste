@@ -368,7 +368,7 @@ function StickyNoteTile({
 
   // Esc / Mod+Enter in the body, or focus leaving the note.
   const handleBodyExit = ({ reason, relatedTarget }) => {
-    const selection = bodyEditorRef.current?.view?.state.selection.main;
+    const selection = bodyEditorRef.current?.getSelection();
     if (selection) {
       lastEditorSelectionRef.current = {
         ...lastEditorSelectionRef.current,

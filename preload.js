@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld("airpaste", {
     ipcRenderer.invoke("airpaste:createFolder", folderPath, name, targetFolderPath),
   loadCanvas: (filePath, options = null) =>
     ipcRenderer.invoke("airpaste:loadCanvas", filePath, options),
+  loadCanvasPreview: (filePath) => ipcRenderer.invoke("airpaste:loadCanvasPreview", filePath),
   saveCanvas: (filePath, data, options = null) =>
     ipcRenderer.invoke("airpaste:saveCanvas", filePath, data, options),
   listCanvasHistory: (filePath) => ipcRenderer.invoke("airpaste:listCanvasHistory", filePath),

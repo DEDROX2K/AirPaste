@@ -8,6 +8,12 @@ import { desktop } from "./desktop";
 // wherever it shows that tile, and falls back to the drawn face for tiles
 // that haven't been captured yet.
 //
+// A shot belongs to one canvas: it is stored under the canvas + tile id, since
+// tile ids repeat across canvases (a duplicated canvas, pasted tiles) and one
+// canvas's shot would otherwise show up as another's. Shots taken before that
+// were stored under the bare tile id; they are still used when the tile
+// hasn't been edited since (shotFor), until the canvas retakes them.
+//
 // Each shot records a signature of the tile's content (not its position), so
 // a tile is captured again after it changes, or when it's seen much larger
 // than its last capture.
@@ -56,6 +62,30 @@ function shotKey(folderPath, tileId) {
   return `${folderPath}::${tileId}`;
 }
 
+// The id a canvas's shot of a tile is stored under.
+export function scopedShotId(canvasFilePath, tileId) {
+  const canvas = String(canvasFilePath ?? "").replace(/\\/g, "/").toLowerCase();
+  return `${hashString(canvas)}-${tileId}`;
+}
+
+// Shot taken before shots were per canvas: only trusted while the tile
+// hasn't changed since (its edit time is not after the capture).
+function isStaleLegacyShot(card, shot) {
+  const edited = Date.parse(card?.updatedAt ?? "");
+  const captured = Date.parse(shot?.capturedAt ?? "");
+  return !Number.isFinite(captured) || (Number.isFinite(edited) && edited > captured + 1000);
+}
+
+// A tile's shot on its canvas: undefined while unknown, null if none.
+function shotFor(folderPath, canvasFilePath, card) {
+  if (!folderPath || !card?.id) return null;
+  const scoped = shots.get(shotKey(folderPath, scopedShotId(canvasFilePath, card.id)));
+  if (scoped) return scoped;
+  const legacy = shots.get(shotKey(folderPath, card.id));
+  if (scoped === undefined || legacy === undefined) return undefined;
+  return legacy && !isStaleLegacyShot(card, legacy) ? legacy : null;
+}
+
 function notify() {
   revision += 1;
   listeners.forEach((listener) => listener());
@@ -97,8 +127,8 @@ export function requestTileShots(folderPath, tileIds) {
   }
 }
 
-export function peekTileShot(folderPath, tileId) {
-  return shots.get(shotKey(folderPath, tileId));
+export function peekTileShot(folderPath, canvasFilePath, card) {
+  return shotFor(folderPath, canvasFilePath, card);
 }
 
 function subscribe(listener) {
@@ -107,25 +137,30 @@ function subscribe(listener) {
 }
 
 // The saved screenshot for a tile: undefined while unknown, null if none.
-export function useTileShot(folderPath, tileId) {
+export function useTileShot(folderPath, canvasFilePath, card) {
   useSyncExternalStore(subscribe, () => revision);
+  const tileId = card?.id;
   useEffect(() => {
-    if (folderPath && tileId) requestTileShots(folderPath, [tileId]);
-  }, [folderPath, tileId]);
-  return folderPath && tileId ? shots.get(shotKey(folderPath, tileId)) : null;
+    if (folderPath && tileId) requestTileShots(folderPath, [scopedShotId(canvasFilePath, tileId), tileId]);
+  }, [folderPath, canvasFilePath, tileId]);
+  return shotFor(folderPath, canvasFilePath, card);
 }
 
 // Whether every one of these tiles' shots is known yet (for lists that
 // filter on having a shot).
-export function useTileShotsReady(folderPath, tileIds) {
+export function useTileShotsReady(folderPath, canvasFilePath, tileIds) {
   const [, setTick] = useState(0);
   useSyncExternalStore(subscribe, () => revision);
   useEffect(() => {
-    if (folderPath && tileIds?.length) requestTileShots(folderPath, tileIds);
+    if (folderPath && tileIds?.length) {
+      requestTileShots(folderPath, tileIds.flatMap((id) => [scopedShotId(canvasFilePath, id), id]));
+    }
     setTick((tick) => tick + 1);
-  }, [folderPath, tileIds]);
+  }, [folderPath, canvasFilePath, tileIds]);
   if (!folderPath || !tileIds) return false;
-  return tileIds.every((id) => shots.has(shotKey(folderPath, id)));
+  return tileIds.every((id) => (
+    shots.has(shotKey(folderPath, scopedShotId(canvasFilePath, id))) && shots.has(shotKey(folderPath, id))
+  ));
 }
 
 // ---- Capture, on the open canvas ----
@@ -190,7 +225,7 @@ function cornerRadius(element) {
 }
 
 // The shot to take of this tile right now, or null.
-function planShot(card, folderPath) {
+function planShot(card, folderPath, canvasFilePath) {
   const element = findTileElement(card.id);
   if (!element || !isSettled(element)) return null;
 
@@ -209,7 +244,7 @@ function planShot(card, folderPath) {
   if (Math.abs(rect.height - layoutHeight * scale) > Math.max(3, rect.height * 0.04)) return null;
 
   const sig = tileSignature(card);
-  const known = peekTileShot(folderPath, card.id);
+  const known = shots.get(shotKey(folderPath, scopedShotId(canvasFilePath, card.id)));
   if (known === undefined) return null;
   if (known && known.sig === sig && scale < (known.scale || 0) * RECAPTURE_SCALE_GAIN) return null;
   if (!isUncovered(element, rect)) return null;
@@ -229,7 +264,7 @@ function planShot(card, folderPath) {
 // Captures the open canvas's tiles in the background. `cards` are the tiles
 // rendered on the canvas (root tiles); `subscribeViewportTransform` resets
 // the idle wait whenever the view moves.
-export function useTileShotCapture({ enabled, folderPath, cards, subscribeViewportTransform }) {
+export function useTileShotCapture({ enabled, folderPath, canvasFilePath, cards, subscribeViewportTransform }) {
   useEffect(() => {
     if (!enabled || !folderPath || !Array.isArray(cards) || cards.length === 0 || typeof window === "undefined") {
       return undefined;
@@ -239,7 +274,7 @@ export function useTileShotCapture({ enabled, folderPath, cards, subscribeViewpo
     }
 
     const candidates = cards.filter((card) => card?.id && !card.stack?.id && !card.parentRackId);
-    requestTileShots(folderPath, candidates.map((card) => card.id));
+    requestTileShots(folderPath, candidates.map((card) => scopedShotId(canvasFilePath, card.id)));
 
     let timer = 0;
     let cancelled = false;
@@ -251,7 +286,7 @@ export function useTileShotCapture({ enabled, folderPath, cards, subscribeViewpo
     };
 
     async function runPass() {
-      if (cancelled || running) return;
+      if (cancelled || running || sweeping) return;
       if (document.visibilityState !== "visible" || !document.hasFocus()) {
         schedule(IDLE_MS * 2);
         return;
@@ -262,12 +297,13 @@ export function useTileShotCapture({ enabled, folderPath, cards, subscribeViewpo
       try {
         for (const card of candidates) {
           if (cancelled || taken >= SHOTS_PER_PASS) break;
-          const plan = planShot(card, folderPath);
+          const plan = planShot(card, folderPath, canvasFilePath);
           if (!plan) continue;
-          const result = await desktop.workspace.captureTileShot(folderPath, card.id, plan.rect, plan.meta);
+          const shotId = scopedShotId(canvasFilePath, card.id);
+          const result = await desktop.workspace.captureTileShot(folderPath, shotId, plan.rect, plan.meta);
           if (cancelled) return;
           if (result?.saved && result.shot) {
-            shots.set(shotKey(folderPath, card.id), result.shot);
+            shots.set(shotKey(folderPath, shotId), result.shot);
             notify();
           }
           taken += 1;
@@ -296,5 +332,75 @@ export function useTileShotCapture({ enabled, folderPath, cards, subscribeViewpo
       window.removeEventListener("keydown", onActivity, true);
       window.removeEventListener("wheel", onActivity, { capture: true });
     };
-  }, [cards, enabled, folderPath, subscribeViewportTransform]);
+  }, [cards, enabled, folderPath, canvasFilePath, subscribeViewportTransform]);
+}
+
+// ---- Sweep: shots of tiles that haven't been seen ----
+
+let sweeping = false;
+const SWEEP_SETTLE_MS = 650;
+const SWEEP_MAX_MS = 120000;
+const wait = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms); });
+
+// Takes shots of this canvas's tiles that have none yet (or whose content
+// changed) by moving the view to each in turn, capturing everything that's
+// then in view, and putting the view back. `entries` are the canvas's tile
+// layout entries ({ tile, rect }); `canvas` the canvas system. Reports
+// { done, total } through onProgress; stops when isCancelled() says so.
+export async function sweepTileShots({ folderPath, canvasFilePath, entries, canvas, onProgress, isCancelled }) {
+  if (sweeping || !folderPath || !window.airpaste?.captureTileShot) return { captured: 0, total: 0 };
+  sweeping = true;
+  const original = canvas.getViewportSnapshot();
+  let captured = 0;
+  let total = 0;
+  try {
+    const wanted = entries.filter((entry) => entry.tile?.id && !entry.tile.stack?.id && !entry.tile.parentRackId);
+    requestTileShots(folderPath, wanted.map((entry) => scopedShotId(canvasFilePath, entry.tile.id)));
+    await wait(250);
+
+    const needsShot = (entry) => {
+      const known = shots.get(shotKey(folderPath, scopedShotId(canvasFilePath, entry.tile.id)));
+      return known === undefined ? false : !known || known.sig !== tileSignature(entry.tile);
+    };
+    let todo = wanted.filter(needsShot);
+    total = todo.length;
+    const started = Date.now();
+
+    while (todo.length > 0 && !isCancelled() && Date.now() - started < SWEEP_MAX_MS) {
+      const target = todo[0];
+      const box = canvas.getContainerRectSnapshot();
+      const width = Math.max(1, target.rect.right - target.rect.left);
+      const height = Math.max(1, target.rect.bottom - target.rect.top);
+      const zoom = Math.min(1, (box.width * 0.7) / width, (box.height * 0.7) / height);
+      const centerX = (target.rect.left + target.rect.right) / 2;
+      const centerY = (target.rect.top + target.rect.bottom) / 2;
+      canvas.setViewportImmediate({ x: box.width / 2 - centerX * zoom, y: box.height / 2 - centerY * zoom, zoom });
+
+      let remaining = todo;
+      for (let attempt = 0; attempt < 2 && remaining.includes(target) && !isCancelled(); attempt += 1) {
+        await wait(SWEEP_SETTLE_MS);
+        for (const entry of [...remaining]) {
+          if (isCancelled()) break;
+          const plan = planShot(entry.tile, folderPath, canvasFilePath);
+          if (!plan) continue;
+          const shotId = scopedShotId(canvasFilePath, entry.tile.id);
+          const result = await desktop.workspace.captureTileShot(folderPath, shotId, plan.rect, plan.meta);
+          if (result?.saved && result.shot) {
+            shots.set(shotKey(folderPath, shotId), result.shot);
+            notify();
+            captured += 1;
+          }
+          remaining = remaining.filter((candidate) => candidate !== entry);
+        }
+      }
+      // The target is done either way, so a tile that can't be captured
+      // (covered, too big, still loading) doesn't hold the sweep up.
+      todo = remaining.filter((entry) => entry !== target);
+      onProgress?.({ done: total - todo.length, total });
+    }
+  } finally {
+    canvas.setViewportImmediate(original);
+    sweeping = false;
+  }
+  return { captured, total };
 }

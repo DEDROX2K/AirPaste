@@ -25,7 +25,7 @@ Every saved thing is a **tile** on the canvas.
 | Desktop shell | Electron 37 (Node ≥ 22) |
 | UI | React 19 + Vite 7, plain JavaScript (`.js` / `.jsx`, no TypeScript in app code) |
 | Canvas | **DOM-based**: tiles are normal React `<article>` elements inside a CSS-transformed div (`.canvas__content`). Konva is only used for the freehand drawing layer. |
-| Rich text | Tiptap 3 (ProseMirror); CodeMirror 6 for code/markdown |
+| Rich text | Tiptap 3 (ProseMirror); Milkdown (Crepe) for note text; CodeMirror 6 for code |
 | UI primitives | Radix UI, lucide-react icons, Framer Motion |
 | 3D (home screen only) | three.js + react-three-fiber |
 | Styling | Plain CSS files per component + CSS custom-property tokens (`--ap-*`). Tailwind exists but tiles use their own CSS. |

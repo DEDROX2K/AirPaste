@@ -1,10 +1,9 @@
 import { GFM, parser as commonmarkParser } from "@lezer/markdown";
 
 // The one markdown dialect every note in the app speaks (see
-// docs/rules/text-editing-rules.md), shared by the live-preview editor (via
-// @codemirror/lang-markdown) and the read-only render, so the two can't
-// drift apart: CommonMark + GFM (tasks, strikethrough, tables, autolinks) +
-// two small extensions below.
+// docs/rules/text-editing-rules.md): what the read-only render parses and
+// what stored notes are written in. CommonMark + GFM (tasks, strikethrough,
+// tables, autolinks) + two small extensions below.
 //
 // Deliberately NOT lang-markdown's `markdownLanguage` base, which also turns
 // on ~sub~ / ^super^ / :emoji: and would swallow ordinary tildes and carets.

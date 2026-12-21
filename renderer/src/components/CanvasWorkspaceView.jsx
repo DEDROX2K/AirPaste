@@ -108,7 +108,7 @@ import {
 } from "../lib/perf";
 import { recordStickerDebug } from "../lib/stickerDebug";
 import { pickLoadingGif } from "../lib/loadingGif";
-import { useTileShotCapture } from "../lib/tileShots";
+import { sweepTileShots, useTileShotCapture } from "../lib/tileShots";
 import {
   buildTileRenderHint,
   resolveWorkspaceLodLevel,
@@ -2724,6 +2724,7 @@ export default function CanvasWorkspaceView() {
   useTileShotCapture({
     enabled: !pane.isSecondary && !isGridMode && !isCanvasLoading,
     folderPath,
+    canvasFilePath: currentEditor.filePath,
     cards: activeRenderTiles,
     subscribeViewportTransform: canvas.subscribeViewportTransform,
   });
@@ -3728,6 +3729,41 @@ export default function CanvasWorkspaceView() {
     return refreshedCount > 0;
   }, [commands, recoverablePreviewTiles]);
 
+  // Moves the view tile to tile taking Home's screenshots of tiles that
+  // haven't been seen (lib/tileShots.js sweepTileShots), then puts it back.
+  // Esc stops it.
+  const sweepCancelRef = useRef(false);
+  const [sweepProgress, setSweepProgress] = useState(null);
+  const handleUpdateHomePreviews = useCallback(async () => {
+    if (sweepProgress) {
+      return false;
+    }
+
+    sweepCancelRef.current = false;
+    setSweepProgress({ done: 0, total: 0 });
+    const onKey = (event) => {
+      if (event.key === "Escape") sweepCancelRef.current = true;
+    };
+    window.addEventListener("keydown", onKey, true);
+    try {
+      const result = await sweepTileShots({
+        folderPath,
+        canvasFilePath: currentEditor.filePath,
+        entries: layout.canvasEntries,
+        canvas,
+        onProgress: setSweepProgress,
+        isCancelled: () => sweepCancelRef.current,
+      });
+      toast("success", result.total === 0
+        ? "Home previews are up to date"
+        : `Updated ${result.captured} of ${result.total} previews`);
+    } finally {
+      window.removeEventListener("keydown", onKey, true);
+      setSweepProgress(null);
+    }
+    return true;
+  }, [canvas, currentEditor.filePath, folderPath, layout.canvasEntries, sweepProgress, toast]);
+
   const handleRefreshTilePreview = useCallback(async () => {
     if (!activeContextTile) {
       return false;
@@ -3881,6 +3917,7 @@ export default function CanvasWorkspaceView() {
     tetherCount: contextMenuSelectionCount,
     showUntether: radialMenu?.kind === "tile" && isActiveContextTileTethered,
     showRackStyle: Boolean(contextRack),
+    showHomePreviews: radialMenu?.kind === "canvas" && !isHomeBoard && Boolean(folderPath),
     showFolderIcon: radialMenu?.kind === "tile"
       && activeContextTile?.type === TILE_TYPES.CANVAS_FOLDER
       && contextMenuSelectionCount <= 1,
@@ -3896,6 +3933,7 @@ export default function CanvasWorkspaceView() {
       onCopyImage: handleCopyTileImage,
       onCopyPreviewDiagnostics: handleCopyPreviewDiagnostics,
       onRefreshFailedPreviews: handleRefreshFailedPreviews,
+      onUpdateHomePreviews: handleUpdateHomePreviews,
       onRefreshPreview: handleRefreshTilePreview,
       onToggleWebclip: handleToggleWebclip,
       onToggleArticle: handleToggleArticle,
@@ -3954,6 +3992,9 @@ export default function CanvasWorkspaceView() {
     canCopyContextTileImage,
     handleCopyPreviewDiagnostics,
     handleRefreshFailedPreviews,
+    handleUpdateHomePreviews,
+    folderPath,
+    isHomeBoard,
     handleRefreshTilePreview,
     canCopyPreviewCodexReport,
     canCopyPreviewDiagnostics,
@@ -4056,6 +4097,22 @@ export default function CanvasWorkspaceView() {
     <TileAppContext.Provider value={tileAppContext}>
     <ChecklistCardsContext.Provider value={checklistCards}>
     <main className="canvas-stage">
+
+      {sweepProgress ? createPortal(
+        <div
+          role="status"
+          style={{
+            position: "fixed", left: "50%", bottom: 28, transform: "translateX(-50%)", zIndex: 9999,
+            padding: "8px 14px", borderRadius: 999, background: "rgba(24,24,27,0.92)", color: "#fff",
+            font: "500 13px system-ui, sans-serif", pointerEvents: "none",
+          }}
+        >
+          {sweepProgress.total > 0
+            ? `Updating Home previews ${sweepProgress.done}/${sweepProgress.total} · Esc to stop`
+            : "Updating Home previews…"}
+        </div>,
+        document.body,
+      ) : null}
 
       {/* ── Right Tools Portal (zoom menu: hidden for now; zoom still works
           from the keyboard, wheel and pinch) ── */}

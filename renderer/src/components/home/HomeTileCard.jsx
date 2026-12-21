@@ -39,7 +39,7 @@ function DrawnFace({ entry, folderPath }) {
 }
 
 function HomeTileCard({ entry, folderPath, width = 180, className = "", style, onClick, tabIndex }) {
-  const shot = useTileShot(folderPath, entry.card?.id);
+  const shot = useTileShot(folderPath, entry.canvasFilePath, entry.card);
   const Element = onClick ? "button" : "div";
   const hasShot = Boolean(shot?.url);
 
