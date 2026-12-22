@@ -57,6 +57,21 @@ export function isMouseWheelEvent(event) {
   return legacy >= 120 && legacy % 120 === 0;
 }
 
+// Edge auto-scroll while dragging (Home's board). Speed in screen px per ms,
+// eased so it starts gently at the inner side of the edge zone.
+const DRAG_SCROLL_EDGE_PX = 110;
+const DRAG_SCROLL_MAX_SPEED = 1.5;
+const DRAG_SCROLL_SPARE = 320;
+
+export function getEdgeScrollSpeed(clientY, rect) {
+  const edge = Math.min(DRAG_SCROLL_EDGE_PX, rect.height / 4);
+  const above = (rect.top + edge - clientY) / edge;
+  const below = (clientY - (rect.bottom - edge)) / edge;
+  const depth = Math.min(1, Math.max(above, below));
+  if (!(depth > 0)) return 0;
+  return (above > below ? -1 : 1) * depth * depth * DRAG_SCROLL_MAX_SPEED;
+}
+
 // scrollOnly (Home's board): every wheel, pinch or Ctrl+wheel scrolls up and
 // down at the board's own zoom; no zooming, no sideways pan, never above
 // the top, and never past the bottom of what's there (getScrollBottom: the
@@ -518,6 +533,29 @@ export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false
     return setViewportImmediate(getViewportForWorldBounds(rect, worldBounds));
   }, [containerElement, setViewportImmediate]);
 
+  // Home's board only: while a tile is dragged near the top or bottom edge,
+  // scroll that way (faster the closer to the edge). Returns whether the view
+  // moved, so the drag knows to keep going and to re-place the tile.
+  const scrollForDrag = useCallback((clientY, elapsedMs = 16) => {
+    const container = containerElement;
+    if (!scrollOnlyRef.current || !container) return false;
+    const rect = container.getBoundingClientRect();
+    const speed = getEdgeScrollSpeed(clientY, rect);
+    if (!speed) return false;
+    const vp = viewportRef.current;
+    const contentBottom = getScrollBottomRef.current?.();
+    // One spare row past the end, so a tile can be dropped after the last one.
+    const minY = Number.isFinite(contentBottom)
+      ? Math.min(0, rect.height - ((contentBottom + DRAG_SCROLL_SPARE) * vp.zoom))
+      : -Infinity;
+    const y = Math.min(0, Math.max(minY, vp.y - (speed * Math.min(48, elapsedMs))));
+    if (Math.abs(y - vp.y) < 0.5) return false;
+    const nextViewport = { x: 0, y, zoom: vp.zoom };
+    applyRenderedViewport(nextViewport);
+    scheduleViewportCommit(nextViewport, { immediate: false });
+    return true;
+  }, [applyRenderedViewport, containerElement, scheduleViewportCommit]);
+
   const beginCanvasPan = useCallback((event) => {
     if (scrollOnlyRef.current || (event.button !== 0 && event.button !== 1)) {
       return false;
@@ -802,6 +840,8 @@ export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false
     getPastePoint,
     getVisibleWorldRect,
     beginCanvasPan,
+    scrollForDrag,
+    commitDragScroll: commitPendingViewport,
     subscribeViewportTransform,
     setPointUnwarp,
     centerOnWorldPoint,
@@ -812,6 +852,8 @@ export function useCanvasSystem({ viewport, onViewportChange, scrollOnly = false
     setViewportImmediate,
   }), [
     beginCanvasPan,
+    scrollForDrag,
+    commitPendingViewport,
     centerOnWorldPoint,
     containerRef,
     contentRef,

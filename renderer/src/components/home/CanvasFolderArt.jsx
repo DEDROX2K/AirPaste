@@ -227,14 +227,6 @@ export function KraftFolder({ open = false, variant = "folder", children, label 
           {label}
         </div>
       </div>
-      <svg className="ap-fo__dash" viewBox="0 0 320 200" preserveAspectRatio="none" aria-hidden="true">
-        <path style={{ "--k": 0 }} d="M262 2l14-12" />
-        <path style={{ "--k": 1 }} d="M282 8l18-10" />
-        <path style={{ "--k": 2 }} d="M50 4l-10-12" />
-        <path style={{ "--k": 3 }} d="M34 12l-14-8" />
-        <path style={{ "--k": 2 }} d="M326 70h12" />
-        <path style={{ "--k": 3 }} d="M326 80h8" />
-      </svg>
     </div>
   );
 }

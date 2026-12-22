@@ -5,7 +5,7 @@
 // Both data sources are unofficial and keyless, so everything that knows
 // their payload shapes lives in this one file: a payload change is a
 // one-file fix.
-//   profile: api.fxtwitter.com/<handle>
+//   profile: api.fxtwitter.com/<handle> -> api.vxtwitter.com/<handle>
 //   post:    cdn.syndication.twimg.com/tweet-result -> api.fxtwitter.com/<handle>/status/<id>
 // When every source misses, the result carries no tile data and the card
 // falls back to the link tile's failed-preview state.
@@ -505,6 +505,29 @@ function mapFxProfile(payload, identity) {
   };
 }
 
+// The fallback profile source. Thinner than fxtwitter (no banner, website or
+// verified badge), but it still makes a tile when fxtwitter misses.
+function mapVxProfile(user) {
+  if (!user || typeof user !== "object" || !str(user.screen_name)) {
+    return null;
+  }
+
+  return {
+    name: str(user.name),
+    handle: str(user.screen_name),
+    bio: str(user.description),
+    location: str(user.location),
+    website: "",
+    websiteUrl: "",
+    joined: toYearMonth(user.created_at),
+    following: count(user.following_count),
+    followers: count(user.followers_count),
+    verified: "none",
+    avatarUrl: str(user.profile_image_url),
+    bannerUrl: str(user.profile_banner_url),
+  };
+}
+
 /* ---------- fetch + image download ---------- */
 
 async function fetchXPost(identity, fetchImpl, retryOptions) {
@@ -619,7 +642,10 @@ async function resolveXLinkPreview(url, { fetchImpl = fetch, fetchImage, retry }
 
   if (identity.kind === "profile") {
     const payload = await fetchFxJson(`https://api.fxtwitter.com/${encodeURIComponent(identity.handle)}`, fetchImpl, retry);
-    const profile = mapFxProfile(payload, identity);
+    const profile = mapFxProfile(payload, identity) ?? mapVxProfile(await fetchJsonWithTimeout(
+      `https://api.vxtwitter.com/${encodeURIComponent(identity.handle)}`,
+      fetchImpl,
+    ));
 
     if (!profile) {
       return wrap(failedResult(url, PREVIEW_KIND.X_PROFILE, "X profile unavailable"));

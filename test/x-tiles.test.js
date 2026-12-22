@@ -223,6 +223,24 @@ describe("resolveXLinkPreview", () => {
     expect(profile.avatarUrl).toBeUndefined();
   });
 
+  it("falls back to vxtwitter when fxtwitter says the user is not found", async () => {
+    const { result } = await resolveXLinkPreview("https://x.com/zygat3r", {
+      fetchImpl: routeFetch({
+        "https://api.fxtwitter.com/": () => jsonResponse({ code: 404 }, 404),
+        "https://api.vxtwitter.com/": () => jsonResponse({
+          screen_name: "zygat3r",
+          name: "Leo",
+          followers_count: 54,
+          following_count: 71,
+          created_at: "Fri Dec 21 21:07:18 +0000 2007",
+        }),
+      }),
+      retry: NO_RETRY,
+    });
+    expect(result.status).toBe("ready");
+    expect(result.metadata.xProfile).toMatchObject({ handle: "zygat3r", followers: 54, joined: "2007-12" });
+  });
+
   it("returns an error result with no tile data when every source misses", async () => {
     const { result } = await resolveXLinkPreview("https://x.com/nobody", {
       fetchImpl: routeFetch({ "https://api.fxtwitter.com/": () => jsonResponse({ code: 404 }, 404) }),

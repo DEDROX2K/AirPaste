@@ -1606,11 +1606,45 @@ export function useCanvasInteractionSystem({
       recordPointerMoveSample(durationMs);
     }
 
+    // Home's board: holding a tile at the top or bottom edge keeps scrolling,
+    // with the tile held under the pointer, even while the mouse is still.
+    let scrollRafId = 0;
+    let lastScrollTime = 0;
+    let lastPointerEvent = null;
+    let didEdgeScroll = false;
+
+    function stopEdgeScroll() {
+      cancelAnimationFrame(scrollRafId);
+      scrollRafId = 0;
+      lastPointerEvent = null;
+      if (didEdgeScroll) {
+        didEdgeScroll = false;
+        canvas.commitDragScroll?.();
+      }
+    }
+
+    function stepEdgeScroll(time) {
+      scrollRafId = 0;
+      if (!dragStateRef.current || !lastPointerEvent) return;
+      const elapsed = lastScrollTime ? time - lastScrollTime : 16;
+      lastScrollTime = time;
+      if (canvas.scrollForDrag?.(lastPointerEvent.clientY, elapsed)) {
+        didEdgeScroll = true;
+        processPointerMove(lastPointerEvent);
+        scrollRafId = requestAnimationFrame(stepEdgeScroll);
+      }
+    }
+
     function handlePointerMove(event) {
       if (!dragStateRef.current) {
         return;
       }
 
+      lastPointerEvent = event;
+      if (!scrollRafId) {
+        lastScrollTime = 0;
+        scrollRafId = requestAnimationFrame(stepEdgeScroll);
+      }
       pendingMoveEvent = event;
       if (moveRafId) {
         return;
@@ -1620,11 +1654,13 @@ export function useCanvasInteractionSystem({
     }
 
     function handlePointerUp(event) {
+      stopEdgeScroll();
       finishDrag(event);
     }
 
     function handleVisibilityChange() {
       if (document.visibilityState === "hidden") {
+        stopEdgeScroll();
         finishDrag();
       }
     }
@@ -1639,6 +1675,7 @@ export function useCanvasInteractionSystem({
       if (moveRafId) {
         cancelAnimationFrame(moveRafId);
       }
+      stopEdgeScroll();
       window.removeEventListener("pointermove", handlePointerMove, true);
       window.removeEventListener("pointerup", handlePointerUp, true);
       window.removeEventListener("pointercancel", handlePointerUp, true);

@@ -1001,7 +1001,8 @@ async function loadCanvas(filePath, options = null) {
 
   // Serendipity reads every canvas just to shuffle its tiles; that browsing
   // shouldn't reorder the user's Recents.
-  if (options?.recordRecent !== false) {
+  // Internal canvases (the Home board) are never listed, so never "recent".
+  if (options?.recordRecent !== false && !rel.startsWith(`${INTERNAL_DIR}/`)) {
     await recordRecentItem(root, abs);
   }
 

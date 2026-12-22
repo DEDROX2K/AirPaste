@@ -13,6 +13,13 @@
   mask-image: linear-gradient(to bottom, transparent 0, #000 22px, #000 calc(100% - 56px), transparent 100%);
 }
 
+/* No edge fade while a folder is dragged: masking the whole board is redrawn
+   on every frame of a drag-scroll, which stuttered. */
+.ap-home-board:has(.card--dragging) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* It reads as part of Home, not a canvas: Home's own background, no dot
    grid, no minimap, nothing drawn behind the folders. */
 .ap-home-board :is(.canvas-stage, .canvas, #canvas-board, .canvas__background-plane) {
