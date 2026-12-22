@@ -53,7 +53,7 @@ import { getRenderableTileEntries } from "../layout/tileLayout";
 import { moveStackCards, stackCards, unstackCards } from "../stack/tileStack";
 import { unmergeGroup } from "../../tiles/merge/model";
 import { rackTilesTogether } from "../../tiles/rack/rackTogether";
-import { LINK_CARD_SIZE } from "../../tiles/link/model";
+import { LINK_CARD_SIZE, LINK_LEGACY_CARD_SIZE } from "../../tiles/link/model";
 import { getArticleModePatch, getStandardLinkTileSize } from "../../tiles/link/articleView";
 import { getWebclipHeight } from "../../tiles/link/webclipCrop";
 import { maybeRemark, NOTE_CREATE_QUIPS, TILE_CREATE_QUIPS, TILE_DELETE_QUIPS } from "../../lib/eyeCommentary";
@@ -250,7 +250,7 @@ async function runWithConcurrency(items, limit, worker) {
 
 // Estimated footprint of a pasted link / text tile before it exists, used to
 // keep its random paste spot on screen.
-const PASTED_LINK_SIZE = { width: 340, height: 260 };
+const PASTED_LINK_SIZE = { width: 440, height: 320 };
 const PASTED_TEXT_SIZE = { width: 320, height: 160 };
 
 export function useCanvasCommands({
@@ -1405,16 +1405,26 @@ export function useCanvasCommands({
 
   const updateTileFromMediaLoad = useCallback((tile, mediaWidth, mediaHeight) => {
     const isAtDefaultLinkSize = Number.isFinite(tile?.width) && Number.isFinite(tile?.height)
-      && Math.abs(tile.width - LINK_CARD_SIZE.width) <= 1
-      && Math.abs(tile.height - LINK_CARD_SIZE.height) <= 1;
+      && [LINK_CARD_SIZE, LINK_LEGACY_CARD_SIZE].some((size) => (
+        Math.abs(tile.width - size.width) <= 1 && Math.abs(tile.height - size.height) <= 1
+      ));
+
+    // A video link (YouTube...) still at the default box is cut to 16:9 at
+    // its own width, so the picture fills it instead of floating in a tall
+    // empty frame. Once resized by hand it is left alone; inside the box the
+    // frame letterboxes to the real aspect ratio (--video-media-aspect in
+    // LinkTile.jsx).
+    if (tile?.id && tile?.type === "link" && tile?.contentType === "video") {
+      if (isAtDefaultLinkSize) {
+        updateExistingCard(tile.id, { height: Math.round((tile.width * 9) / 16) });
+      }
+
+      return;
+    }
 
     if (
       !tile?.id
       || tile?.type !== "link"
-      // Video tiles keep a fixed outer box and letterbox their own frame to
-      // the real aspect ratio instead (see --video-media-aspect in
-      // LinkTile.jsx) -- resizing the whole tile here would fight that.
-      || tile?.contentType === "video"
       // A noted tile is the image plus its note; its size follows the note.
       || tile?.note?.open === true
       // Pasted/dropped images are expected to resize to their real aspect

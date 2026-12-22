@@ -16,7 +16,7 @@ export const RACK_CARD_TYPE = TILE_TYPES.RACK;
 
 export const RACK_DEFAULT_TITLE = "Rack";
 export const RACK_DEFAULT_DESCRIPTION = "Mounted display rack";
-export const RACK_NAME_MAX_LENGTH = 32;
+export const RACK_NAME_MAX_LENGTH = 120;
 
 // The rack's plastic: a flat tint plus a deep shade of it (RGB triplets for
 // the --pl / --pl-deep CSS variables). Picked once when a rack is created

@@ -159,9 +159,9 @@ describe("rack plastic and name", () => {
     expect(createRackCard(cards, { x: 0, y: 0, zoom: 1 }).plasticColor).not.toBe(5);
   });
 
-  it("keeps rack names to one plain line of at most 32 characters", () => {
+  it("keeps rack names to one plain line of at most 120 characters", () => {
     expect(normalizeRackName("  Planning \n board  ")).toBe("Planning board");
-    expect(normalizeRackName("x".repeat(40))).toHaveLength(32);
+    expect(normalizeRackName("x".repeat(200))).toHaveLength(120);
     expect(normalizeRackName("   ")).toBe("");
   });
 });

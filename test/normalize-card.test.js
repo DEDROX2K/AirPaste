@@ -35,8 +35,8 @@ describe("normalizeCard", () => {
       contentType: "link",
       x: 10,
       y: 20,
-      width: 340,
-      height: 280,
+      width: 440,
+      height: 340,
     });
     // Fields that only apply to other types stay at their blank defaults.
     expect(card.items).toEqual([]);
@@ -79,9 +79,9 @@ describe("normalizeCard", () => {
       productPrice: "$19.99",
       productRating: 4.5,
       productReviewCount: 1235,
-      width: 340,
-      // The product tile's 470 x 625 shape at 340 wide.
-      height: 452,
+      width: 440,
+      // The product tile's 470 x 625 shape at 440 wide.
+      height: 585,
     });
     // An older product tile (340 x 388) takes the new shape; a wider one
     // keeps its width.

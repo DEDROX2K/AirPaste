@@ -44,7 +44,7 @@ describe("pdf file tile", () => {
   });
 
   it("is 410 tall minimized at the default width, matching the design", () => {
-    expect(getPdfTileHeight(362, [0.7], false)).toBe(26 + 32 + 340 + 11);
+    expect(getPdfTileHeight(362, [0.7], false)).toBe(50 + 11 + 340 + 11);
   });
 
   it("grows with every page when expanded", () => {
@@ -52,7 +52,7 @@ describe("pdf file tile", () => {
     const minimized = getPdfTileHeight(362, aspects, false);
     const expanded = getPdfTileHeight(362, aspects, true);
     // 4 pages of 340 / 1.5 = 227, three 10px gaps, plus the dock.
-    expect(expanded).toBe(26 + 32 + (4 * 227) + 30 + 11 + 38);
+    expect(expanded).toBe(50 + 11 + (4 * 227) + 30 + 11 + 44);
     expect(expanded).toBeGreaterThan(minimized);
   });
 

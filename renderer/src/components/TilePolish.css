@@ -812,13 +812,47 @@
   opacity: 0.42 !important;
 }
 
+/* Open / Copy / Retry on link tiles: icon-only, sitting above the tile's
+   top-right corner (outside it). The ::after bridge keeps the strip
+   hoverable across the gap, and LinkTile keeps it mounted for a moment after
+   the pointer leaves, so it is easy to reach. */
+.canvas__content .card__quick-actions--outside,
+.grid-workspace .card__quick-actions--outside,
+.card__quick-actions--outside {
+  top: auto !important;
+  bottom: calc(100% + 10px) !important;
+  right: 0 !important;
+}
+
+.card__quick-actions--outside::after {
+  content: "";
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: 100%;
+  height: 16px;
+}
+
+.card__quick-action--icon {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 999px !important;
+}
+
 .card__link-float-overlay__title,
 .canvas__content .card__link-float-overlay__title,
 .grid-workspace .card__link-float-overlay__title {
   top: 10px !important;
   left: 10px !important;
   right: 10px !important;
-  padding: 8px 12px !important;
+  padding: 7px 12px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
   border-radius: var(--ap-tile-radius-inner) !important;
   background: rgba(24, 24, 26, 0.8) !important;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16) !important;

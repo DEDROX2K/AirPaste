@@ -275,6 +275,8 @@ async function openTileLink({ card, onOpenLink, toast, fallbackMessage }) {
 // blur -- never backdrop-filter inside a tile (it makes the whole canvas
 // repaint on drag).
 const WEBCLIP_BLUR_LAYERS = [1, 2, 3];
+// How long the Open / Copy icons stay after the pointer leaves the tile.
+const ACTION_ROW_LINGER_MS = 1600;
 
 // A CSS url() for an image source, for the blur strips' background.
 function toCssUrl(src) {
@@ -808,40 +810,71 @@ function LinkTile({
     </>
   );
   const canRetryPreview = !isImageTile && shouldRecoverLinkPreviewCard(card);
+  // The Open / Copy icons stay up for a moment after the pointer leaves, so
+  // the cursor can cross the gap to them without them vanishing.
+  const isActionRowActive = tileMeta?.isSelected === true || tileMeta?.isHovered === true;
+  const [isActionRowLingering, setActionRowLingering] = useState(false);
+  useEffect(() => {
+    if (isActionRowActive) {
+      setActionRowLingering(true);
+      return undefined;
+    }
+
+    const timer = window.setTimeout(() => setActionRowLingering(false), ACTION_ROW_LINGER_MS);
+    return () => window.clearTimeout(timer);
+  }, [isActionRowActive]);
   // Only for one selected tile that has something to offer: in a
   // multi-selection every selected link tile used to render the bar (an
   // image tile's was empty), and the bars' blurs made Chrome rebuild huge
   // layers on every frame of a group drag, blanking parts of the window.
-  const showActionRow = tileMeta?.isSelected
+  const showActionRow = (tileMeta?.isSelected || tileMeta?.isHovered || isActionRowLingering)
     && tileMeta?.isMultiSelect !== true
     && !tileMeta?.isDragging
     && (hasLinkUrl || canRetryPreview);
+  // Icon-only, floating above the tile's top-right corner (outside it).
   const actionStrip = showActionRow ? (
-    <div className="card__quick-actions" data-canvas-text-action-root="true" onPointerDown={stopTileActionPointerEvent}>
+    <div
+      className="card__quick-actions card__quick-actions--outside"
+      data-canvas-text-action-root="true"
+      onPointerDown={stopTileActionPointerEvent}
+    >
       {hasLinkUrl ? (
         <>
-          <button type="button" className="card__quick-action" onClick={() => void openTileLink({
-            card,
-            onOpenLink,
-            toast,
-            fallbackMessage: "Could not open link",
-          })}
+          <button
+            type="button"
+            className="card__quick-action card__quick-action--icon"
+            aria-label="Open link"
+            title="Open"
+            onClick={() => void openTileLink({
+              card,
+              onOpenLink,
+              toast,
+              fallbackMessage: "Could not open link",
+            })}
           >
-            <ExternalLink size={13} aria-hidden="true" /> Open
+            <ExternalLink size={15} aria-hidden="true" />
           </button>
-          <button type="button" className="card__quick-action" onClick={() => void handleCopyLinkQuickAction()}>
-            <Copy size={13} aria-hidden="true" /> Copy
+          <button
+            type="button"
+            className="card__quick-action card__quick-action--icon"
+            aria-label="Copy link"
+            title="Copy"
+            onClick={() => void handleCopyLinkQuickAction()}
+          >
+            <Copy size={15} aria-hidden="true" />
           </button>
         </>
       ) : null}
       {canRetryPreview ? (
         <button
           type="button"
-          className="card__quick-action"
+          className="card__quick-action card__quick-action--icon"
+          aria-label="Retry preview"
+          title="Retry"
           disabled={!canRefreshLinkPreviewCard(card)}
           onClick={() => onRetry?.(card)}
         >
-          <RefreshCw size={13} aria-hidden="true" /> Retry
+          <RefreshCw size={15} aria-hidden="true" />
         </button>
       ) : null}
     </div>

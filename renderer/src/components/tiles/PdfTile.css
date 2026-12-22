@@ -1,8 +1,8 @@
-/* PDF tile. A white title pill sits over a grey frame; the frame holds the
-   first page (minimized) or every page (expanded), and an expanded tile has
-   a second white Minimize pill hanging under the frame. Layout numbers
-   mirror tiles/file/pdfFile.js (header 46, frame from 26, page inset 11 and
-   32 under the pill, dock 38). Hover/selected shadows are the standard tile
+/* PDF tile. A white title pill sits above a grey frame (4px apart); the
+   frame holds the first page (minimized) or every page (expanded), and an
+   expanded tile has a second white Minimize pill under the frame. Layout
+   numbers mirror tiles/file/pdfFile.js (header 46, frame from 50, page inset
+   11 all round, dock pill 40 + 4 gap). Hover/selected shadows are the standard tile
    states, painted on the frame because the tile is not a rectangle. */
 
 .card--pdf {
@@ -33,12 +33,12 @@
    frosted grey that clips the pages while the tile grows or shrinks. */
 .pdf-tile__frame {
   position: absolute;
-  inset: 26px 0 0;
+  inset: 50px 0 0;
   border-radius: var(--pdf-radius);
 }
 
 .pdf-tile--expanded .pdf-tile__frame {
-  bottom: 38px;
+  bottom: 44px;
 }
 
 .pdf-tile__frame::before,
@@ -65,7 +65,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  padding: 32px 11px 11px;
+  padding: 11px;
   border-radius: var(--pdf-radius);
   /* Frosted grey: the canvas shows through, softly blurred. */
   background: var(--pdf-frame);
@@ -116,7 +116,7 @@
   .pdf-tile__toggle--dock { animation: none; }
 }
 
-/* White title pill over the top of the frame. */
+/* White title pill above the frame. */
 .pdf-tile__header {
   position: absolute;
   inset: 0 0 auto;
@@ -183,7 +183,8 @@
   bottom: 0;
   translate: -50% 0;
   z-index: 1;
-  width: 64px;
+  width: 72px;
+  height: 40px;
   background: var(--pdf-pill);
 }
 
@@ -201,7 +202,7 @@
 .pdf-tile__sheet {
   position: relative;
   overflow: hidden;
-  border-radius: var(--ap-radius-xs, 12px);
+  border-radius: 14px;
   background: #ffffff;
 }
 

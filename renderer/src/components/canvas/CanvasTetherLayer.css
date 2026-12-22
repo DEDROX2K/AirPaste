@@ -39,6 +39,8 @@
 /* Rope texture: short light dashes along the line read as twisted strands.
    Faint, and only once the rope is wide enough on screen to carry it. */
 .tether-layer__twist {
+  /* Ropes are drawn as one solid line (no dashed strands). */
+  display: none;
   fill: none;
   stroke: rgba(255, 255, 255, 0.45);
   stroke-width: calc(1px * var(--tether-ui));
@@ -56,7 +58,10 @@
    tiles bounce and float; once both have settled useTetherSystem sets
    data-caps and the caps pop up from the edge, rope by rope. */
 .tether-layer__cap {
-  r: calc(6px * var(--tether-ui));
+  /* Sized with the canvas when zoomed out, so the ends don't look bigger as
+     the tiles get smaller (never under the rope's own half-width), and never
+     larger than 6px on screen when zoomed in. */
+  r: max(calc(1.4px * var(--tether-ui)), calc(6px * min(1, var(--tether-ui))));
   fill: var(--tether-link);
   transform-box: fill-box;
   transform-origin: center;

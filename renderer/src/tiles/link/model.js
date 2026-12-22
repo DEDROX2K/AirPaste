@@ -18,9 +18,12 @@ import {
 export const LINK_CARD_TYPE = TILE_TYPES.LINK;
 export const AMAZON_PRODUCT_CARD_TYPE = TILE_TYPES.AMAZON_PRODUCT;
 
+// Link and image tiles were 340 x 280; the card text stayed the same size,
+// so they are drawn a third larger now (older saved tiles keep their size).
+export const LINK_LEGACY_CARD_SIZE = Object.freeze({ width: 340, height: 280 });
 export const LINK_CARD_SIZE = Object.freeze({
-  width: 340,
-  height: 280,
+  width: 440,
+  height: 340,
 });
 
 // The product tile (AmazonProductTile) is one fixed shape, drawn at
@@ -33,16 +36,16 @@ export function getProductTileHeight(width) {
 }
 
 export const AMAZON_PRODUCT_CARD_SIZE = Object.freeze({
-  width: 340,
-  height: getProductTileHeight(340),
+  width: 440,
+  height: getProductTileHeight(440),
 });
 
 export const LINK_PREVIEW_STATUSES = Object.freeze(["idle", "loading", "ready", "fallback", "blocked", "error", "failed"]);
 
-const IMAGE_CARD_PORTRAIT_MAX_HEIGHT = 540;
+const IMAGE_CARD_PORTRAIT_MAX_HEIGHT = 700;
 // Matches LINK_CARD_SIZE/AMAZON_PRODUCT_CARD_SIZE's width -- see the same
 // constant in renderer/src/systems/import/imageSizing.js for why.
-const IMAGE_CARD_FIXED_WIDTH = 340;
+const IMAGE_CARD_FIXED_WIDTH = 440;
 
 export function isLinkLikeType(type) {
   return type === LINK_CARD_TYPE || type === AMAZON_PRODUCT_CARD_TYPE || type === GITHUB_REPO_CARD_TYPE

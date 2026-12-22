@@ -88,7 +88,8 @@ body,
 }
 
 :is(button, .button, .ap-ui-button, input[type="checkbox"], input[type="radio"]):focus-visible {
-  outline: 2px solid var(--ap-simple-ink) !important;
+  /* Light grey, not ink: the dark ring read as a heavy black border. */
+  outline: 2px solid #d2d2d7 !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
 }

@@ -2,7 +2,8 @@
 // instead of as a default file. Two states:
 //
 //   minimized  the default: a white title pill with an Expand button, and the
-//              first page in a grey frame below it.
+//              first page in a grey frame below it (the pill sits above the
+//              frame, not over it).
 //   expanded   the same pill with Minimize, every page stacked in the frame
 //              (portrait or landscape), and a second Minimize pill hanging
 //              under the frame so it is in reach at the bottom too.
@@ -20,11 +21,13 @@ export const PDF_TILE_DEFAULT_WIDTH = 362;
 
 // Layout, in canvas px (the tile's width is the only free dimension).
 export const PDF_HEADER_HEIGHT = 46; // the white title pill
-export const PDF_BODY_TOP = 26; // where the grey frame starts: under the pill
-export const PDF_BODY_PAD_TOP = 32; // frame top -> first page (clears the pill)
-export const PDF_BODY_PAD = 11; // frame edge -> pages, on the other sides
+export const PDF_PILL_GAP = 4; // between the pill (or dock) and the frame
+export const PDF_BODY_TOP = PDF_HEADER_HEIGHT + PDF_PILL_GAP; // the frame starts under the pill
+export const PDF_BODY_PAD_TOP = 11; // frame edge -> pages, all round
+export const PDF_BODY_PAD = 11;
 export const PDF_PAGE_GAP = 10;
-export const PDF_DOCK_HEIGHT = 38; // the bottom Minimize pill and its gap
+export const PDF_DOCK_PILL_HEIGHT = 40; // the bottom Minimize pill
+export const PDF_DOCK_HEIGHT = PDF_DOCK_PILL_HEIGHT + PDF_PILL_GAP; // pill plus its gap
 
 const FALLBACK_PAGE_ASPECT = 210 / 297; // A4 portrait, until the pages are known
 const MIN_PAGE_ASPECT = 0.1;

@@ -97,7 +97,15 @@ export default function AppLaunchSplash() {
 
   return (
     <AppDialog open={!dismissed} onOpenChange={(next) => setDismissed(!next)}>
-      <AppDialogContent className="app-launch-splash__dialog">
+      <AppDialogContent
+        className="app-launch-splash__dialog"
+        // Focus the panel itself, so opening the splash doesn't ring the
+        // first button; Tab still moves into the buttons.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          event.currentTarget.focus();
+        }}
+      >
         <AppDialogTitle className="sr-only">AirPaste</AppDialogTitle>
         <div className="app-launch-splash">
           <div className="app-launch-splash__panel">

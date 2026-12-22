@@ -18,6 +18,10 @@
 
 /* The dialog primitive's own close "X" isn't part of this design --
    outside click, Escape, or any action inside dismisses it. */
+.app-launch-splash__dialog:focus {
+  outline: none;
+}
+
 .app-launch-splash__dialog > button.absolute {
   display: none !important;
 }
