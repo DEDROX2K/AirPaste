@@ -1,6 +1,6 @@
-# AirPaste v1.0.0 Beta 10
+# AirPaste v1.0.0 Beta 11
 
-Version `1.0.0-beta.10` · Windows and macOS · December 2026
+Version `1.0.0-beta.11` · Windows and macOS · December 2026
 
 ## Listing
 
@@ -14,6 +14,13 @@ Version `1.0.0-beta.10` · Windows and macOS · December 2026
 AirPaste is a local-first desktop canvas for everything you save. Paste links, images, files and notes, then arrange them freely on an infinite board. Group them, stick notes on them, tie them together and flip between pages. Your canvases stay as plain files on your computer: private, offline and yours.
 
 **Keywords:** AirPaste, infinite canvas, visual bookmarks, link saver, moodboard, whiteboard, sticky notes, research board, inspiration board, spatial notes, local-first, offline, desktop app, productivity
+
+## New in Beta 11
+
+- **Big canvases are fast again.** Link and image previews are now separate full-quality files in your workspace (`.airpaste/images`) instead of being stored inside each canvas file. Canvas files become far smaller, so panning and editing no longer freeze the app.
+- **Lighter on graphics memory.** Very large pictures are shown at screen size. Copying and sharing still use the original.
+
+**Before you update:** each canvas converts the first time you open and save it, with a short one-time pause. A copy of the old file is kept in `.airpaste/backups/before-picture-move`. If you sync a workspace between computers, update all of them first: earlier versions cannot show the moved pictures. A `.canvas` file copied on its own no longer carries its pictures; use Share to send one.
 
 ## New in Beta 10
 
