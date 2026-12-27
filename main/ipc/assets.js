@@ -6,6 +6,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 const workspaceService = require("../../workspace-service");
+const imageStore = require("../imageStore");
 const context = require("../context");
 const { pathExists } = require("../fsUtils");
 const { withWorkspaceQueue } = require("../workspaceQueue");
@@ -32,6 +33,10 @@ function tileShotId(tileId) {
   return id || "";
 }
 const ASSET_PROTOCOL_SCHEME = "airpaste-asset";
+// Longest edge a tile picture is decoded at on screen. A tile is a few hundred
+// pixels wide; full-size originals cost hundreds of MB of bitmap memory.
+const SCREEN_IMAGE_MAX_EDGE = 1280;
+const SCREEN_IMAGE_JPEG_QUALITY = 90;
 const MAX_RESOLVED_ASSET_URLS = 4000;
 
 const resolvedAssetUrlRegistry = new Map();
@@ -158,8 +163,64 @@ function registerResolvedAssetUrl(assetPath) {
   return `${ASSET_PROTOCOL_SCHEME}://${assetId}`;
 }
 
+function hasTransparency(image) {
+  const bitmap = image.toBitmap();
+  for (let index = 3; index < bitmap.length; index += 4) {
+    if (bitmap[index] < 255) return true;
+  }
+  return false;
+}
+
+const screenImageJobs = new Map();
+
+// The file to put on screen for a stored picture: a smaller cached copy when
+// the original is big, else the original. nativeImage only decodes PNG and
+// JPEG, so GIF, WebP and the rest are always served as they are.
+async function createScreenImage(original) {
+  const ext = path.extname(original).toLowerCase();
+  if (ext !== ".png" && ext !== ".jpg") return original;
+
+  const variantBase = path.join(
+    path.dirname(path.dirname(original)),
+    "previews",
+    "image-screen",
+    path.basename(original, ext),
+  );
+  for (const candidate of [`${variantBase}.jpg`, `${variantBase}.png`]) {
+    if (await pathExists(candidate)) return candidate;
+  }
+
+  const image = nativeImage.createFromBuffer(await fs.readFile(original));
+  if (image.isEmpty()) return original;
+  const { width, height } = image.getSize();
+  if (Math.max(width, height) <= SCREEN_IMAGE_MAX_EDGE) return original;
+
+  const resized = image.resize({
+    ...(width >= height ? { width: SCREEN_IMAGE_MAX_EDGE } : { height: SCREEN_IMAGE_MAX_EDGE }),
+    quality: "best",
+  });
+  const keepPng = ext === ".png" && hasTransparency(resized);
+  const target = `${variantBase}.${keepPng ? "png" : "jpg"}`;
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, keepPng ? resized.toPNG() : resized.toJPEG(SCREEN_IMAGE_JPEG_QUALITY));
+  return target;
+}
+
+function screenImageFor(original) {
+  if (!screenImageJobs.has(original)) {
+    screenImageJobs.set(original, createScreenImage(original)
+      .catch(() => original)
+      .finally(() => screenImageJobs.delete(original)));
+  }
+  return screenImageJobs.get(original);
+}
+
 function registerProtocolScheme() {
   protocol.registerSchemesAsPrivileged([
+    {
+      scheme: imageStore.SCHEME,
+      privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true },
+    },
     {
       scheme: ASSET_PROTOCOL_SCHEME,
       privileges: {
@@ -217,6 +278,25 @@ async function serveAssetRange(assetPath, rangeHeader) {
 }
 
 function registerProtocolHandler() {
+  protocol.handle(imageStore.SCHEME, async (request) => {
+    try {
+      const original = await imageStore.findImageFile(imageStore.nameFromUrl(request.url));
+      if (!original) return new Response("Picture not found.", { status: 404 });
+      const file = await screenImageFor(original);
+      const ext = path.extname(file).slice(1).toLowerCase();
+      return new Response(await fs.readFile(file), {
+        headers: {
+          "content-type": imageStore.MIME_BY_EXT[ext],
+          // Named by content hash, so it can never change.
+          "cache-control": "public, max-age=31536000, immutable",
+          "access-control-allow-origin": "*",
+        },
+      });
+    } catch {
+      return new Response("Invalid picture URL.", { status: 400 });
+    }
+  });
+
   protocol.handle(ASSET_PROTOCOL_SCHEME, async (request) => {
     try {
       const requestUrl = new URL(request.url);
@@ -250,6 +330,13 @@ async function readImageSourceBytes(source) {
     if (!match) throw new Error("Not an image.");
     const isBase64 = /;base64/i.test(match[1] || "");
     return isBase64 ? Buffer.from(match[2], "base64") : Buffer.from(decodeURIComponent(match[2]), "utf8");
+  }
+
+  // Copying a picture always uses the full-size original.
+  if (value.startsWith(imageStore.PREFIX)) {
+    const original = await imageStore.findImageFile(imageStore.nameFromUrl(value));
+    if (!original) throw new Error("Image file not found.");
+    return fs.readFile(original);
   }
 
   const url = new URL(value);

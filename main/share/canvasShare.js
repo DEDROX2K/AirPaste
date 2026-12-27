@@ -39,6 +39,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const { createHash, randomUUID } = require("node:crypto");
 const workspaceService = require("../../workspace-service");
+const { inlineImages } = require("../imageStore");
 const { DEFAULT_CANVAS_SUFFIX, serializeJsonCanvasDocument, stripCanvasSuffix } = require("../../json-canvas");
 const { WORKSPACE_SCHEMA_VERSION } = require("../../shared/workspace-schema.json");
 const { openZip, writeZip } = require("./zip");
@@ -246,7 +247,8 @@ async function buildShareBundle(canvasFilePath) {
     throw shareError("Could not find the workspace this canvas belongs to.", "SHARE_NOT_FOUND");
   }
   const loaded = await workspaceService.loadCanvas(absCanvas, { recordRecent: false });
-  const source = loaded.workspace;
+  // A shared file has to carry its own pictures.
+  const source = await inlineImages(loaded.workspace);
   const document = clone({
     version: Number.isFinite(source.version) ? source.version : WORKSPACE_SCHEMA_VERSION,
     name: source.name,

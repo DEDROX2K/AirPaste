@@ -31,7 +31,7 @@ async function canvasWith(cards, existing = null) {
 }
 
 describe("loadCanvasPreview", () => {
-  it("keeps small tiles and drops oversized fields", async () => {
+  it("keeps small tiles and links big pictures instead of carrying them", async () => {
     const small = `data:image/png;base64,${"A".repeat(2000)}`;
     const huge = `data:image/png;base64,${"B".repeat(900 * 1024)}`;
     const { filePath } = await canvasWith([
@@ -46,12 +46,13 @@ describe("loadCanvasPreview", () => {
     expect(byId.note.text).toBe("hello");
     expect(byId.small.image).toBe(small);
     expect(byId.huge.url).toBe("https://b.test");
-    expect(byId.huge.image).toBeUndefined();
+    expect(byId.huge.image).toMatch(/^airpaste-image:\/\/local\/[a-f0-9]{40}\.png$/);
     expect(JSON.stringify(preview).length).toBeLessThan(100 * 1024);
   });
 
-  it("stops keeping pictures once the budget is spent", async () => {
-    const picture = `data:image/png;base64,${"C".repeat(300 * 1024)}`;
+  it("stops keeping inline data once the budget is spent", async () => {
+    // Not a picture type the store moves out, so it stays inline.
+    const picture = `data:application/octet-stream;base64,${"C".repeat(300 * 1024)}`;
     const cards = Array.from({ length: 40 }, (_, index) => ({
       id: `link-${index}`, type: "link", url: `https://t${index}.test`, image: picture, x: 0, y: 0, width: 200, height: 100,
     }));

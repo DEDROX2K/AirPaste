@@ -82,7 +82,7 @@ function verified(value) {
 // those and plain https URLs are allowed through.
 function imageSrc(value) {
   const src = str(value, 20_000_000);
-  return /^(?:data:image\/|https:\/\/)/i.test(src) ? src : "";
+  return /^(?:data:image\/|airpaste-image:\/\/|https:\/\/)/i.test(src) ? src : "";
 }
 
 function httpUrl(value) {

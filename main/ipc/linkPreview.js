@@ -1,6 +1,7 @@
 const { app, ipcMain } = require("electron");
 const path = require("node:path");
 const workspaceService = require("../../workspace-service");
+const { externalizeImages } = require("../imageStore");
 const { getCardStateFromResolvedPreview } = require("../../preview/card-mapper");
 const { PREVIEW_STATE_VALUES } = require("../../preview/constants");
 const context = require("../context");
@@ -705,6 +706,11 @@ async function updateCardPreview(folderPath, cardId, url, cardSnapshot, resolved
     previewStatus: nextState.card.previewStatus,
   });
 
+  // The window gets the short picture URL, not the bytes.
+  const root = previewTarget.canvasFilePath
+    ? await workspaceService.workspaceRootFromFile(previewTarget.canvasFilePath)
+    : folderPath;
+  const card = await externalizeImages(root || folderPath, nextState.card);
   const mainWindow = context.mainWindow;
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send("airpaste:previewUpdated", {
@@ -712,11 +718,11 @@ async function updateCardPreview(folderPath, cardId, url, cardSnapshot, resolved
       folderPath,
       canvasFilePath: previewTarget.canvasFilePath || canvasFilePath || "",
       pageId: nextState.pageId,
-      card: nextState.card,
+      card,
     });
   }
 
-  return nextState.card;
+  return card;
 }
 
 async function markCardPreviewFailed(folderPath, cardId, url, cardSnapshot, error, canvasFilePath = "") {

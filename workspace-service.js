@@ -12,6 +12,7 @@ const {
   serializeJsonCanvasDocument,
   stripCanvasSuffix,
 } = require("./json-canvas");
+const imageStore = require("./main/imageStore");
 // Single source of truth shared with the renderer (renderer/src/lib/workspace.js)
 // via shared/workspace-schema.json -- do not hardcode this number here.
 const { WORKSPACE_SCHEMA_VERSION } = require("./shared/workspace-schema.json");
@@ -696,6 +697,7 @@ async function workspaceRootFromFile(filePath) {
   let dir = path.dirname(path.resolve(filePath));
   while (true) {
     if (await exists(path.join(dir, INTERNAL_DIR))) {
+      imageStore.registerRoot(dir);
       return dir;
     }
     const parent = path.dirname(dir);
@@ -901,6 +903,17 @@ function historyDirFor(root, abs) {
   return path.join(root, ...HISTORY_DIR_SEGMENTS, id);
 }
 
+// One untouched copy of each canvas as it was while its pictures were still
+// inline. Never overwritten. If it can't be made, the save is abandoned.
+async function backupBeforeImageMove(root, abs) {
+  const target = path.join(root, INTERNAL_DIR, "backups", "before-picture-move", path.relative(root, abs));
+  if (await exists(target)) return;
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  const temp = `${target}.tmp`;
+  await fs.copyFile(abs, temp);
+  await fs.rename(temp, target);
+}
+
 async function snapshotCanvasHistory(root, abs, content, { force = false } = {}) {
   try {
     const now = Date.now();
@@ -964,9 +977,9 @@ async function restoreCanvasHistoryEntry(filePath, entryId) {
   // the throttle) so restoring an older version is always itself undoable --
   // never a one-way door.
   const current = (await exists(abs)) ? await readJson(abs, path.basename(abs)) : {};
-  await snapshotCanvasHistory(root, abs, current, { force: true });
+  await snapshotCanvasHistory(root, abs, await imageStore.externalizeImages(root, current), { force: true });
 
-  await atomicWriteJson(root, abs, snapshotData);
+  await atomicWriteJson(root, abs, await imageStore.externalizeImages(root, snapshotData));
   return loadCanvas(abs);
 }
 
@@ -997,7 +1010,7 @@ async function loadCanvas(filePath, options = null) {
   const raw = await readJson(abs, path.basename(abs));
   const stat = await fs.stat(abs);
   const rel = toWorkspaceRel(root, abs);
-  const workspace = canvasRawToWorkspace(raw, abs);
+  const workspace = await imageStore.externalizeImages(root, canvasRawToWorkspace(raw, abs));
 
   // Serendipity reads every canvas just to shuffle its tiles; that browsing
   // shouldn't reorder the user's Recents.
@@ -1115,7 +1128,9 @@ async function buildCanvasPreview(abs, stat) {
   }
 
   const raw = await readJson(abs, path.basename(abs));
-  const workspace = slimWorkspaceForPreview(canvasRawToWorkspace(raw, abs));
+  const workspace = slimWorkspaceForPreview(
+    await imageStore.externalizeImages(root, canvasRawToWorkspace(raw, abs)),
+  );
   const preview = {
     filePath: abs,
     name: workspace.name,
@@ -1139,6 +1154,8 @@ async function buildCanvasPreview(abs, stat) {
 async function loadCanvasPreview(filePath) {
   const abs = path.resolve(filePath);
   if (!isCanvasPath(abs)) return null;
+  // Registers the workspace so cached previews can show their pictures.
+  await workspaceRootFromFile(abs);
 
   let stat;
   try {
@@ -1305,11 +1322,15 @@ async function saveCanvas(filePath, data, options = null) {
   const nextPageIds = new Set(nextPages.map((page) => page.id));
   const dropsContent = currentTileCount > 0 && countTiles(nextPages) < currentTileCount / 2;
   const dropsPages = (currentWorkspace.pages ?? []).some((page) => page?.id && !nextPageIds.has(page.id));
-  await snapshotCanvasHistory(root, abs, current, {
+  const slimCurrent = await imageStore.externalizeImages(root, current);
+  if (slimCurrent !== current) {
+    await backupBeforeImageMove(root, abs);
+  }
+  await snapshotCanvasHistory(root, abs, slimCurrent, {
     force: saveOptions.forceHistorySnapshot === true || dropsContent || dropsPages,
   });
 
-  await atomicWriteJson(root, abs, payload);
+  await atomicWriteJson(root, abs, await imageStore.externalizeImages(root, payload));
   const finalStat = await fs.stat(abs);
   const finalUpdatedAt = finalStat.mtime.toISOString();
   if (saveOptions.internalWrite === true) {
